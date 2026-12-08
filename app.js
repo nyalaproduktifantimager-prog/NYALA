@@ -1,6 +1,7 @@
 // app.js — versi bersih: jejak tanggal benar + logo rose-gold di gambar laporan (Kebun tetap mawar merah & bunga lain utuh)
 // PATCH GLOBAL: jadwal adzan akurat lintas-negara (metode per-wilayah + mazhab Ashr + aturan lintang-tinggi), dengan fallback aman ke angka Kemenag lama.
 // PATCH v2: (1) edit typo tugas via tap teks, (2) timer custom bebas kelipatan 1 + ketik angka, (3) grafik harian dalam persen (halaman & gambar 9:16).
+// PATCH TAHAP 1: (4) validasi restore aman + sanitasi XSS, (5) handler analytics share sukarela.
 (function(){
 'use strict';
 var deferredPrompt=null;
@@ -14,6 +15,21 @@ function fmtTime(sec){return pad2(Math.floor(sec/60))+':'+pad2(sec%60);}
 var DAY_NAMES=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 var DAY_SHORT=['Mg','Sn','Sl','Rb','Km','Jm','Sb'];
 var MON_SHORT=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+/* === TAHAP 1A: SECURITY UTILITIES (ADDED) === */
+function sanitizeText(str) {
+  if (typeof str !== 'string') return '';
+  return str.replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+}
+function showToastSafe(msg) {
+  if (typeof toast === 'function') { toast(msg); }
+  else { alert(msg); }
+}
+/* === END TAHAP 1A === */
 
 function loadState(){try{var raw=localStorage.getItem(KEY);if(raw){var s=JSON.parse(raw);if(s&&typeof s==='object')return s;}}catch(e){}return null;}
 var saved=loadState();
@@ -172,7 +188,7 @@ var REGIONS=[
   {t:function(l,o){return l>=36&&l<=70&&o>=-10&&o<=40;},m:'mwl',d:'shafii'},
   {t:function(l,o){return l>=-35&&l<=37&&o>=-18&&o<=51;},m:'mwl',d:'shafii'}
 ];
-function regionFor(l,o){for(var i=0;i<REGIONS.length;i++){if(REGIONS[i].t(l,o))return{method:REGIONS[i].m,madhab:REGIONS[i].d};}return{method:'mwl',madhab:'shafii'};}
+function regionFor(l,o){for(var i=0;i<REGIONS.length;i++){if(REGIONS[i].t(l,o))return{method:REGIONS[i].m,madhab:REGIONS[i].d};}return{method:'mwl',madhab:'shafii';}}
 function resolveCfg(l,o){
   var auto=regionFor(l,o);
   var mk=(state.settings.method&&METHODS[state.settings.method])?state.settings.method:auto.method;
@@ -1208,6 +1224,73 @@ function renderGreeting(){
   var dc=$('dateChip');if(dc)dc.textContent=DAY_NAMES[d.getDay()]+', '+d.getDate()+' '+MON_SHORT[d.getMonth()];
   var nc=$('nameChip');if(nc)nc.textContent=state.name||'Kawan';
 }
+
+/* === TAHAP 1B: SAFE RESTORE (REPLACES doRestore) === */
+function safeRestoreBackup(file) {
+  if (!file) return showToastSafe("Pilih file dulu ya.");
+  if (file.size > 5 * 1024 * 1024) {
+    return showToastSafe("❌ File terlalu besar (maks 5MB).");
+  }
+  var r = new FileReader();
+  r.onload = function() {
+    try {
+      var o = JSON.parse(r.result);
+      if (!o || o.app !== 'NYALA' || !o.data) {
+        throw new Error("File cadangan tidak valid (bukan format NYALA).");
+      }
+      if (!confirm('Pulihkan data dari cadangan ' + (o.date ? new Date(o.date).toLocaleDateString('id-ID') : '') + '? Data saat ini akan ditimpa.')) return;
+      
+      /* Sanitasi konten sebelum apply */
+      var data = o.data;
+      Object.keys(data).forEach(function(k) {
+        try {
+          var parsed = JSON.parse(data[k]);
+          if (parsed && typeof parsed === 'object') {
+            /* Sanitasi tasks */
+            if (parsed.tasks && typeof parsed.tasks === 'object') {
+              Object.keys(parsed.tasks).forEach(function(dk) {
+                if (parsed.tasks[dk] && Array.isArray(parsed.tasks[dk].items)) {
+                  parsed.tasks[dk].items = parsed.tasks[dk].items.map(function(t) {
+                    return Object.assign({}, t, {
+                      text: sanitizeText(String(t.text || '').slice(0, 200)),
+                      done: Boolean(t.done),
+                      pri: Boolean(t.pri)
+                    });
+                  }).filter(function(t) { return t.text && t.text.trim().length > 0; });
+                }
+              });
+            }
+            /* Sanitasi habits */
+            if (Array.isArray(parsed.habits)) {
+              parsed.habits = parsed.habits.map(function(h) {
+                return Object.assign({}, h, {
+                  name: sanitizeText(String(h.name || '').slice(0, 100)),
+                  emoji: String(h.emoji || '💧').slice(0, 10)
+                });
+              }).filter(function(h) { return h.name && h.name.trim().length > 0; });
+            }
+            /* Sanitasi nama user */
+            if (typeof parsed.name === 'string') {
+              parsed.name = sanitizeText(parsed.name.slice(0, 50));
+            }
+            data[k] = JSON.stringify(parsed);
+          }
+        } catch(e) { /* skip key yang tidak bisa diparse */ }
+      });
+      
+      Object.keys(data).forEach(function(k) { localStorage.setItem(k, data[k]); });
+      showToastSafe('✅ Data berhasil dipulihkan dengan aman! Memuat ulang…');
+      setTimeout(function() { location.reload(); }, 900);
+    } catch(e) {
+      console.error("Restore Error:", e);
+      showToastSafe('❌ Gagal memulihkan: ' + e.message);
+    }
+  };
+  r.onerror = function() { showToastSafe('❌ Gagal membaca file.'); };
+  r.readAsText(file);
+}
+/* === END TAHAP 1B === */
+
 function doBackup(){
   try{
     var keys=['nyala_v1','nyala_quran_cache_v1','nyala_dzikir_pp_v1'];
@@ -1222,20 +1305,6 @@ function doBackup(){
     localStorage.setItem('nyala_last_backup',String(Date.now()));
     toast('Cadangan terunduh! Simpan file-nya di tempat aman 💾');
   }catch(e){toast('Gagal membuat cadangan 😔');}
-}
-function doRestore(file){
-  var r=new FileReader();
-  r.onload=function(){
-    try{
-      var o=JSON.parse(r.result);
-      if(!o||o.app!=='NYALA'||!o.data){toast('File cadangan tidak valid 😔');return;}
-      if(!confirm('Pulihkan data dari cadangan '+(o.date?new Date(o.date).toLocaleDateString('id-ID'):'')+'? Data saat ini akan ditimpa.'))return;
-      Object.keys(o.data).forEach(function(k){localStorage.setItem(k,o.data[k]);});
-      toast('Data dipulihkan! Memuat ulang… 📂');
-      setTimeout(function(){location.reload();},900);
-    }catch(e){toast('Gagal membaca file cadangan 😔');}
-  };
-  r.readAsText(file);
 }
 function maybeReminder(){
   try{
@@ -1385,7 +1454,11 @@ function bind(){
   if(nc){nc.addEventListener('click',editName);nc.addEventListener('keydown',function(e){if(e.key==='Enter')editName();});}
   var bk=$('backupBtn');if(bk)bk.addEventListener('click',doBackup);
   var rs=$('restoreBtn');if(rs)rs.addEventListener('click',function(){var fi=$('restoreFile');if(fi)fi.click();});
-  var rf=$('restoreFile');if(rf)rf.addEventListener('change',function(){if(rf.files&&rf.files[0])doRestore(rf.files[0]);rf.value='';});
+  var rf=$('restoreFile');
+  if(rf)rf.addEventListener('change',function(){
+    if(rf.files&&rf.files[0]) safeRestoreBackup(rf.files[0]); /* TAHAP 1B: pakai safeRestoreBackup */
+    rf.value='';
+  });
   var rb=$('resetBtn');
   if(rb)rb.addEventListener('click',function(){
     if(confirm('Yakin mau menghapus SEMUA data NYALA di perangkat ini?')){
@@ -1394,6 +1467,51 @@ function bind(){
       }
     }
   });
+
+  /* === TAHAP 1C: ANALYTICS SHARE HANDLER (ADDED) === */
+  var btnShare = $('btnShareStats');
+  if (btnShare) {
+    btnShare.addEventListener('click', async function() {
+      var statusDiv = $('shareStatus');
+      btnShare.disabled = true;
+      var originalText = btnShare.textContent;
+      btnShare.textContent = 'Mengirim...';
+      try {
+        var statsRaw = localStorage.getItem('nyala_usage_stats_v1') || '{}';
+        var stats = JSON.parse(statsRaw);
+        var lang = localStorage.getItem('nyala_lang') || 'id';
+        var payload = {
+          visits: stats.visits || [],
+          features: stats.features || {},
+          lang: lang,
+          version: '1.1.0',
+          sharedAt: Date.now()
+        };
+        var res = await fetch('/analytics-nyala/upload.php', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Server error');
+        if (statusDiv) {
+          statusDiv.style.display = 'block';
+          statusDiv.textContent = '✅ Terima kasih! Kontribusi anonimmu sangat berarti 🤍';
+        }
+        btnShare.textContent = 'Sudah Dibagikan ✓';
+        btnShare.style.opacity = '.6';
+      } catch(e) {
+        console.error('Share failed:', e);
+        if (statusDiv) {
+          statusDiv.style.display = 'block';
+          statusDiv.textContent = '❌ Gagal mengirim. Coba lagi nanti ya.';
+        }
+        btnShare.disabled = false;
+        btnShare.textContent = originalText;
+      }
+    });
+  }
+  /* === END TAHAP 1C === */
+
   bindDayOverlay();
   document.addEventListener('pointerdown',function(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}},{once:true});
 }
