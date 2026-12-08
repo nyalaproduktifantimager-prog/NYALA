@@ -188,7 +188,7 @@ var REGIONS=[
   {t:function(l,o){return l>=36&&l<=70&&o>=-10&&o<=40;},m:'mwl',d:'shafii'},
   {t:function(l,o){return l>=-35&&l<=37&&o>=-18&&o<=51;},m:'mwl',d:'shafii'}
 ];
-function regionFor(l,o){for(var i=0;i<REGIONS.length;i++){if(REGIONS[i].t(l,o))return{method:REGIONS[i].m,madhab:REGIONS[i].d};}return{method:'mwl',madhab:'shafii';}}
+function regionFor(l,o){for(var i=0;i<REGIONS.length;i++){if(REGIONS[i].t(l,o))return{method:REGIONS[i].m,madhab:REGIONS[i].d};}return{method:'mwl',madhab:'shafii'};}
 function resolveCfg(l,o){
   var auto=regionFor(l,o);
   var mk=(state.settings.method&&METHODS[state.settings.method])?state.settings.method:auto.method;
