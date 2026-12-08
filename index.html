@@ -343,6 +343,20 @@
     </div>
     <p class="rep-note">Gambar 9:16 dengan branding NYALA — siap tempel ke IG Story / Status WA.</p>
   </div>
+
+  <!-- === TAHAP 1: ANALYTICS CONTRIBUTION (ADDED) === -->
+  <div class="card reveal" style="margin-top:15px;border:1px dashed rgba(212,165,165,.3);padding:14px;border-radius:12px">
+    <h3 style="font-size:.9rem;color:#d4a5a5;margin:0 0 8px">🤝 Bantu NYALA Berkembang</h3>
+    <p style="font-size:.8rem;color:#caa0a6;line-height:1.4;margin:0 0 12px">
+      Statistik anonimmu membantu aku memahami pola pemakaian tanpa mengintip isi tugasmu. Sepenuhnya sukarela.
+    </p>
+    <button id="btnShareStats" type="button" class="chip" style="width:100%;padding:10px;font-weight:700;cursor:pointer;background:rgba(212,165,165,.1);border:1px solid rgba(212,165,165,.3);color:#f2e4e6;border-radius:999px;font-size:.85rem">
+      📊 Bagikan Statistik Anonim
+    </button>
+    <div id="shareStatus" style="font-size:.75rem;color:#b76e79;margin-top:8px;display:none"></div>
+  </div>
+  <!-- === END TAHAP 1: ANALYTICS CONTRIBUTION === -->
+
 </section>
 
 <section id="kutipan">
@@ -414,6 +428,7 @@
 <div id="toasts" aria-live="polite"></div>
 
 <script src="app.js" defer></script>
+<script src="nyala-local-stats.js" defer></script>
 <script>
 (function(){
   'use strict';
@@ -683,4 +698,4 @@
 </script>
 <script src="nyala-i18n.js" defer></script>
 </body>
-</html>
+    </html>
