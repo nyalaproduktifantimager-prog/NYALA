@@ -1487,7 +1487,7 @@ function bind(){
           version: '1.1.0',
           sharedAt: Date.now()
         };
-        var res = await fetch('/analytics-nyala/upload.php', {
+        var res = await fetch(   'https://muslimahwfh.id/analytics-nyala/upload.php', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify(payload)
