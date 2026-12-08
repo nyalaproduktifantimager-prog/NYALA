@@ -325,3 +325,12 @@ footer b{color:var(--ink)}
 .toast.go{animation:tOut .3s forwards}
 @keyframes tIn{from{opacity:0;transform:translateY(24px) scale(.8)}to{opacity:1;transform:none}}
 @keyframes tOut{to{opacity:0;transform:translateY(14px)}}
+/* === FIX TAHAP 1: Hapus underline nama user === */
+.user-name,
+.chip-user span,
+#userNameDisplay,
+[id*="userName"],
+[class*="user-name"] {
+  text-decoration: none !important;
+  border-bottom: none !important;
+}
