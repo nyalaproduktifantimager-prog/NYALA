@@ -30,7 +30,42 @@ function showToastSafe(msg) {
   else { alert(msg); }
 }
 /* === END TAHAP 1A === */
-
+/* === TAHAP 2A: FEATURE TRACKING (ADDED) === */
+function track(name){
+  try{ if(window.NYALA_TRACK_FEATURE) window.NYALA_TRACK_FEATURE(name); }catch(e){}
+}
+(function(){
+  var MAP=[
+    ['#tasbihBtn','tasbih'],
+    ['#addTaskBtn','task_add'],
+    ['.t-check','task_check'],
+    ['#startBtn','timer_start'],
+    ['.mode-chip','timer_mode'],
+    ['#useCustom','timer_custom'],
+    ['#spinBtn','roda'],
+    ['#spinBtn2','roda'],
+    ['#downloadBtn','report_download'],
+    ['#shareBtn','report_share'],
+    ['#moodRow .mood','mood_checkin'],
+    ['.h-today-btn','habit_check'],
+    ['#adhanBtn','focus_adhan'],
+    ['#qaGas','quick_gas'],
+    ['#backupBtn','backup'],
+    ['#btnShareStats','stats_share']
+  ];
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t||!t.closest)return;
+    for(var i=0;i<MAP.length;i++){
+      if(t.closest(MAP[i][0])){track(MAP[i][1]);return;}
+    }
+  },true);
+  document.addEventListener('change',function(e){
+    var t=e.target;
+    if(t&&t.classList&&t.classList.contains('syukur-in'))track('syukur');
+  },true);
+})();
+/* === END TAHAP 2A === */
 function loadState(){try{var raw=localStorage.getItem(KEY);if(raw){var s=JSON.parse(raw);if(s&&typeof s==='object')return s;}}catch(e){}return null;}
 var saved=loadState();
 var state={name:'',xp:0,streak:{count:0,last:''},tasks:{},habits:[],totals:{done:0,focusMin:0},today:{key:'',mood:-1,hype:''},settings:{city:'Jakarta',offset:0,mode:'city',lat:0,lon:0,method:'',madhab:''},tasbih:{key:'',counts:{},done:{},log:{}},gratitude:{},consistency:{days:0,rewarded:{}}};
@@ -1468,11 +1503,12 @@ function bind(){
     }
   });
 
-  /* === TAHAP 1C: ANALYTICS SHARE HANDLER (ADDED) === */
+    /* === TAHAP 1C: ANALYTICS SHARE HANDLER (ADDED) === */
   var btnShare = $('btnShareStats');
   if (btnShare) {
     btnShare.addEventListener('click', async function() {
       var statusDiv = $('shareStatus');
+      if (btnShare.disabled) return;
       btnShare.disabled = true;
       var originalText = btnShare.textContent;
       btnShare.textContent = 'Mengirim...';
@@ -1492,7 +1528,7 @@ function bind(){
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error('Server error');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         if (statusDiv) {
           statusDiv.style.display = 'block';
           statusDiv.textContent = '✅ Terima kasih! Kontribusi anonimmu sangat berarti 🤍';
@@ -1500,10 +1536,11 @@ function bind(){
         btnShare.textContent = 'Sudah Dibagikan ✓';
         btnShare.style.opacity = '.6';
       } catch(e) {
+        var detail = (e && e.message) ? e.message : 'network';
         console.error('Share failed:', e);
         if (statusDiv) {
           statusDiv.style.display = 'block';
-          statusDiv.textContent = '❌ Gagal mengirim. Coba lagi nanti ya.';
+          statusDiv.textContent = '❌ Gagal mengirim (' + detail + '). Coba lagi nanti ya.';
         }
         btnShare.disabled = false;
         btnShare.textContent = originalText;
@@ -1511,7 +1548,6 @@ function bind(){
     });
   }
   /* === END TAHAP 1C === */
-
   bindDayOverlay();
   document.addEventListener('pointerdown',function(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}},{once:true});
 }
