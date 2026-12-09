@@ -1,6 +1,6 @@
-/* sw.js — NYALA service worker v114 */
-var VERSION="nyala-v114";
-var SHELL=["./","./index.html","./quran.html","./dzikir.html","./app.js","./nyala-i18n.js","./nyala-local-stats.js","./nyala-hafalan.js","./nyala-verses-en.js","./nyala-en-content.js","./styles.css?v=19","./manifest.webmanifest?v=9","./icon.png","./quran-uthmani.json","./id.indonesian.json","./en.pickthall.json"];
+/* sw.js — NYALA service worker v115 */
+var VERSION="nyala-v115";
+var SHELL=["./","./index.html","./quran.html","./dzikir.html","./app.js","./nyala-i18n.js","./nyala-local-stats.js","./nyala-reminders.js","./nyala-hafalan.js","./nyala-verses-en.js","./nyala-en-content.js","./styles.css?v=19","./manifest.webmanifest?v=9","./icon.png","./quran-uthmani.json","./id.indonesian.json","./en.pickthall.json"];
 
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){
@@ -14,7 +14,19 @@ self.addEventListener("activate",function(e){
     return Promise.all(ks.map(function(k){if(k!==VERSION&&k.indexOf("nyala-")===0)return caches.delete(k);}));
   }).then(function(){return self.clients.claim();}));
 });
-self.addEventListener("message",function(e){if(e.data&&e.data.type==="SKIP_WAITING")self.skipWaiting();});
+self.addEventListener("message",function(e){
+  if(e.data&&e.data.type==="SKIP_WAITING")self.skipWaiting();
+  if(e.data&&e.data.type==="SHOW_NOTIFICATION"){
+    self.registration.showNotification(e.data.title||"NYALA",{body:e.data.body||"",icon:"icon.png",badge:"icon.png",tag:e.data.tag||"nyala"});
+  }
+});
+self.addEventListener("notificationclick",function(e){
+  e.notification.close();
+  e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(function(cs){
+    for(var i=0;i<cs.length;i++){if("focus" in cs[i])return cs[i].focus();}
+    if(clients.openWindow)return clients.openWindow("./");
+  }));
+});
 
 function isManifest(u){return u.pathname.endsWith("manifest.webmanifest");}
 function isIcon(u){return /\.(png|jpg|jpeg|webp|ico|svg)$/i.test(u.pathname);}
