@@ -1,6 +1,6 @@
-/* sw.js — NYALA service worker v113 */
-var VERSION="nyala-v113";
-var SHELL=["./","./index.html","./quran.html","./dzikir.html","./app.js","./nyala-i18n.js","./nyala-hafalan.js","./nyala-verses-en.js","./nyala-en-content.js","./styles.css?v=19","./manifest.webmanifest?v=9","./icon.png","./quran-uthmani.json","./id.indonesian.json","./en.pickthall.json"];
+/* sw.js — NYALA service worker v114 */
+var VERSION="nyala-v114";
+var SHELL=["./","./index.html","./quran.html","./dzikir.html","./app.js","./nyala-i18n.js","./nyala-local-stats.js","./nyala-hafalan.js","./nyala-verses-en.js","./nyala-en-content.js","./styles.css?v=19","./manifest.webmanifest?v=9","./icon.png","./quran-uthmani.json","./id.indonesian.json","./en.pickthall.json"];
 
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){
@@ -20,6 +20,13 @@ function isManifest(u){return u.pathname.endsWith("manifest.webmanifest");}
 function isIcon(u){return /\.(png|jpg|jpeg|webp|ico|svg)$/i.test(u.pathname);}
 function isMedia(u){return /\.(mp3|ogg|m4a|wav|opus)$/i.test(u.pathname);}
 function isData(u){return /\.json$/i.test(u.pathname)&&!isManifest(u);}
+function keep(req,r){
+  if(r&&r.ok&&!r.redirected){
+    var cp=r.clone();
+    caches.open(VERSION).then(function(c){c.put(req,cp);}).catch(function(){});
+  }
+  return r;
+}
 
 self.addEventListener("fetch",function(e){
   var req=e.request;
@@ -30,10 +37,7 @@ self.addEventListener("fetch",function(e){
   if(req.headers.has("range"))return;
 
   if(isManifest(url)||isIcon(url)){
-    e.respondWith(fetch(req,{cache:"reload"}).then(function(r){
-      if(r&&r.ok){var cp=r.clone();caches.open(VERSION).then(function(c){c.put(req,cp);});}
-      return r;
-    }).catch(function(){
+    e.respondWith(fetch(req,{cache:"reload"}).then(function(r){return keep(req,r);}).catch(function(){
       return caches.match(req,{ignoreSearch:true}).then(function(h){
         return h||caches.match("icon.png").then(function(h2){return h2||Response.error();});
       });
@@ -41,21 +45,18 @@ self.addEventListener("fetch",function(e){
     return;
   }
   if(isData(url)){
-    e.respondWith(fetch(req,{cache:"no-store"}).then(function(r){
-      if(r&&r.ok){var cp=r.clone();caches.open(VERSION).then(function(c){c.put(req,cp);});}
-      return r;
-    }).catch(function(){return caches.match(req).then(function(h){return h||Response.error();});}));
+    e.respondWith(fetch(req,{cache:"no-store"}).then(function(r){return keep(req,r);}).catch(function(){
+      return caches.match(req,{ignoreSearch:true}).then(function(h){return h||Response.error();});
+    }));
     return;
   }
   if(req.mode==="navigate"){
-    e.respondWith(fetch(req,{cache:"no-store"}).then(function(r){
-      var cp=r.clone();caches.open(VERSION).then(function(c){c.put(req,cp);});
-      return r;
-    }).catch(function(){return caches.match(req).then(function(h){return h||caches.match("./index.html");});}));
+    e.respondWith(fetch(req,{cache:"no-store"}).then(function(r){return keep(req,r);}).catch(function(){
+      return caches.match(req,{ignoreSearch:true}).then(function(h){return h||caches.match("./index.html");});
+    }));
     return;
   }
-  e.respondWith(fetch(req,{cache:"no-store"}).then(function(r){
-    if(r&&r.ok){var cp=r.clone();caches.open(VERSION).then(function(c){c.put(req,cp);});}
-    return r;
-  }).catch(function(){return caches.match(req).then(function(h){return h||Response.error();});}));
+  e.respondWith(fetch(req,{cache:"no-store"}).then(function(r){return keep(req,r);}).catch(function(){
+    return caches.match(req,{ignoreSearch:true}).then(function(h){return h||Response.error();});
+  }));
 });
