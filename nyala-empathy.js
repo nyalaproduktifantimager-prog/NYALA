@@ -1,13 +1,13 @@
-/* nyala-empathy.js — Tahap 3: Mode Pelan (Empathy Mode) + badge timer di ikon PWA */
+/* nyala-empathy.js v2 — Mode Pelan kini dipicu persen baterai user, bukan hanya emoji mood */
 (function(){
 'use strict';
 var DISMISS_KEY='nyala_empathy_dismiss';
-function moodNow(){
-  try{var s=JSON.parse(localStorage.getItem('nyala_v1')||'{}');return (s.today&&typeof s.today.mood==='number')?s.today.mood:-1;}catch(e){return -1;}
-}
+var BATTERY_KEY='nyala_battery_v1';
 function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function dismissedToday(){try{return localStorage.getItem(DISMISS_KEY)===dayKey();}catch(e){return false;}}
 function dismissToday(){try{localStorage.setItem(DISMISS_KEY,dayKey());}catch(e){}}
+function moodNow(){try{var s=JSON.parse(localStorage.getItem('nyala_v1')||'{}');return (s.today&&typeof s.today.mood==='number')?s.today.mood:-1;}catch(e){return -1;}}
+function pctNow(){try{var o=JSON.parse(localStorage.getItem(BATTERY_KEY)||'null');return (o&&o.d===dayKey()&&typeof o.pct==='number')?o.pct:null;}catch(e){return null;}}
 var banner=null;
 function removeBanner(){if(banner&&banner.parentNode)banner.parentNode.removeChild(banner);banner=null;}
 function addViaDom(text){
@@ -35,8 +35,9 @@ function buildBanner(){
   return card;
 }
 function apply(){
-  var m=moodNow();
-  var on=(m===0||m===1)&&!dismissedToday();
+  var p=pctNow();var m=moodNow();
+  var low=(p!=null)?(p<=40):(m===0||m===1);
+  var on=low&&!dismissedToday();
   document.body.classList.toggle('empathy-on',on);
   var host=document.getElementById('hari');
   if(on){
@@ -53,24 +54,7 @@ function boot(){
     var t=e.target;
     if(t&&t.closest&&t.closest('#moodRow .mood'))setTimeout(apply,0);
   },true);
+  window.addEventListener('nyala:battery',function(){apply();});
 }
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',boot);}else{boot();}
-})();
-
-/* Badge timer di ikon PWA (Chrome Android/desktop ter-install) */
-(function(){
-'use strict';
-function paint(){
-  try{
-    if(!('setAppBadge' in navigator))return;
-    if(/^\(/.test(document.title)){
-      var m=document.title.match(/^\((\d+):/);
-      navigator.setAppBadge(Math.max(1,m?parseInt(m[1],10):1));
-    }else if(navigator.clearAppBadge){navigator.clearAppBadge();}
-  }catch(e){}
-}
-var t=document.querySelector('title');
-if(t&&window.MutationObserver)new MutationObserver(paint).observe(t,{childList:true,characterData:true,subtree:true});
-setInterval(paint,5000);
-paint();
 })();
