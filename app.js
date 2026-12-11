@@ -3,6 +3,7 @@
 // PATCH v2: (1) edit typo tugas via tap teks, (2) timer custom bebas kelipatan 1 + ketik angka, (3) grafik harian dalam persen (halaman & gambar 9:16).
 // PATCH TAHAP 1: (4) validasi restore aman + sanitasi XSS, (5) handler analytics share sukarela.
 // PATCH TAHAP 4: (6) kota Ukraina (Kyiv, Lviv, Kharkiv), (7) kotak pencarian kota.
+// PATCH TAHAP 4B: (8) zona waktu kota via IANA (DST akurat), (9) countdown & catatan sholat sadar-bahasa.
 (function(){
 'use strict';
 var deferredPrompt=null;
@@ -280,6 +281,17 @@ var CITIES=[
   {n:'Kyiv',la:50.45,lo:30.52,tz:null,cc:'UA'},{n:'Lviv',la:49.84,lo:24.03,tz:null,cc:'UA'},{n:'Kharkiv',la:49.99,lo:36.23,tz:null,cc:'UA'}
   /* === END TAHAP 4: KOTA UKRAINA === */
 ];
+/* === TAHAP 4B: ZONA WAKTU KOTA (ADDED) === */
+function tzOffsetFor(zn){
+  try{
+    var d=new Date();
+    var utc=new Date(d.toLocaleString('en-US',{timeZone:'UTC'}));
+    var loc=new Date(d.toLocaleString('en-US',{timeZone:zn}));
+    return Math.round(((loc-utc)/3600000)*4)/4;
+  }catch(e){return -(new Date().getTimezoneOffset())/60;}
+}
+var ZONES={'Mekkah':'Asia/Riyadh','Madinah':'Asia/Riyadh','Riyadh':'Asia/Riyadh','Jeddah':'Asia/Riyadh','Dubai':'Asia/Dubai','Abu Dhabi':'Asia/Dubai','Doha':'Asia/Qatar','Kairo':'Africa/Cairo','Alexandria':'Africa/Cairo','Istanbul':'Europe/Istanbul','Ankara':'Europe/Istanbul','London':'Europe/London','Paris':'Europe/Paris','Berlin':'Europe/Berlin','Amsterdam':'Europe/Amsterdam','Madrid':'Europe/Madrid','Roma':'Europe/Rome','Moskow':'Europe/Moscow','New York':'America/New_York','Los Angeles':'America/Los_Angeles','Chicago':'America/Chicago','Toronto':'America/Toronto','Karachi':'Asia/Karachi','Lahore':'Asia/Karachi','Dhaka':'Asia/Dhaka','Mumbai':'Asia/Kolkata','Delhi':'Asia/Kolkata','Hyderabad':'Asia/Kolkata','Kuala Lumpur':'Asia/Kuala_Lumpur','Singapura':'Asia/Singapore','Bangkok':'Asia/Bangkok','Tokyo':'Asia/Tokyo','Beijing':'Asia/Shanghai','Sydney':'Australia/Sydney','Melbourne':'Australia/Melbourne','Auckland':'Pacific/Auckland','Johannesburg':'Africa/Johannesburg','Lagos':'Africa/Lagos','Nairobi':'Africa/Nairobi','Casablanca':'Africa/Casablanca','Tunis':'Africa/Tunis','Aljir':'Africa/Algiers','Teheran':'Asia/Tehran','Mashhad':'Asia/Tehran','Isfahan':'Asia/Tehran','Baku':'Asia/Baku','Tashkent':'Asia/Tashkent','Almaty':'Asia/Almaty','Sarajevo':'Europe/Sarajevo','Skopje':'Europe/Skopje','Tirana':'Europe/Tirane','Sofia':'Europe/Sofia','Bucharest':'Europe/Bucharest','Warsawa':'Europe/Warsaw','Praha':'Europe/Prague','Wina':'Europe/Vienna','Stockholm':'Europe/Stockholm','Oslo':'Europe/Oslo','Helsinki':'Europe/Helsinki','Kopenhagen':'Europe/Copenhagen','Dublin':'Europe/Dublin','Lisbon':'Europe/Lisbon','Jenewa':'Europe/Zurich','Zurich':'Europe/Zurich','Brussel':'Europe/Brussels','Budapest':'Europe/Budapest','Beograd':'Europe/Belgrade','Athena':'Europe/Athens','Nikosia':'Asia/Nicosia','Amman':'Asia/Amman','Yerusalem':'Asia/Jerusalem','Beirut':'Asia/Beirut','Damaskus':'Asia/Damascus','Baghdad':'Asia/Baghdad','Kota Kuwait':'Asia/Kuwait','Manama':'Asia/Bahrain','Muscat':'Asia/Muscat',"Sana'a":'Asia/Aden','Addis Ababa':'Africa/Addis_Ababa','Dar es Salaam':'Africa/Dar_es_Salaam','Kigali':'Africa/Kigali','Kampala':'Africa/Kampala','Accra':'Africa/Accra','Dakar':'Africa/Dakar','Bamako':'Africa/Bamako','Tripoli':'Africa/Tripoli','Kyiv':'Europe/Kiev','Lviv':'Europe/Kiev','Kharkiv':'Europe/Kiev'};
+/* === END TAHAP 4B === */
 var PRAYER_KEYS=[['Fajr','Subuh'],['Dhuhr','Dzuhur'],['Asr','Ashr'],['Maghrib','Maghrib'],['Isha','Isya']];
 var prayerTimes=null,prayerComputedKey='',customLabel='';
 function rad(d){return d*Math.PI/180;}
@@ -354,7 +366,7 @@ function computePrayers(){
       for(var i=0;i<CITIES.length;i++){if(CITIES[i].n===state.settings.city){c=CITIES[i];break;}}
       if(!c)c=CITIES[11];
       la=c.la;lo=c.lo;
-      tz=(c.tz!=null)?c.tz:(-(new Date().getTimezoneOffset())/60);
+      tz=(c.tz!=null)?c.tz:(ZONES[c.n]?tzOffsetFor(ZONES[c.n]):(-(new Date().getTimezoneOffset())/60));
     }
     cfg=resolveCfg(la,lo);
     t=calcTimes(new Date(),la,lo,tz,cfg);
@@ -417,15 +429,19 @@ function nextPrayer(){
   var f=list[0],d=new Date(f.date.getTime()+86400000);
   return{label:f.label,date:d,tomorrow:true,fmt:fmtHM(d)};
 }
+var PRAYER_EN={Subuh:'Fajr',Dzuhur:'Dhuhr',Ashr:'Asr',Maghrib:'Maghrib',Isya:'Isha'};
+function langNow(){try{return localStorage.getItem('nyala_lang')==='en'?'en':'id';}catch(e){return 'id';}}
 function updatePrayerCountdown(){
+  var en=(langNow()==='en');
   var lab=$('nextLabel'),tm=$('nextTime'),ct=$('nextCount');
-  if(!prayerTimes){if(lab)lab.textContent='Menghitung…';if(tm)tm.textContent='--:--';if(ct)ct.textContent='';return;}
+  if(!prayerTimes){if(lab)lab.textContent=en?'Calculating…':'Menghitung…';if(tm)tm.textContent='--:--';if(ct)ct.textContent='';return;}
   var np=nextPrayer();if(!np)return;
-  if(lab)lab.textContent='Adzan '+np.label+(np.tomorrow?' (besok)':'');
+  var nm=en?(PRAYER_EN[np.label]||np.label):np.label;
+  if(lab)lab.textContent=(en?'Adhan ':'Adzan ')+nm+(np.tomorrow?(en?' (tomorrow)':' (besok)'):'');
   if(tm)tm.textContent=np.fmt;
   var diff=Math.max(0,Math.floor((np.date-new Date())/1000));
   var h=Math.floor(diff/3600),m=Math.floor((diff%3600)/60),s=diff%60;
-  if(ct)ct.textContent=(h>0?h+' jam ':'')+m+' mnt '+s+' dtk lagi';
+  if(ct)ct.textContent=(h>0?h+(en?' h ':' jam '):'')+m+(en?' min ':' mnt ')+s+(en?' s left':' dtk lagi');
 }
 function renderPrayers(){
   var box=$('prayerList');if(!box)return;box.innerHTML='';
@@ -443,8 +459,10 @@ function renderPrayers(){
     var r=window.__nyalaResolved||{method:'kemenag',madhab:'shafii'};
     var loc=state.settings.mode==='gps'?'📍 Lokasimu (GPS)':((state.settings&&state.settings.city)||'Jakarta');
     var ml=(METHODS[r.method]&&METHODS[r.method].label)||r.method;
-    var md=(r.madhab==='hanafi')?'Hanafi':'Jumhur';
-    note.textContent=loc+' · '+ml+' · Ashr: '+md+' · koreksi '+((state.settings&&state.settings.offset)||0)+' mnt via ⚙️';
+    var en=(langNow()==='en');
+    var md=(r.madhab==='hanafi')?'Hanafi':(en?'Majority (Jumhur)':'Jumhur');
+    var loc2=en&&loc==='📍 Lokasimu (GPS)'?'📍 Your location (GPS)':loc;
+    note.textContent=loc2+' · '+ml+' · '+(en?'Asr':'Ashr')+': '+md+' · '+(en?'correction ':'koreksi ')+((state.settings&&state.settings.offset)||0)+(en?' min via ⚙️':' mnt via ⚙️');
   }
 }
 
