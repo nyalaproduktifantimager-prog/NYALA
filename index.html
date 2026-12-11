@@ -433,6 +433,9 @@
 <script src="nyala-empathy.js" defer></script>
 <script src="nyala-battery.js" defer></script>
 <script src="nyala-nav.js" defer></script>
+<script src="nyala-monthly.js" defer></script>
+<script src="nyala-badge.js" defer></script>
+<script src="nyala-feedback.js" defer></script>
 <script>
 (function(){
   'use strict';
@@ -606,7 +609,7 @@
 
   function paintMute(){
     var b=$('muteBtn');if(!b)return;
-    b.textContent=muted?'🔕':'🔔';
+    b.textContent=muted?'🔕':'';
     b.setAttribute('aria-pressed',muted?'true':'false');
     b.title=muted?'Suara mati — tap untuk nyalakan':'Suara nyala — tap untuk matikan';
     b.classList.toggle('off',muted);
