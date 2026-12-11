@@ -2,6 +2,7 @@
 // PATCH GLOBAL: jadwal adzan akurat lintas-negara (metode per-wilayah + mazhab Ashr + aturan lintang-tinggi), dengan fallback aman ke angka Kemenag lama.
 // PATCH v2: (1) edit typo tugas via tap teks, (2) timer custom bebas kelipatan 1 + ketik angka, (3) grafik harian dalam persen (halaman & gambar 9:16).
 // PATCH TAHAP 1: (4) validasi restore aman + sanitasi XSS, (5) handler analytics share sukarela.
+// PATCH TAHAP 4: (6) kota Ukraina (Kyiv, Lviv, Kharkiv), (7) kotak pencarian kota.
 (function(){
 'use strict';
 var deferredPrompt=null;
@@ -274,7 +275,10 @@ var CITIES=[
   {n:'Muscat',la:23.59,lo:58.41,tz:null,cc:'OM'},{n:"Sana'a",la:15.37,lo:44.19,tz:null,cc:'YE'},{n:'Addis Ababa',la:9.03,lo:38.74,tz:null,cc:'ET'},
   {n:'Dar es Salaam',la:-6.79,lo:39.21,tz:null,cc:'TZ'},{n:'Kigali',la:-1.95,lo:30.06,tz:null,cc:'RW'},{n:'Kampala',la:0.35,lo:32.58,tz:null,cc:'UG'},
   {n:'Accra',la:5.60,lo:-0.19,tz:null,cc:'GH'},{n:'Dakar',la:14.72,lo:-17.47,tz:null,cc:'SN'},{n:'Bamako',la:12.64,lo:-8.00,tz:null,cc:'ML'},
-  {n:'Tripoli',la:32.90,lo:13.19,tz:null,cc:'LY'},{n:'Alexandria',la:31.20,lo:29.92,tz:null,cc:'EG'}
+  {n:'Tripoli',la:32.90,lo:13.19,tz:null,cc:'LY'},{n:'Alexandria',la:31.20,lo:29.92,tz:null,cc:'EG'},
+  /* === TAHAP 4: KOTA UKRAINA (ADDED) === */
+  {n:'Kyiv',la:50.45,lo:30.52,tz:null,cc:'UA'},{n:'Lviv',la:49.84,lo:24.03,tz:null,cc:'UA'},{n:'Kharkiv',la:49.99,lo:36.23,tz:null,cc:'UA'}
+  /* === END TAHAP 4: KOTA UKRAINA === */
 ];
 var PRAYER_KEYS=[['Fajr','Subuh'],['Dhuhr','Dzuhur'],['Asr','Ashr'],['Maghrib','Maghrib'],['Isha','Isya']];
 var prayerTimes=null,prayerComputedKey='',customLabel='';
@@ -1407,6 +1411,27 @@ function bind(){
       (c.tz==null?grpINT:grpID).appendChild(o);
     });
     sel.appendChild(grpID);sel.appendChild(grpINT);
+    /* === TAHAP 4: KOTAK PENCARIAN KOTA (ADDED) === */
+    var searchWrap=document.createElement('div');
+    searchWrap.style.cssText='display:flex;gap:6px;margin-bottom:6px';
+    var sin=document.createElement('input');
+    sin.type='text';sin.maxLength=40;
+    sin.placeholder=(localStorage.getItem('nyala_lang')==='en')?'🔍 Search city…':'🔍 Cari kota…';
+    sin.style.cssText='flex:1;border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px;font-weight:600;font-size:.8rem;background:rgba(0,0,0,.3);color:var(--ink)';
+    sin.addEventListener('input',function(){
+      var q=sin.value.toLowerCase();
+      Array.prototype.forEach.call(sel.querySelectorAll('option'),function(o){
+        if(!o.value||o.value==='__gps')return;
+        o.style.display=(!q||o.textContent.toLowerCase().indexOf(q)>-1)?'':'none';
+      });
+      Array.prototype.forEach.call(sel.querySelectorAll('optgroup'),function(g){
+        var vis=Array.prototype.some.call(g.querySelectorAll('option'),function(o){return o.style.display!=='none';});
+        g.style.display=vis?'':'none';
+      });
+    });
+    searchWrap.appendChild(sin);
+    sel.parentNode.insertBefore(searchWrap,sel);
+    /* === END TAHAP 4: KOTAK PENCARIAN KOTA === */
     sel.value=(state.settings.mode==='gps')?'__gps':(state.settings.city||'Jakarta');
     sel.addEventListener('change',function(){
       if(sel.value==='__gps'){
