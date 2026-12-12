@@ -4,6 +4,7 @@
 // PATCH TAHAP 1: (4) validasi restore aman + sanitasi XSS, (5) handler analytics share sukarela.
 // PATCH TAHAP 4: (6) kota Ukraina (Kyiv, Lviv, Kharkiv), (7) kotak pencarian kota.
 // PATCH TAHAP 4B: (8) zona waktu kota via IANA (DST akurat), (9) countdown & catatan sholat sadar-bahasa.
+// PATCH TAHAP 6: (10) retensi log dzikir 62 hari untuk laporan bulanan, (11) pesan share sadar-bahasa.
 (function(){
 'use strict';
 var deferredPrompt=null;
@@ -502,7 +503,7 @@ function tapTasbih(){
   var tot=0;Object.keys(state.tasbih.counts).forEach(function(k){tot+=state.tasbih.counts[k];});
   state.tasbih.log[todayKey()]=tot;
   var ks=Object.keys(state.tasbih.log);
-  while(ks.length>14){ks.sort();delete state.tasbih.log[ks.shift()];}
+  while(ks.length>62){ks.sort();delete state.tasbih.log[ks.shift()];}
   var btn=$('tasbihBtn');
   if(btn){btn.classList.remove('tap');void btn.offsetWidth;btn.classList.add('tap');}
   var d=DHIKR.filter(function(x){return x.id===curDhikr;})[0];
@@ -1112,7 +1113,7 @@ function renderTomatoes(){
   el.textContent=str+(s>12?' ×'+s:'')+' ('+s+' sesi)';
 }
 
-var HABIT_EMOJIS=['💧','📖','🧘','🧹','🍎','💤'],HABIT_PICK='💧';
+var HABIT_EMOJIS=['💧','','🧘','','🍎','💤'],HABIT_PICK='💧';
 function renderHabits(){
   var grid=$('habitGrid');if(!grid)return;grid.innerHTML='';
   var days=[];for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(d);}
@@ -1173,7 +1174,7 @@ function toggleHabitDay(h,dk,isToday){
   else{renderHabits();}
 }
 
-var PLANTS=['🌱','🌿','🌸','🌺','🌻','🌷','🌹','🌳'];
+var PLANTS=['🌱','🌿','','🌺','','🌷','','🌳'];
 function renderGarden(){
   var row=$('plantsRow');if(!row)return;row.innerHTML='';
   var count=Math.min(2+state.totals.done,10);
@@ -1554,7 +1555,7 @@ function bind(){
       if (btnShare.disabled) return;
       btnShare.disabled = true;
       var originalText = btnShare.textContent;
-      btnShare.textContent = 'Mengirim...';
+      btnShare.textContent = (langNow()==='en')?'Sending…':'Mengirim…';
       try {
         var statsRaw = localStorage.getItem('nyala_usage_stats_v1') || '{}';
         var stats = JSON.parse(statsRaw);
@@ -1574,16 +1575,16 @@ function bind(){
         if (!res.ok) throw new Error('HTTP ' + res.status);
         if (statusDiv) {
           statusDiv.style.display = 'block';
-          statusDiv.textContent = '✅ Terima kasih! Kontribusi anonimmu sangat berarti 🤍';
+          statusDiv.textContent = (langNow()==='en')?'✅ Thank you! Your anonymous contribution means a lot 🤍':'✅ Terima kasih! Kontribusi anonimmu sangat berarti 🤍';
         }
-        btnShare.textContent = 'Sudah Dibagikan ✓';
+        btnShare.textContent = (langNow()==='en')?'Shared ✓':'Sudah Dibagikan ✓';
         btnShare.style.opacity = '.6';
       } catch(e) {
         var detail = (e && e.message) ? e.message : 'network';
         console.error('Share failed:', e);
         if (statusDiv) {
           statusDiv.style.display = 'block';
-          statusDiv.textContent = '❌ Gagal mengirim (' + detail + '). Coba lagi nanti ya.';
+          statusDiv.textContent = (langNow()==='en')?('❌ Failed to send ('+detail+'). Try again later.'):('❌ Gagal mengirim ('+detail+'). Coba lagi nanti ya.');
         }
         btnShare.disabled = false;
         btnShare.textContent = originalText;
