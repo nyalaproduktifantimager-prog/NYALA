@@ -230,7 +230,7 @@ function monthlyReminder(){
 }
 function boot(){
   snapshot();buildCard();monthlyReminder();
-  document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel'){paintCard();if(ov&&ov.style.display==='flex')render();}},true);
+    document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel')setTimeout(function(){paintCard();if(ov&&ov.style.display==='flex')render();},0);},true);
   window.addEventListener('storage',function(e){if(e.key==='nyala_lang'){paintCard();if(ov&&ov.style.display==='flex')render();}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
