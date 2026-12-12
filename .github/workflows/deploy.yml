@@ -26,5 +26,4 @@ jobs:
             .github/**
             .git/**
             README.md
-            feedback-nyala/view.php
-            feedback-nyala/inbox/**
+            feedback-nyala/**
