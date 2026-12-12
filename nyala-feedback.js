@@ -1,9 +1,10 @@
 /* nyala-feedback.js — Suara Kawan: masukan/pertanyaan/bug langsung ke developer */
 (function(){
 'use strict';
-var ENDPOINT='https://muslimahwfh.id/feedback-nyala/upload.php';
+var EP_REL='feedback-nyala/upload.php';
+var EP_ABS='https://muslimahwfh.id/feedback-nyala/upload.php';
 var KEY='nyala_feedback_v1';
-var VER='1.2.0';
+var VER='1.2.1';
 function lang(){try{return localStorage.getItem('nyala_lang')==='en'?'en':'id';}catch(e){return 'id';}}
 function track(n){try{if(window.NYALA_TRACK_FEATURE)window.NYALA_TRACK_FEATURE(n);}catch(e){}}
 function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
@@ -35,7 +36,6 @@ function paint(){
   refs.title.textContent=T('title');
   refs.sub.textContent=T('sub');
   refs.typeLab.textContent=T('type');
-  Array.prototype.forEach.call(refs.typeSel.options,function(o,i){o.textContent=S.types[lang?lang():'id'?'':''][0]?S.types[lang()][i]:o.textContent;});
   refs.typeSel.innerHTML='';
   S.types[lang()].forEach(function(t,i){var o=document.createElement('option');o.value=String(i);o.textContent=t;refs.typeSel.appendChild(o);});
   refs.msg.setAttribute('placeholder',T('msg'));
@@ -52,16 +52,32 @@ function paintPending(){
 }
 function status(msg,color){refs.status.textContent=msg;refs.status.style.color=color||'#b76e79';refs.status.style.display='block';}
 function pushPending(p){st.pending=st.pending||[];st.pending.push(p);save(st);paintPending();}
+function post(url,p){
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)})
+  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  .then(function(j){if(!j||j.status!=='ok')throw new Error('bad_response');return j;});
+}
 function sendPayload(p,cb){
-  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)})
-  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);cb(true);})
-  .catch(function(){cb(false);});
+  post(EP_REL,p).then(function(){cb(true,'');})
+  .catch(function(){
+    post(EP_ABS,p).then(function(){cb(true,'');})
+    .catch(function(e2){cb(false,(e2&&e2.message)?e2.message:'network');});
+  });
 }
 function flushPending(){
   if(!st.pending||!st.pending.length)return;
   var list=st.pending.slice();st.pending=[];save(st);paintPending();
-  list.forEach(function(p){sendPayload(p,function(ok){if(!ok)pushPending(p);});});
-  status(T('ok'),'#9fd09f');
+  var left=list.length,failed=0;
+  list.forEach(function(p){
+    sendPayload(p,function(ok){
+      if(!ok){failed++;pushPending(p);}
+      left--;
+      if(left===0){
+        if(failed===0)status(T('ok'),'#9fd09f');
+        else status(T('fail')+' ('+failed+')');
+      }
+    });
+  });
 }
 function submit(){
   var msg=(refs.msg.value||'').trim();
@@ -70,19 +86,19 @@ function submit(){
   var p={type:parseInt(refs.typeSel.value,10)||0,message:msg.slice(0,1000),contact:(refs.contact.value||'').trim().slice(0,100),lang:lang(),version:VER,ts:Date.now()};
   if(!navigator.onLine){pushPending(p);refs.msg.value='';status(T('offline'));return;}
   refs.send.disabled=true;refs.send.textContent=T('sending');
-  sendPayload(p,function(ok){
+  sendPayload(p,function(ok,detail){
     refs.send.disabled=false;refs.send.textContent=T('send');
     if(ok){
       st.sent=st.sent||{};st.sent[dayKey()]=(st.sent[dayKey()]||0)+1;save(st);
       refs.msg.value='';refs.contact.value='';
       status(T('ok'),'#9fd09f');track('feedback_sent');
-    }else{pushPending(p);status(T('fail'));}
+    }else{pushPending(p);status(T('fail')+' ['+detail+']');}
   });
 }
 function build(){
   var foot=document.querySelector('footer');if(!foot)return;
   card=document.createElement('div');
-    card.className='card';
+  card.className='card';
   card.style.cssText='max-width:720px;margin:26px auto 0;padding:18px;border:1px dashed rgba(212,165,165,.35);border-radius:16px;opacity:1;transform:none';
   card.innerHTML=''
    +'<h3 id="fbTitle" style="font-size:.98rem;font-weight:800;margin:0 0 6px;color:#e8c4c8"></h3>'
@@ -106,7 +122,7 @@ function build(){
 }
 function boot(){
   build();
-    document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel')setTimeout(paint,0);},true);
+  document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel')setTimeout(paint,0);},true);
   window.addEventListener('storage',function(e){if(e.key==='nyala_lang')paint();});
   window.addEventListener('online',function(){if(st.pending&&st.pending.length)flushPending();});
 }
