@@ -12,7 +12,23 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Sync ke public_html/nyala
+      - name: Cek secret tersedia
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          echo "server   : ${S:+ADA}${S:-KOSONG}"
+          echo "username : ${U:+ADA}${U:-KOSONG}"
+          echo "password : ${P:+ADA}${P:-KOSONG}"
+          if [ -z "$S" ] || [ -z "$U" ] || [ -z "$P" ]; then
+            echo "::error::Secret belum lengkap. Isi di Settings > Secrets and variables > Actions: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD."
+            exit 1
+          fi
+
+      - name: Sync ke hosting (FTPS)
+        id: sync-ftps
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -21,6 +37,22 @@ jobs:
           port: 21
           protocol: ftps
           security: loose
+          server-dir: ./
+          exclude: |
+            .github/**
+            .git/**
+            README.md
+            feedback-nyala/**
+
+      - name: Sync ke hosting (FTP polos, fallback)
+        if: steps.sync-ftps.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          protocol: ftp
           server-dir: ./
           exclude: |
             .github/**
