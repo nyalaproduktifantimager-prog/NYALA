@@ -6,6 +6,7 @@
 // PATCH TAHAP 4B: (8) zona waktu kota via IANA (DST akurat), (9) countdown & catatan sholat sadar-bahasa.
 // PATCH TAHAP 6: (10) retensi log dzikir 62 hari untuk laporan bulanan, (11) pesan share sadar-bahasa.
 // PATCH TAHAP 6B: (12) nama default sadar-bahasa (Kawan/Friend) tanpa merusak welcome pertama kali.
+// PATCH TAHAP 6C: (13) repaint placeholder cari kota, kartu kontribusi & placeholder feedback saat ganti bahasa.
 (function(){
 'use strict';
 var deferredPrompt=null;
@@ -434,6 +435,25 @@ function nextPrayer(){
 var PRAYER_EN={Subuh:'Fajr',Dzuhur:'Dhuhr',Ashr:'Asr',Maghrib:'Maghrib',Isya:'Isha'};
 function langNow(){try{return localStorage.getItem('nyala_lang')==='en'?'en':'id';}catch(e){return 'id';}}
 function defaultName(){return langNow()==='en'?'Friend':'Kawan';}
+/* === TAHAP 6C: repaint sisa teks yang di-set sekali saat load === */
+function paintLangLeftovers(){
+  var en=(langNow()==='en');
+  var cs=document.querySelector('.pr-city-row input[type="text"]');
+  if(cs)cs.placeholder=en?'🔍 Search city…':'🔍 Cari kota…';
+  var bs=document.getElementById('btnShareStats');
+  if(bs){
+    var card=bs.closest('.card');
+    if(card){
+      var h=card.querySelector('h3'),p=card.querySelector('p');
+      if(h)h.textContent=en?'🤝 Help NYALA Grow':'🤝 Bantu NYALA Berkembang';
+      if(p)p.textContent=en?'Your anonymous stats help me understand usage patterns without peeking at your task content. Fully voluntary.':'Statistik anonimmu membantu aku memahami pola pemakaian tanpa mengintip isi tugasmu. Sepenuhnya sukarela.';
+    }
+    if(!bs.disabled)bs.textContent=en?'📊 Share Anonymous Stats':'📊 Bagikan Statistik Anonim';
+  }
+  var fm=document.getElementById('fbMsg'),fc=document.getElementById('fbContact');
+  if(fm)fm.placeholder=en?'Write here… (max 1000 chars)':'Tulis di sini… (maks 1000 karakter)';
+  if(fc)fc.placeholder=en?'email / WA — leave blank to stay anonymous':'email / WA — kosongkan untuk anonim';
+}
 function updatePrayerCountdown(){
   var en=(langNow()==='en');
   var lab=$('nextLabel'),tm=$('nextTime'),ct=$('nextCount');
@@ -1115,7 +1135,7 @@ function renderTomatoes(){
   el.textContent=str+(s>12?' ×'+s:'')+' ('+s+' sesi)';
 }
 
-var HABIT_EMOJIS=['💧','','🧘','','🍎','💤'],HABIT_PICK='💧';
+var HABIT_EMOJIS=['💧','📖','🧘','','🍎','💤'],HABIT_PICK='💧';
 function renderHabits(){
   var grid=$('habitGrid');if(!grid)return;grid.innerHTML='';
   var days=[];for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(d);}
@@ -1438,7 +1458,7 @@ function bind(){
     searchWrap.style.cssText='display:flex;gap:6px;margin-bottom:6px';
     var sin=document.createElement('input');
     sin.type='text';sin.maxLength=40;
-    sin.placeholder=(localStorage.getItem('nyala_lang')==='en')?'🔍 Search city…':'🔍 Cari kota…';
+    sin.placeholder=(langNow()==='en')?'🔍 Search city…':'🔍 Cari kota…';
     sin.style.cssText='flex:1;border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px;font-weight:600;font-size:.8rem;background:rgba(0,0,0,.3);color:var(--ink)';
     sin.addEventListener('input',function(){
       var q=sin.value.toLowerCase();
@@ -1625,8 +1645,12 @@ function init(){
     if(e.target&&e.target.id==='nyalaLangSel')setTimeout(function(){
       if(state.name==='Kawan'||state.name==='Friend'){state.name=defaultName();save();}
       renderGreeting();
+      paintLangLeftovers();
     },0);
   },true);
+  window.addEventListener('storage',function(e){if(e.key==='nyala_lang')paintLangLeftovers();});
+  document.addEventListener('DOMContentLoaded',paintLangLeftovers);
+  setTimeout(paintLangLeftovers,400);
 }
 document.addEventListener('visibilitychange',function(){
   if(!document.hidden&&tRunning){tickTimer();}
