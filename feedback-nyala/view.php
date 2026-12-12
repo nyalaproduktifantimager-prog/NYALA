@@ -1,6 +1,6 @@
 <?php
 session_start();
-$PASS = 'GANTI_DENGAN_PASSWORD_MU';
+$PASS = 'Ny4l4_D3v_2026!Bluebablux';
 if (isset($_POST['pw'])) { if (hash_equals($PASS, $_POST['pw'])) $_SESSION['nyala_fb'] = 1; else $err = 1; }
 if (!empty($_GET['logout'])) { unset($_SESSION['nyala_fb']); }
 if (empty($_SESSION['nyala_fb'])) {
