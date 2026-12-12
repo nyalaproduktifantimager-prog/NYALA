@@ -211,7 +211,7 @@ function boot(){
   if(p)new MutationObserver(function(){placeBar();}).observe(p,{attributes:true,attributeFilter:['hidden']});
   window.addEventListener('resize',placeBar);
   placeBar();
-  document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel')paintLang();},true);
+    document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel')setTimeout(paintLang,0);},true);
   window.addEventListener('storage',function(e){if(e.key==='nyala_lang')paintLang();});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
