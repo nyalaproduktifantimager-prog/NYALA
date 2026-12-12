@@ -5,6 +5,7 @@
 // PATCH TAHAP 4: (6) kota Ukraina (Kyiv, Lviv, Kharkiv), (7) kotak pencarian kota.
 // PATCH TAHAP 4B: (8) zona waktu kota via IANA (DST akurat), (9) countdown & catatan sholat sadar-bahasa.
 // PATCH TAHAP 6: (10) retensi log dzikir 62 hari untuk laporan bulanan, (11) pesan share sadar-bahasa.
+// PATCH TAHAP 6B: (12) nama default sadar-bahasa (Kawan/Friend) tanpa merusak welcome pertama kali.
 (function(){
 'use strict';
 var deferredPrompt=null;
@@ -432,6 +433,7 @@ function nextPrayer(){
 }
 var PRAYER_EN={Subuh:'Fajr',Dzuhur:'Dhuhr',Ashr:'Asr',Maghrib:'Maghrib',Isya:'Isha'};
 function langNow(){try{return localStorage.getItem('nyala_lang')==='en'?'en':'id';}catch(e){return 'id';}}
+function defaultName(){return langNow()==='en'?'Friend':'Kawan';}
 function updatePrayerCountdown(){
   var en=(langNow()==='en');
   var lab=$('nextLabel'),tm=$('nextTime'),ct=$('nextCount');
@@ -1174,7 +1176,7 @@ function toggleHabitDay(h,dk,isToday){
   else{renderHabits();}
 }
 
-var PLANTS=['🌱','🌿','','🌺','','🌷','','🌳'];
+var PLANTS=['🌱','','🌸','','🌻','','🌹',''];
 function renderGarden(){
   var row=$('plantsRow');if(!row)return;row.innerHTML='';
   var count=Math.min(2+state.totals.done,10);
@@ -1280,7 +1282,7 @@ function renderGreeting(){
   var idx=h>=4&&h<10?0:(h>=10&&h<15?1:(h>=15&&h<18?2:3));
   var dm=$('dayMsg');if(dm)dm.textContent=msgs[idx];
   var dc=$('dateChip');if(dc)dc.textContent=DAY_NAMES[d.getDay()]+', '+d.getDate()+' '+MON_SHORT[d.getMonth()];
-  var nc=$('nameChip');if(nc)nc.textContent=state.name||'Kawan';
+  var nc=$('nameChip');if(nc)nc.textContent=state.name||defaultName();
 }
 
 /* === TAHAP 1B: SAFE RESTORE (REPLACES doRestore) === */
@@ -1384,6 +1386,7 @@ function showWelcome(){
       var n=((inp&&inp.value)||'').trim();
       if(n){state.name=n.slice(0,20);save();renderGreeting();toast('Halo, '+state.name+'! Ayo nyalakan harimu ✨');}
     }
+    if(!state.name){state.name=defaultName();save();renderGreeting();}
   }
   var bs=$('welcomeSave');if(bs)bs.onclick=function(){done(false);};
   var bk=$('welcomeSkip');if(bk)bk.onclick=function(){done(true);};
@@ -1600,6 +1603,7 @@ function init(){
   if(!state.name&&!localStorage.getItem('nyala_welcomed')){
     setTimeout(function(){showWelcome();},600);
   }
+  if(localStorage.getItem('nyala_welcomed')&&!state.name){state.name=defaultName();save();}
   renderGreeting();renderHijri();computePrayers();renderTasbih();renderSyukur();
   updateClock();
   renderTasks();renderScore();renderHistory();renderTimer();renderTomatoes();restoreTimer();
@@ -1617,6 +1621,12 @@ function init(){
     if(state.today.hype){var hb=$('hypeBubble');if(hb){hb.textContent='💬 '+state.today.hype;hb.classList.add('show');}}
   }
   bind();initReveal();maybeReminder();
+  document.addEventListener('change',function(e){
+    if(e.target&&e.target.id==='nyalaLangSel')setTimeout(function(){
+      if(state.name==='Kawan'||state.name==='Friend'){state.name=defaultName();save();}
+      renderGreeting();
+    },0);
+  },true);
 }
 document.addEventListener('visibilitychange',function(){
   if(!document.hidden&&tRunning){tickTimer();}
