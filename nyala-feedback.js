@@ -82,8 +82,8 @@ function submit(){
 function build(){
   var foot=document.querySelector('footer');if(!foot)return;
   card=document.createElement('div');
-  card.className='card reveal';
-  card.style.cssText='max-width:720px;margin:26px auto 0;padding:18px;border:1px dashed rgba(212,165,165,.35);border-radius:16px';
+    card.className='card';
+  card.style.cssText='max-width:720px;margin:26px auto 0;padding:18px;border:1px dashed rgba(212,165,165,.35);border-radius:16px;opacity:1;transform:none';
   card.innerHTML=''
    +'<h3 id="fbTitle" style="font-size:.98rem;font-weight:800;margin:0 0 6px;color:#e8c4c8"></h3>'
    +'<p id="fbSub" style="font-size:.8rem;color:#caa0a6;line-height:1.5;margin:0 0 12px"></p>'
