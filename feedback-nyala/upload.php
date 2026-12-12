@@ -1,7 +1,7 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
 header('Vary: Origin');
-$allowed = array('https://muslimahwfh.id', 'https://nyalaproduktifantimager-prog.github.io');
+$allowed = array('https://muslimahwfh.id', 'https://mager-prog.github.io', 'https://nyalaproduktifantimager-prog.github.io');
 $origin = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
 if (in_array($origin, $allowed, true)) header('Access-Control-Allow-Origin: ' . $origin);
 header('Access-Control-Allow-Methods: POST, OPTIONS');
@@ -31,8 +31,11 @@ $today = date('Ymd');
 $cnt = 0;
 foreach (glob($dir . $iph . '_' . $today . '_*.json') as $f) $cnt++;
 if ($cnt >= 6) { http_response_code(429); echo json_encode(array('error'=>'rate_limited')); exit; }
-$payload = array('type'=>$type,'message'=>$msg,'contact'=>$contact,'lang'=>$lang,'version'=>$ver,'origin'=>$origin,'ts'=>isset($in['ts'])?(int)$in['ts']:(int)(microtime(true)*1000),'iphash'=>$iph);
+$payload = array('type'=>$type,'message'=>$msg,'contact'=>$contact,'lang'=>$lang,'version'=>$ver,'origin'=>$origin,'ts'=>time());
 $file = $dir . $iph . '_' . $today . '_' . bin2hex(random_bytes(4)) . '.json';
-if (@file_put_contents($file, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX) === false) { http_response_code(500); echo json_encode(array('error'=>'write_failed')); exit; }
-http_response_code(202);
+if (@file_put_contents($file, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX) === false) {
+  http_response_code(500);
+  echo json_encode(array('error'=>'write_failed'));
+  exit;
+}
 echo json_encode(array('status'=>'ok'));
