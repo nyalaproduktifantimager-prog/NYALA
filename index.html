@@ -609,7 +609,7 @@
 
   function paintMute(){
     var b=$('muteBtn');if(!b)return;
-    b.textContent=muted?'🔕':'';
+    b.textContent=muted?'🔕':'🔔';
     b.setAttribute('aria-pressed',muted?'true':'false');
     b.title=muted?'Suara mati — tap untuk nyalakan':'Suara nyala — tap untuk matikan';
     b.classList.toggle('off',muted);
@@ -705,4 +705,4 @@
 </script>
 <script src="nyala-i18n.js" defer></script>
 </body>
-  </html>
+          </html>
