@@ -89,7 +89,7 @@ function boot(){
   var c=parseTxt((els().txt||{}).textContent);
   var p=o!=null?o:(c.pct!=null?c.pct:null);
   if(p!=null){syncSlider(p);paint(p);}
-  document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel')langRepaint();},true);
+    document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel')setTimeout(langRepaint,0);},true);
   window.addEventListener('storage',function(e){if(e.key==='nyala_lang')langRepaint();});
 }
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',boot);}else{boot();}
