@@ -209,7 +209,7 @@ function boot(){
     if(t&&t.closest&&t.closest('#moodRow .mood'))setTimeout(function(){apply();maybeShow();},0);
   },true);
   window.addEventListener('nyala:battery',function(){apply();maybeShow();});
-  document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel'){apply();langPaintOverlay();}},true);
+    document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel')setTimeout(function(){apply();langPaintOverlay();},0);},true);
   window.addEventListener('storage',function(e){if(e.key==='nyala_lang'){apply();langPaintOverlay();}});
 }
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',boot);}else{boot();}
