@@ -106,7 +106,7 @@ function build(){
 }
 function boot(){
   build();
-  document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel')paint();},true);
+    document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel')setTimeout(paint,0);},true);
   window.addEventListener('storage',function(e){if(e.key==='nyala_lang')paint();});
   window.addEventListener('online',function(){if(st.pending&&st.pending.length)flushPending();});
 }
