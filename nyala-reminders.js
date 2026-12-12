@@ -64,7 +64,7 @@ function boot(){
   if(tr&&window.MutationObserver){
     new MutationObserver(function(){show(L(TXT.focusTitle),L(TXT.focusBody),'nyala-fokus');}).observe(tr,{childList:true,characterData:true,subtree:true});
   }
-  document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel'&&chip)paint(chip);},true);
+    document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel')setTimeout(function(){if(chip)paint(chip);},0);},true);
   window.addEventListener('storage',function(e){if(e.key==='nyala_lang'&&chip)paint(chip);});
 }
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',boot);}else{boot();}
