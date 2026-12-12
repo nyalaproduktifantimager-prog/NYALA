@@ -1,8 +1,8 @@
 /* nyala-feedback.js — Suara Kawan: masukan/pertanyaan/bug langsung ke developer */
 (function(){
 'use strict';
-var EP_REL='feedback-nyala/upload.php';
-var EP_ABS='https://muslimahwfh.id/feedback-nyala/upload.php';
+var EP_REL='../analytics-nyala/feedback-nyala/upload.php';
+var EP_ABS='https://muslimahwfh.id/analytics-nyala/feedback-nyala/upload.php';
 var KEY='nyala_feedback_v1';
 var VER='1.2.1';
 function lang(){try{return localStorage.getItem('nyala_lang')==='en'?'en':'id';}catch(e){return 'id';}}
