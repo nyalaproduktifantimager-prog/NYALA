@@ -1,5 +1,5 @@
 /* nyala-journal.js — Tahap 7: Worksheet Jurnal Mingguan (client-side, bilingual) */
-/* PATCH 7A: pengaman anti-overwhelm — terlipat default, draft dari aktivitas, skip pekan, reminder sopan. */
+/* PATCH 7B: UI/UX rapi — satu tombol saat terlipat, semua tombol berlabel, status jujur, skip hanya saat kosong. */
 (function(){
 'use strict';
 var KEY='nyala_journal_v1';
@@ -21,6 +21,7 @@ function weekLabel(k){
 var S={
   title:{id:'📓 Jurnal Mingguan',en:'📓 Weekly Journal'},
   teaser:{id:'Tiga pertanyaan singkat tiap pekan: apa yang berjalan, apa yang berat, dan satu langkah kecil minggu depan. Tersimpan di HP-mu, bisa dikirim ke mentor.',en:'Three short prompts each week: what worked, what was hard, and one small step for next week. Saved on your phone, shareable with a mentor.'},
+  week:{id:'Pekan ini:',en:'This week:'},
   q1:{id:'1 · Apa yang berjalan baik pekan ini?',en:'1 · What went well this week?'},
   q2:{id:'2 · Apa yang terasa berat / menghambat?',en:'2 · What felt hard / got in the way?'},
   q3:{id:'3 · Satu langkah kecil minggu depan:',en:'3 · One small step for next week:'},
@@ -39,7 +40,8 @@ var S={
   draft:{id:'✨ Draft dari aktivitasku',en:'✨ Draft from my activity'},
   skip:{id:'😌 Lewati pekan ini',en:'😌 Skip this week'},
   skipped:{id:'Pekan ini dilewati — tidak apa-apa 🤍',en:'This week skipped — that\'s okay 🤍'},
-  drafted:{id:'✓ Draft dibuat dari aktivitasmu; silakan sunting',en:'✓ Draft built from your activity; feel free to edit'}
+  drafted:{id:'✓ Draft dibuat dari aktivitasmu; silakan sunting',en:'✓ Draft built from your activity; feel free to edit'},
+  hasContent:{id:'Sudah ada isian pekan ini — tersimpan ✓',en:'This week already has entries — saved ✓'}
 };
 function T(k){var o=S[k];return o?(o[lang()]||o.id):k;}
 var data=load(),cur=weekKey(new Date()),refs={},card=null,saveTimer=null;
@@ -56,7 +58,10 @@ function build(){
   card.style.cssText='margin-top:15px;padding:16px;border:1px solid rgba(212,165,165,.25);border-radius:16px;opacity:1;transform:none';
   card.innerHTML=''
    +'<h3 id="jTitle" style="font-size:.95rem;font-weight:800;margin:0 0 6px;color:#e8c4c8"></h3>'
-   +'<p id="jTeaser" style="font-size:.8rem;color:#caa0a6;line-height:1.5;margin:0 0 12px"></p>'
+   +'<p id="jTeaser" style="font-size:.8rem;color:#caa0a6;line-height:1.5;margin:0 0 8px"></p>'
+   +'<p id="jWeekLbl" style="font-size:.7rem;font-weight:700;color:#8a6f74;margin:0 0 10px"></p>'
+   +'<button id="jToggle" type="button" class="btn hot" style="width:100%"></button>'
+   +'<div id="jBody" style="display:none;margin-top:12px">'
    +'<select id="jWeek" style="width:100%;border:1px solid rgba(212,165,165,.34);border-radius:12px;padding:10px 12px;font-weight:700;background:rgba(0,0,0,.3);color:#f2e4e6;margin-bottom:12px"></select>'
    +'<label id="jL1" style="display:block;font-size:.72rem;font-weight:700;color:#c9aeb2;margin:0 0 4px"></label>'
    +'<textarea id="jA" maxlength="600" rows="3" style="width:100%;box-sizing:border-box;border:1px solid rgba(212,165,165,.34);border-radius:12px;padding:10px 12px;font-weight:600;font-size:.85rem;background:rgba(0,0,0,.3);color:#f2e4e6;resize:vertical;margin-bottom:10px"></textarea>'
@@ -69,12 +74,22 @@ function build(){
    +'<button id="jDl" type="button" class="btn hot small" style="flex:1"></button>'
    +'<button id="jCp" type="button" class="btn sunny small" style="flex:1"></button>'
    +'</div>'
-   +'<p id="jPrivacy" style="font-size:.68rem;color:#8a6f74;font-weight:600;margin:10px 0 0"></p>';
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
+   +'<button id="jDraft" type="button" class="btn ghost small" style="flex:1"></button>'
+   +'<button id="jSkip" type="button" class="btn ghost small" style="flex:1"></button>'
+   +'</div>'
+   +'<p id="jPrivacy" style="font-size:.68rem;color:#8a6f74;font-weight:600;margin:10px 0 0"></p>'
+   +'</div>';
   anchor.parentNode.insertBefore(card,anchor.nextSibling);
-  refs={t:card.querySelector('#jTitle'),te:card.querySelector('#jTeaser'),wk:card.querySelector('#jWeek'),
+  refs={t:card.querySelector('#jTitle'),te:card.querySelector('#jTeaser'),wl:card.querySelector('#jWeekLbl'),tg:card.querySelector('#jToggle'),body:card.querySelector('#jBody'),wk:card.querySelector('#jWeek'),
     l1:card.querySelector('#jL1'),l2:card.querySelector('#jL2'),l3:card.querySelector('#jL3'),
     a:card.querySelector('#jA'),b:card.querySelector('#jB'),c:card.querySelector('#jC'),
-    st:card.querySelector('#jStatus'),dl:card.querySelector('#jDl'),cp:card.querySelector('#jCp'),pv:card.querySelector('#jPrivacy')};
+    st:card.querySelector('#jStatus'),dl:card.querySelector('#jDl'),cp:card.querySelector('#jCp'),dr:card.querySelector('#jDraft'),sk:card.querySelector('#jSkip'),pv:card.querySelector('#jPrivacy')};
+  refs.tg.addEventListener('click',function(){
+    var open=refs.body.style.display==='none';
+    setOpen(open);
+    if(open){track('journal_open');try{refs.a.focus({preventScroll:true});}catch(e){}}
+  });
   refs.wk.addEventListener('change',function(){cur=refs.wk.value;fill();});
   ['a','b','c'].forEach(function(k){
     refs[k].addEventListener('input',function(){
@@ -87,35 +102,18 @@ function build(){
   });
   refs.dl.addEventListener('click',download);
   refs.cp.addEventListener('click',copy);
-  paint();fill();
-}
-function enhance(){
-  if(!card)return;
-  var body=document.createElement('div');body.id='jBody';body.style.display='none';
-  var kids=[];
-  Array.prototype.forEach.call(card.children,function(ch){if(ch!==refs.t&&ch!==refs.te)kids.push(ch);});
-  kids.forEach(function(ch){body.appendChild(ch);});
-  card.appendChild(body);
-  var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
-  var tg=document.createElement('button');tg.type='button';tg.className='btn hot small';tg.style.flex='1';
-  var dr=document.createElement('button');dr.type='button';dr.className='btn sunny small';dr.style.flex='1';
-  var sk=document.createElement('button');sk.type='button';sk.className='btn ghost small';sk.style.flex='1';
-  row.appendChild(tg);row.appendChild(dr);row.appendChild(sk);
-  card.insertBefore(row,body);
-  refs.body=body;refs.tg=tg;refs.dr=dr;refs.sk=sk;
-  function setCollapsed(c){body.style.display=c?'none':'block';tg.textContent=c?T('open'):T('close');}
-  refs.setCollapsed=setCollapsed;
-  tg.addEventListener('click',function(){
-    var isOpen=body.style.display!=='none';
-    setCollapsed(isOpen);
-    if(!isOpen)track('journal_open');
-  });
-  dr.addEventListener('click',draft);
-  sk.addEventListener('click',function(){
-    var e=entry();e.skip=true;e.updated=Date.now();data[cur]=e;save(data);fill();
+  refs.dr.addEventListener('click',draft);
+  refs.sk.addEventListener('click',function(){
+    var e=entry();
+    if(e.a||e.b||e.c){refs.st.textContent=T('hasContent');refs.st.style.color='#9fd09f';return;}
+    e.skip=true;e.updated=Date.now();data[cur]=e;save(data);fill();
     refs.st.textContent=T('skipped');refs.st.style.color='#c9aeb2';track('journal_skip');
   });
-  setCollapsed(true);
+  paint();fill();setOpen(false);
+}
+function setOpen(o){
+  refs.body.style.display=o?'block':'none';
+  refs.tg.textContent=o?T('close'):T('open');
 }
 function draft(){
   var st;try{st=JSON.parse(localStorage.getItem('nyala_v1')||'null')||{};}catch(e){st={};}
@@ -139,17 +137,19 @@ function paint(){
   refs.t.textContent=T('title');refs.te.textContent=T('teaser');
   refs.l1.textContent=T('q1');refs.l2.textContent=T('q2');refs.l3.textContent=T('q3');
   refs.a.placeholder=T('ph1');refs.b.placeholder=T('ph2');refs.c.placeholder=T('ph3');
-  refs.dl.textContent=T('dl');refs.cp.textContent=T('cp');refs.pv.textContent=T('privacy');
-  if(refs.dr)refs.dr.textContent=T('draft');
-  if(refs.sk)refs.sk.textContent=T('skip');
-  if(refs.tg)refs.tg.textContent=(refs.body&&refs.body.style.display!=='none')?T('close'):T('open');
+  refs.dl.textContent=T('dl');refs.cp.textContent=T('cp');
+  refs.dr.textContent=T('draft');refs.sk.textContent=T('skip');
+  refs.pv.textContent=T('privacy');
   var old=cur;refs.wk.innerHTML='';
   weeks().forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=weekLabel(k);refs.wk.appendChild(o);});
   refs.wk.value=old;
+  fill();
+  refs.tg.textContent=(refs.body.style.display==='none')?T('open'):T('close');
 }
 function fill(){
   var e=entry();
   refs.a.value=e.a||'';refs.b.value=e.b||'';refs.c.value=e.c||'';
+  refs.wl.textContent=T('week')+' '+weekLabel(cur);
   if(e.skip){refs.st.textContent=T('skipped');refs.st.style.color='#c9aeb2';}
   else if(e.a||e.b||e.c){refs.st.textContent=T('saved');refs.st.style.color='#9fd09f';}
   else{refs.st.textContent='';}
@@ -203,10 +203,10 @@ function reminder(){
   }catch(e){}
 }
 function boot(){
-  build();enhance();reminder();
+  build();reminder();
   setInterval(reminder,3600000);
-  document.addEventListener('change',function(ev){if(ev.target&&ev.target.id==='nyalaLangSel')setTimeout(function(){paint();fill();},0);},true);
-  window.addEventListener('storage',function(ev){if(ev.key==='nyala_lang'){paint();fill();}});
+  document.addEventListener('change',function(ev){if(ev.target&&ev.target.id==='nyalaLangSel')setTimeout(paint,0);},true);
+  window.addEventListener('storage',function(ev){if(ev.key==='nyala_lang')paint();});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
