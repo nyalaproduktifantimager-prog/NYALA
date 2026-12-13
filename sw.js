@@ -1,6 +1,10 @@
 /* sw.js — NYALA service worker v123 */
 var VERSION="nyala-v126";
-var SHELL=["./","./index.html","./quran.html","./dzikir.html","./asma.html","./app.js", /* ... sisanya tetap ... */];
+var SHELL=[
+  "./","./index.html","./quran.html","./dzikir.html", 
+  "./asma.html", "./nyala-asma.json", // <-- TAMBAHKAN INI
+  "./app.js", /* ... sisanya ... */
+];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){
     return Promise.all(SHELL.map(function(u){
