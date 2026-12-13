@@ -8,9 +8,46 @@
 // PATCH TAHAP 6B: (12) nama default sadar-bahasa (Kawan/Friend) tanpa merusak welcome pertama kali.
 // PATCH TAHAP 6C: (13) repaint placeholder cari kota, kartu kontribusi & placeholder feedback saat ganti bahasa.
 // PATCH TAHAP 6D: (14) pulihkan emoji habit 🧹 & set tanaman kebun utuh + pengaman slot kosong saat render.
-// PATCH TAHAP 7B: (15) kunci opacity penuh semua .reveal saat load — hilangkan efek semi-transparan di section Kebun & Roda.
+// PATCH TAHAP 7B: (15) kunci opacity penuh semua .reveal saat load — digantikan TAHAP 8 (animasi-aman + guard runtime).
+// PATCH TAHAP 8: (16) guard anti-brik runtime + reveal animasi-aman (keterlihatan dijamin CSS, JS hanya pelengkap).
 (function(){
 'use strict';
+/* === TAHAP 8A: GUARD ANTI-BRIK RUNTIME (harus paling awal) === */
+window.__nyalaBooted=false;
+function __nyalaForceShow(){
+  try{
+    var els=document.querySelectorAll('.reveal');
+    for(var i=0;i<els.length;i++){
+      els[i].classList.add('in');
+      els[i].style.opacity='1';
+      els[i].style.transform='none';
+    }
+  }catch(e){}
+}
+window.addEventListener('error',function(ev){
+  /* hanya tangani error JS sungguhan; abaikan 404 gambar/skrip opsional */
+  var isJs=ev&&(ev.error||(ev.message&&ev.target===window));
+  if(!isJs)return;
+  try{
+    __nyalaForceShow();
+    console.error('[NYALA] uncaught error:',ev.message||ev.error);
+    var box=document.getElementById('toasts');
+    if(box){
+      var t=document.createElement('div');
+      t.className='toast gold';
+      t.textContent='\u26a0\ufe0f NYALA mendeteksi masalah internal. Tampilan dipulihkan paksa, silakan refresh.';
+      box.appendChild(t);
+      setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},6000);
+    }
+  }catch(e){}
+},true);
+setTimeout(function(){
+  if(!window.__nyalaBooted){
+    __nyalaForceShow();
+    console.warn('[NYALA] boot timeout: reveal dipaksa tampil.');
+  }
+},4500);
+/* === END TAHAP 8A === */
 var deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
 var KEY='nyala_v1';
@@ -379,7 +416,7 @@ function computePrayers(){
   }catch(e){ok=false;}
   if(!ok){
     try{
-      la=-6.20;lo=106.82;tz=7;
+      la=-6.20;lo:106.82;tz=7;
       t=calcTimes(new Date(),la,lo,tz,null);
       cfg={key:'kemenag',madhab:'shafii'};
     }catch(e2){
@@ -1287,30 +1324,35 @@ function shuffleQuote(){
       qt.classList.remove('faded');qb.classList.remove('faded');renderReport();},300);
   }
 }
-/* === TAHAP 7B: REVEAL KUNCI OPACITY PENUH (ganti observer lama) === */
+/* === TAHAP 8B: REVEAL ANIMASI-AMAN (observer + fix; keterlihatan dijamin CSS) === */
 function initReveal(){
   var els=document.querySelectorAll('.reveal');
-  function show(el){
-    el.classList.add('in');
-    el.style.transition='none';
-    el.style.opacity='1';
-    el.style.transform='none';
+  function mark(el){el.classList.add('in');}
+  function fixMissed(){
+    var vh=window.innerHeight||document.documentElement.clientHeight;
+    document.querySelectorAll('.reveal:not(.in)').forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(r.top<vh*0.92&&r.bottom>0)mark(el);
+    });
   }
-  function showAll(){
-    for(var i=0;i<els.length;i++)show(els[i]);
-    /* elemen .reveal yang disuntik modul setelah init ikut dikunci */
-    document.querySelectorAll('.reveal:not(.in)').forEach(function(el){show(el);});
-  }
-  if(document.readyState==='loading'){
-    document.addEventListener('DOMContentLoaded',function(){requestAnimationFrame(showAll);});
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){mark(en.target);obs.unobserve(en.target);}
+      });
+    },{threshold:0.08,rootMargin:'0px 0px -6% 0px'});
+    els.forEach(function(e){obs.observe(e);});
+    window.addEventListener('scroll',fixMissed,{passive:true});
+    window.addEventListener('resize',fixMissed,{passive:true});
   }else{
-    requestAnimationFrame(showAll);
+    els.forEach(mark);
   }
-  window.addEventListener('load',showAll);
-  setTimeout(showAll,600);
-  setTimeout(showAll,1500);
+  requestAnimationFrame(fixMissed);
+  setTimeout(fixMissed,300);
+  setTimeout(fixMissed,1200);
+  window.addEventListener('load',fixMissed);
 }
-/* === END TAHAP 7B === */
+/* === END TAHAP 8B === */
 function renderGreeting(){
   var d=new Date(),h=d.getHours(),k='';
   if(h>=4&&h<10)k='SELAMAT PAGI ☀️';else if(h>=10&&h<15)k='SELAMAT SIANG 🌤️';
@@ -1660,6 +1702,7 @@ function init(){
     if(state.today.hype){var hb=$('hypeBubble');if(hb){hb.textContent='💬 '+state.today.hype;hb.classList.add('show');}}
   }
   bind();initReveal();maybeReminder();
+  window.__nyalaBooted=true;
   document.addEventListener('change',function(e){
     if(e.target&&e.target.id==='nyalaLangSel')setTimeout(function(){
       if(state.name==='Kawan'||state.name==='Friend'){state.name=defaultName();save();}
