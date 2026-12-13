@@ -7,7 +7,7 @@
 // PATCH TAHAP 6: (10) retensi log dzikir 62 hari untuk laporan bulanan, (11) pesan share sadar-bahasa.
 // PATCH TAHAP 6B: (12) nama default sadar-bahasa (Kawan/Friend) tanpa merusak welcome pertama kali.
 // PATCH TAHAP 6C: (13) repaint placeholder cari kota, kartu kontribusi & placeholder feedback saat ganti bahasa.
-// PATCH TAHAP 6D: (14) pulihkan emoji habit 🧹 & set tanaman kebun utuh + pengaman slot kosong saat render.
+// PATCH TAHAP 7: (14) fix reveal observer - pastikan elemen terlihat selalu mendapat class .in (atasi gelap/transparan di Kebun/Roda).
 (function(){
 'use strict';
 var deferredPrompt=null;
@@ -1286,14 +1286,50 @@ function shuffleQuote(){
       qt.classList.remove('faded');qb.classList.remove('faded');renderReport();},300);
   }
 }
+
+/* === TAHAP 7: FIXED REVEAL OBSERVER === */
 function initReveal(){
   var els=document.querySelectorAll('.reveal');
-  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in');});return;}
-  var obs=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');obs.unobserve(en.target);}});
-  },{threshold:0.12});
-  els.forEach(function(e){obs.observe(e);});
+  var obs=null;
+  
+  function fixMissed(){
+    var vh=window.innerHeight||document.documentElement.clientHeight;
+    document.querySelectorAll('.reveal:not(.in)').forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(r.top<vh&&r.bottom>0){
+        el.classList.add('in');
+        if(obs)obs.unobserve(el);
+      }
+    });
+  }
+  
+  if('IntersectionObserver' in window){
+    obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          en.target.classList.add('in');
+          obs.unobserve(en.target);
+        }
+      });
+    },{threshold:0,rootMargin:'0px 0px -10% 0px'});
+    els.forEach(function(e){obs.observe(e);});
+  }else{
+    // Fallback untuk browser tanpa IntersectionObserver
+    els.forEach(function(e){e.classList.add('in');});
+    return;
+  }
+  
+  // Jalankan pengecekan berkala untuk elemen yang terlewat
+  window.addEventListener('scroll',fixMissed,{passive:true});
+  window.addEventListener('resize',fixMissed,{passive:true});
+  
+  // Pengecekan awal dengan delay untuk memastikan layout sudah siap
+  setTimeout(fixMissed,100);
+  setTimeout(fixMissed,500);
+  setTimeout(fixMissed,1000);
 }
+/* === END TAHAP 7 === */
+
 function renderGreeting(){
   var d=new Date(),h=d.getHours(),k='';
   if(h>=4&&h<10)k='SELAMAT PAGI ☀️';else if(h>=10&&h<15)k='SELAMAT SIANG 🌤️';
@@ -1502,7 +1538,7 @@ function bind(){
     ms.addEventListener('change',function(){state.settings.method=ms.value;save();computePrayers();});
     var ds=document.createElement('select');ds.className='city-select';ds.id='madhabSel';ds.setAttribute('aria-label','Mazhab Ashr');
     var d0=document.createElement('option');d0.value='';d0.textContent='🌐 Auto (dari lokasiku)';ds.appendChild(d0);
-    var dj=document.createElement('option');dj.value='shafii';dj.textContent='Jumhur (Syafi‘i/Maliki/Hanbali)';ds.appendChild(dj);
+    var dj=document.createElement('option');dj.value='shafii';dj.textContent='Jumhur (Syafi'i/Maliki/Hanbali)';ds.appendChild(dj);
     var dh=document.createElement('option');dh.value='hanafi';dh.textContent='Hanafi';ds.appendChild(dh);
     ds.value=state.settings.madhab||'';
     ds.addEventListener('change',function(){state.settings.madhab=ds.value;save();computePrayers();});
