@@ -8,6 +8,7 @@
 // PATCH TAHAP 6B: (12) nama default sadar-bahasa (Kawan/Friend) tanpa merusak welcome pertama kali.
 // PATCH TAHAP 6C: (13) repaint placeholder cari kota, kartu kontribusi & placeholder feedback saat ganti bahasa.
 // PATCH TAHAP 7: (14) fix reveal observer - pastikan elemen terlihat selalu mendapat class .in (atasi gelap/transparan di Kebun/Roda).
+// PATCH TAHAP 8: (15) fix syntax error apostrophe pada opsi mazhab.
 (function(){
 'use strict';
 var deferredPrompt=null;
@@ -1538,7 +1539,7 @@ function bind(){
     ms.addEventListener('change',function(){state.settings.method=ms.value;save();computePrayers();});
     var ds=document.createElement('select');ds.className='city-select';ds.id='madhabSel';ds.setAttribute('aria-label','Mazhab Ashr');
     var d0=document.createElement('option');d0.value='';d0.textContent='🌐 Auto (dari lokasiku)';ds.appendChild(d0);
-    var dj=document.createElement('option');dj.value='shafii';dj.textContent='Jumhur (Syafi'i/Maliki/Hanbali)';ds.appendChild(dj);
+    var dj=document.createElement('option');dj.value='shafii';dj.textContent="Jumhur (Syafi'i/Maliki/Hanbali)";ds.appendChild(dj);
     var dh=document.createElement('option');dh.value='hanafi';dh.textContent='Hanafi';ds.appendChild(dh);
     ds.value=state.settings.madhab||'';
     ds.addEventListener('change',function(){state.settings.madhab=ds.value;save();computePrayers();});
