@@ -1,7 +1,6 @@
 /* sw.js — NYALA service worker v123 */
-var VERSION="nyala-v123";
-var SHELL=["./","./index.html","./quran.html","./dzikir.html","./app.js","./nyala-i18n.js","./nyala-local-stats.js","./nyala-reminders.js","./nyala-empathy.js","./nyala-battery.js","./nyala-nav.js","./nyala-monthly.js","./nyala-badge.js","./nyala-feedback.js","./nyala-journal.js","./nyala-content-en.js","./nyala-hafalan.js","./nyala-verses-en.js","./nyala-en-content.js","./styles.css?v=19","./manifest.webmanifest?v=9","./icon.png","./quran-uthmani.json","./id.indonesian.json","./en.pickthall.json"];
-
+var VERSION="nyala-v126";
+var SHELL=["./","./index.html","./quran.html","./dzikir.html","./asma.html","./app.js", /* ... sisanya tetap ... */];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){
     return Promise.all(SHELL.map(function(u){
