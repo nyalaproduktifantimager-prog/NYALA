@@ -16,7 +16,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 :root{--bg-deep:#0e0c0d;--bg-soft:#171314;--card:#1e181a;--card-2:#241c1f;--ink:#f2e4e6;--ink-soft:#c9aeb2;--ink-mute:#8a6f74;--rose:#d4a5a5;--rose-deep:#b76e79;--rose-soft:#e8c4c8;--rose-pale:#f0dcdd;--gold:#e5c786;--gold-deep:#c9a35c;--line:rgba(212,165,165,.16);--line-strong:rgba(212,165,165,.34);--shadow:0 18px 44px -18px rgba(0,0,0,.7);--glow-rose:0 0 34px rgba(212,165,165,.22);--r-card:clamp(18px,2.4vw,26px);--pad-card:clamp(18px,3.4vw,30px)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);line-height:1.6;min-height:100vh;background:radial-gradient(1100px 520px at 85% -8%,rgba(183,110,121,.20),transparent 60%),radial-gradient(800px 480px at -10% 30%,rgba(212,165,165,.10),transparent 55%),linear-gradient(180deg,var(--bg-deep) 0%,var(--bg-soft) 55%,#120f10 100%)}
+/* PERBAIKAN 1: Tambah padding-bottom body agar konten tidak tertutup Nav Induk */
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);line-height:1.6;min-height:100vh;background:radial-gradient(1100px 520px at 85% -8%,rgba(183,110,121,.20),transparent 60%),radial-gradient(800px 480px at -10% 30%,rgba(212,165,165,.10),transparent 55%),linear-gradient(180deg,var(--bg-deep) 0%,var(--bg-soft) 55%,#120f10 100%);padding-bottom:90px !important;}
 h1,h2,h3{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif}
 button,select{font-family:inherit;cursor:pointer;color:inherit}
 ::selection{background:var(--rose-deep);color:var(--ink)}
@@ -86,7 +87,9 @@ section{margin-bottom:44px}
 .doa-m{margin-top:8px;font-size:.78rem;color:var(--gold);font-weight:700;border-top:1px dashed var(--line);padding-top:8px}
 .doa-s{margin-top:4px;font-size:.72rem;color:var(--ink-mute);font-weight:600}
 footer.collab{text-align:center;padding:24px 16px 40px;color:var(--ink-soft);font-size:.85rem;font-weight:600;border-top:1px dashed var(--line-strong);margin-top:20px}
-#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;max-width:94vw}
+
+/* PERBAIKAN 2: Angkat posisi Toast agar tidak ketutup Nav Induk */
+#toasts{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;max-width:94vw}
 .toast{background:linear-gradient(120deg,var(--rose-deep),#8f4f5b);color:#fff;padding:11px 20px;border-radius:999px;font-weight:800;font-size:.86rem;box-shadow:0 10px 26px rgba(0,0,0,.5);animation:tIn .35s;max-width:92vw;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--rose)}
 .toast.gold{background:linear-gradient(120deg,var(--gold),var(--gold-deep));color:#241a0c;border-color:var(--gold)}
 .toast.go{animation:tOut .3s forwards}
@@ -531,15 +534,15 @@ var DOA_HARIAN=[
   {t:'🌅 Bangun Tidur',ar:'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',la:"Alhamdulillahilladzi ahyana ba'da ma amatana wa ilaihin-nusyur.",id:'Segala puji bagi Allah yang menghidupkan kami setelah mematikan kami.',m:'Membuka hari dengan syukur dan pengingat kebangkitan.',s:'HR. Bukhari'},
   {t:'🚪 Masuk Kamar Mandi',ar:'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبْثِ وَالْخَبَائِثِ',la:"Allahumma inni a'udzu bika minal-khubutsi wal-khabaits.",id:'Ya Allah, aku berlindung kepada-Mu dari godaan setan laki-laki dan perempuan.',m:'Menjadi penghalang antara pandangan jin dan aurat kita.',s:'HR. Bukhari & Muslim'},
   {t:'🚪 Keluar Kamar Mandi',ar:'غُفْرَانَكَ الْحَمْدُ لِلَّهِ الَّذِي أَذْهَبَ عَنِّي الْأَذَى وَعَافَانِي',la:"Ghufrānaka, alhamdulillāhil-ladzī adzhaba 'annil-adzā wa 'āfānī.",id:'Ya Allah, aku memohon ampunan-Mu. Segala puji bagi Allah yang telah menghilangkan penyakit dariku dan menyehatkanku.',m:'Mengajarkan istighfar sekaligus syukur atas kesehatan setelah membuang kotoran.',s:'HR. Abu Dawud, Ibnu Majah & Tirmidzi'},
-  {t:'💧 Sesudah Wudu',ar:'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',la:"Asyhadu an la ilaha illallah wahdahu la syarika lah, wa asyhadu anna Muhammadan abduhu wa rasuluh.",id:'Aku bersaksi tiada tuhan selain Allah, dan Muhammad hamba dan utusan-Nya.',m:'Dibukakan delapan pintu surga untuk dipilihnya.',s:'HR. Muslim'},
-  {t:'🏠 Masuk Rumah',ar:'بِسْمِ اللهِ وَلَجْنَا وَبِسْمِ اللهِ خَرَجْنَا وَعَلَى اللهِ تَوَكَّلْنَا',la:"Bismillahi walajna wa bismillahi kharajna wa alallahi tawakkalna.",id:'Dengan nama Allah kami masuk dan keluar, dan kepada Allah kami bertawakal.',m:'Rumah diberkahi dan hati tertaut pada tawakal.',s:'HR. Abu Dawud'},
-  {t:'🚶 Keluar Rumah',ar:'بِسْمِ اللهِ تَوَكَّلْتُ عَلَى اللهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ',la:"Bismillahi tawakkaltu alallahi wa la hawla wa la quwwata illa billah.",id:'Dengan nama Allah, aku bertawakal kepada-Nya.',m:'Dijamin petunjuk, perlindungan, dan kecukupan dari Allah.',s:'HR. Abu Dawud & Tirmidzi'},
+  {t:'💧 Sesudah Wudu',ar:'أَشْهَدُ أَنّ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',la:"Asyhadu an la ilaha illallah wahdahu la syarika lah, wa asyhadu anna Muhammadan abduhu wa rasuluh.",id:'Aku bersaksi tiada tuhan selain Allah, dan Muhammad hamba dan utusan-Nya.',m:'Dibukakan delapan pintu surga untuk dipilihnya.',s:'HR. Muslim'},
+  {t:'🏠 Masuk Rumah',ar:'بِسْمِ اللَّهِ وَلَجْنَا وَبِسْمِ اللَّهِ خَرَجْنَا وَعَلَى اللَّهِ تَوَكَّلْنَا',la:"Bismillahi walajna wa bismillahi kharajna wa alallahi tawakkalna.",id:'Dengan nama Allah kami masuk dan keluar, dan kepada Allah kami bertawakal.',m:'Rumah diberkahi dan hati tertaut pada tawakal.',s:'HR. Abu Dawud'},
+  {t:'🚶 Keluar Rumah',ar:'بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',la:"Bismillahi tawakkaltu alallahi wa la hawla wa la quwwata illa billah.",id:'Dengan nama Allah, aku bertawakal kepada-Nya.',m:'Dijamin petunjuk, perlindungan, dan kecukupan dari Allah.',s:'HR. Abu Dawud & Tirmidzi'},
   {t:'🕌 Masuk Masjid',ar:'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',la:"Allahumma-ftah li abwaba rahmatik.",id:'Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu.',m:'Memohon dibukakan pintu rahmat saat memasuki rumah Allah.',s:'HR. Muslim'},
   {t:'🕌 Keluar Masjid',ar:'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',la:"Allahumma inni as'aluka min fadlik.",id:'Ya Allah, aku memohon kepada-Mu dari karunia-Mu.',m:'Memohon karunia Allah saat kembali ke urusan dunia.',s:'HR. Muslim'},
   {t:'📢 Mendengar Adzan',ar:'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ',la:"Allāhumma rabba hādzihid-da'watit-tāmmah wash-shalātil-qā'imah, āti Muhammadanil-wasīlata wal-fadīlah, wab'atshu maqāmam-mahmūdanil-ladzī wa'adtah.",id:'Ya Allah, Tuhan pemilik seruan yang sempurna dan shalat yang didirikan ini, berikanlah kepada Nabi Muhammad wasilah dan keutamaan, dan bangkitkanlah beliau pada kedudukan terpuji yang telah Engkau janjikan.',m:'Barangsiapa membaca doa ini setelah adzan, ia berhak mendapatkan syafaat Nabi ﷺ di hari kiamat.',s:'HR. Bukhari (no. 614)'},
   {t:'👨 Untuk Kedua Orang Tua',ar:'رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',la:"Rabbighfir li wa liwalidayya warhamhuma kama rabbayani shaghira.",id:'Ya Tuhanku, ampunilah aku dan kedua orang tuaku.',m:'Bentuk birrul walidain; doa anak saleh yang pahalanya tak terputus.',s:'QS. Al-Isra: 24 & HR. Muslim'},
   {t:'🌧️ Ketika Hujan',ar:'اللَّهُمَّ صَيِّبًا نَافِعًا',la:"Allahumma shayyiban nafi'an.",id:'Ya Allah, turunkanlah hujan yang bermanfaat.',m:'Mengubah hujan menjadi rahmat yang bermanfaat.',s:'HR. Bukhari'},
-  {t:'😤 Ketika Marah',ar:'أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',la:"A'udzu billahi minasy-syaithanir-rajim.",id:'Aku berlindung kepada Allah dari setan yang terkutuk.',m:'Meredam amarah dan mengusir bisikan setan.',s:'HR. Bukhari & Muslim'},
+  {t:'😤 Ketika Marah',ar:'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',la:"A'udzu billahi minasy-syaithanir-rajim.",id:'Aku berlindung kepada Allah dari setan yang terkutuk.',m:'Meredam amarah dan mengusir bisikan setan.',s:'HR. Bukhari & Muslim'},
   {t:'🚗 Ketika Berkendara',ar:'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ',la:"Subhanalladzi sakhkhara lana hadza wa ma kunna lahu muqrinin wa inna ila rabbina lamunqalibun.",id:'Mahasuci Tuhan yang menundukkan semua ini bagi kami.',m:'Perlindungan dalam perjalanan dan pengingat pulang kepada Allah.',s:'QS. Az-Zukhruf: 13-14'},
   {t:'📚 Sebelum Belajar',ar:'رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا',la:"Rabbi zidnī 'ilmā warzuqnī fahmā.",id:'Ya Tuhanku, tambahkanlah ilmuku dan anugerahkanlah aku pemahaman.',m:'Membuka hati dan pikiran untuk menerima ilmu; bentuk tawakal kepada Allah sebelum belajar.',s:'QS. Thaha: 114'}
 ];
@@ -559,10 +562,10 @@ var DOA_NABI=[
 ];
 var DOA_KINI=[
   {t:'🌅 Pembuka Hari',ar:'اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ',la:"Allāhumma bika ashbahnā wa bika amsaynā wa bika nahyā wa bika namūtu wa ilaikan-nusyūr.",id:'Ya Allah, dengan-Mu kami memasuki waktu pagi, dengan-Mu kami memasuki waktu sore, dengan-Mu kami hidup, dengan-Mu kami mati, dan kepada-Mu tempat kembali.',m:'Mengawali hari dengan penyerahan diri total kepada Allah.',s:'HR. Abu Dawud (no. 5068) & Tirmidzi'},
-  {t:'🧠 Overthinking / Cemas',ar:'حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ',la:"Hasbunallahu wa ni'mal-wakil.",id:'Cukuplah Allah menjadi penolong kami.',m:'Menenangkan hati dan menyerahkan hasil kepada Allah.',s:'QS. Ali Imran: 173'},
+  {t:'🧠 Overthinking / Cemas',ar:'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',la:"Hasbunallahu wa ni'mal-wakil.",id:'Cukuplah Allah menjadi penolong kami.',m:'Menenangkan hati dan menyerahkan hasil kepada Allah.',s:'QS. Ali Imran: 173'},
   {t:'👨 Keluarga di Era Digital',ar:'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا',la:"Rabbana hab lana min azwajina wa dhurriyyatina qurrata a'yun waj'alna lil-muttaqina imama.",id:'Ya Tuhan kami, anugerahkanlah pasangan dan keturunan penyejuk hati.',m:'Keluarga menjadi penyejuk hati dan teladan takwa.',s:'QS. Al-Furqan: 74'},
   {t:'📱 Tergoda Membandingkan Diri',ar:'اللَّهُمَّ يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ',la:"Allahumma ya muqallibal-qulub tsabbit qalbi ala dinik.",id:'Ya Allah, teguhkanlah hatiku di atas agama-Mu.',m:'Menjaga hati dari iri dan gelisah.',s:'HR. Tirmidzi'},
-  {t:'🌊 Ilmu Tak Bermanfaat',ar:'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ وَمِنْ قَلْبٍ لَا يَخْشَعُ وَمِنْ نَفْسٍ لَا تَشْبَعُ',la:"Allahumma inni a'udzu bika min ilmin la yanfa', wa min qalbin la yakhsya', wa min nafsin la tasyba'.",id:'Ya Allah, aku berlindung dari ilmu yang tidak bermanfaat.',m:'Filter batin: ilmu bermanfaat, hati khusyuk, jiwa qanaah.',s:'HR. Muslim'},
+  {t:'🌊 Ilmu Tak Bermanfaat',ar:'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنفَعُ وَمِنْ قَلْبٍ لَا يَخْشَعُ وَمِنْ نَفْسٍ لَا تَشْبَعُ',la:"Allahumma inni a'udzu bika min ilmin la yanfa', wa min qalbin la yakhsya', wa min nafsin la tasyba'.",id:'Ya Allah, aku berlindung dari ilmu yang tidak bermanfaat.',m:'Filter batin: ilmu bermanfaat, hati khusyuk, jiwa qanaah.',s:'HR. Muslim'},
   {t:'🥹 Syukur saat Senang',ar:'الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ',la:"Alhamdulillahilladzi bi ni'matihi tatimmush-shalihat.",id:'Segala puji bagi Allah yang dengan nikmat-Nya segala kebaikan menjadi sempurna.',m:'Menyempurnakan nikmat dengan syukur.',s:'HR. Ibnu Majah'},
   {t:'💳 Keuangan Seret',ar:'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',la:"Allahummakfini bihalalika an haramika wa aghnini bifadlika amman siwaka.",id:'Ya Allah, cukupkanlah aku dengan yang halal.',m:'Kecukupan dengan yang halal.',s:'HR. Tirmidzi'},
   {t:'🎯 Rezeki, Ilmu & Amal',ar:'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا',la:"Allāhumma innī as'aluka 'ilman nāfi'an wa rizqan thayyiban wa 'amalan mutaqabbalan.",id:'Ya Allah, aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang baik, dan amal yang diterima.',m:'Merangkum kebutuhan dunia-akhirat: ilmu, rezeki halal, dan ibadah yang diterima.',s:'HR. Ibnu Majah (no. 925)'}
@@ -638,30 +641,5 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 <script src="nyala-verses-en.js" defer></script>
 <script src="nyala-hafalan.js" defer></script>
 <script src="nyala-i18n.js" defer></script>
-<!-- PERBAIKAN LAYOUT: Ruang bawah agar konten tidak tertutup Bottom Nav -->
-<script>
-(function(){
-  function adjustQuranLayout(){
-    var body=document.body;
-    // Deteksi bottom nav secara umum
-    var navBar=document.querySelector('.bottom-nav') || 
-               document.querySelector('nav.fixed') || 
-               document.querySelector('[class*="bottom"]') ||
-               document.querySelector('.navbar-bottom');
-    
-    if(navBar && body){
-      var h=navBar.offsetHeight || 70; // Fallback 70px jika tinggi tidak terdeteksi
-      body.style.paddingBottom=(h+20)+'px'; // +20px margin aman
-    }
-  }
-  
-  // Jalankan saat load dan resize
-  window.addEventListener('load',adjustQuranLayout);
-  window.addEventListener('resize',adjustQuranLayout);
-  
-  // Interval pengecekan berkala (untuk dinamika iframe)
-  setInterval(adjustQuranLayout,1500);
-})();
-</script>
 </body>
 </html>
