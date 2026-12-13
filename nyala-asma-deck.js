@@ -1,238 +1,241 @@
-/* nyala-asma-deck.js - Asmaul Husna Interactive Card Deck (Self-Contained v2) */
+/* nyala-asma-deck.js - Asmaul Husna Interactive Card Deck (FINAL BULLETPROOF v3) */
 (function(){
 'use strict';
 
-// Inject CSS langsung agar tidak bergantung styles.css eksternal
-var css=document.createElement('style');
-css.textContent=`
-#asmaHusnaSection{margin-top:20px;padding-bottom:30px;opacity:1!important;}
-#asmaHusnaSection .sec-head{text-align:center;margin-bottom:20px;}
-#asmaHusnaSection .sec-head h2{color:#e5c786;font-size:1.5rem;margin:8px 0 4px;font-weight:800;}
-#asmaHusnaSection .sec-head p{color:#c9aeb2;font-size:.85rem;}
-.asma-deck-wrapper{max-width:360px;margin:0 auto;position:relative;}
-.asma-deck-counter{text-align:center;color:#8a6f74;font-weight:700;font-size:.9rem;margin-bottom:12px;letter-spacing:1px;}
-.asma-card-main{width:100%;height:420px;position:relative;perspective:1200px;cursor:pointer;transition:transform .3s cubic-bezier(.2,.7,.2,1);}
-.asma-card-main.flipped{transform:rotateY(180deg);}
-.asma-card-front,.asma-card-back{position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 0 1px rgba(212,165,165,.15);background:linear-gradient(145deg,#2a1f22 0%,#1a1214 100%);}
-.asma-card-back{transform:rotateY(180deg);background:linear-gradient(145deg,#1f1a1c 0%,#151012 100%);}
-.asma-arabic-large{font-family:'Amiri','Traditional Arabic',serif;font-size:3.2rem;color:#fff;text-align:center;line-height:1.3;margin-bottom:16px;direction:rtl;text-shadow:0 2px 10px rgba(229,199,134,.2);}
-.asma-lat-name{color:#e5c786;font-weight:800;font-size:1.3rem;letter-spacing:1px;margin-bottom:8px;}
-.asma-arti-label{color:#f2e4e6;font-size:1.05rem;font-weight:600;text-align:center;}
-.asma-konteks-title{color:#d4a5a5;font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:16px;}
-.asma-konteks-text{color:#c9aeb2;font-size:.95rem;line-height:1.7;text-align:center;flex:1;display:flex;align-items:center;justify-content:center;}
-.asma-swipe-hint{color:#8a6f74;font-size:.75rem;margin-top:16px;opacity:.7;}
-.asma-deck-controls{display:flex;justify-content:center;gap:16px;margin-top:20px;}
-.asma-btn-prev,.asma-btn-next,.asma-btn-flip{width:48px;height:48px;border-radius:50%;border:1px solid rgba(212,165,165,.3);background:rgba(30,24,26,.8);color:#d4a5a5;font-size:1.4rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s ease;}
-.asma-btn-prev:hover,.asma-btn-next:hover,.asma-btn-flip:hover{background:rgba(212,165,165,.15);border-color:#e5c786;color:#e5c786;transform:scale(1.05);}
-.asma-progress-bar{width:100%;height:4px;background:rgba(212,165,165,.1);border-radius:2px;margin-top:16px;overflow:hidden;}
-.asma-progress-fill{height:100%;background:linear-gradient(90deg,#b76e79,#e5c786);border-radius:2px;transition:width .3s ease;}
-@media(max-width:400px){.asma-card-main{height:380px;}.asma-arabic-large{font-size:2.6rem;}.asma-lat-name{font-size:1.1rem;}.asma-deck-controls{gap:12px;}.asma-btn-prev,.asma-btn-next,.asma-btn-flip{width:44px;height:44px;font-size:1.2rem;}}
-`;
-document.head.appendChild(css);
+// --- A. INJEKSI CSS OTOMATIS (Anti-Lupa Tempel CSS Manual) ---
+var styleId='nyala-asma-css-v3';
+if(!document.getElementById(styleId)){
+  var css=document.createElement('style');
+  css.id=styleId;
+  css.textContent=`
+    /* Container Utama */
+    #asmaDeckRoot{margin-top:20px;padding-bottom:30px;width:100%;max-width:400px;margin-left:auto;margin-right:auto;}
+    .asma-header{text-align:center;margin-bottom:15px;}
+    .asma-title{color:#e5c786;font-size:1.4rem;font-weight:800;display:block;}
+    .asma-subtitle{color:#c9aeb2;font-size:.8rem;display:block;margin-top:4px;}
+    
+    /* Kartu Deck */
+    .asma-card-stage{position:relative;width:100%;height:420px;perspective:1000px;cursor:pointer;}
+    .asma-card-inner{position:absolute;top:0;left:0;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;}
+    .asma-card-inner.flipped{transform:rotateY(180deg);}
+    
+    /* Sisi Depan & Belakang */
+    .asma-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(212,165,165,.15);}
+    .asma-front{background:linear-gradient(160deg,#2a1f22,#151012);}
+    .asma-back{background:linear-gradient(160deg,#1f1a1c,#100d0f);transform:rotateY(180deg);}
+    
+    /* Konten Teks */
+    .asma-arabic{font-family:'Amiri','Traditional Arabic',serif;font-size:3rem;color:#fff;line-height:1.4;text-align:center;margin-bottom:15px;text-shadow:0 2px 8px rgba(229,199,134,.15);}
+    .asma-latin{color:#e5c786;font-weight:800;font-size:1.2rem;letter-spacing:.5px;margin-bottom:8px;text-transform:capitalize;}
+    .asma-meaning{color:#f2e4e6;font-size:1rem;font-weight:600;text-align:center;margin-bottom:auto;}
+    .asma-reflection{color:#d4a5a5;font-size:.95rem;line-height:1.6;text-align:center;padding:10px;background:rgba(255,255,255,.03);border-radius:12px;width:100%;}
+    .asma-hint{color:#8a6f74;font-size:.7rem;margin-top:15px;opacity:.8;text-align:center;}
+    
+    /* Kontrol Navigasi */
+    .asma-controls{display:flex;justify-content:space-between;align-items:center;margin-top:15px;padding:0 10px;}
+    .asma-btn{width:44px;height:44px;border-radius:50%;border:none;background:rgba(212,165,165,.1);color:#d4a5a5;font-size:1.2rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;}
+    .asma-btn:hover{background:rgba(212,165,165,.2);color:#e5c786;transform:scale(1.05);}
+    .asma-counter{color:#8a6f74;font-size:.85rem;font-weight:700;}
+    
+    /* Progress Bar Tipis */
+    .asma-progress{height:3px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:10px;overflow:hidden;}
+    .asma-fill{height:100%;background:linear-gradient(90deg,#b76e79,#e5c786);transition:width .3s ease;}
+    
+    @media(max-width:360px){.asma-card-stage{height:380px;}.asma-arabic{font-size:2.4rem;}}
+  `;
+  document.head.appendChild(css);
+}
 
-var LS_ASMA='nyala_asma_deck_v2',LS_LANG='nyala_lang',LS_POS='nyala_asma_pos_v2';
-var asmaList=[],currentIndex=0,totalCount=0,loaded=false;
-var touchStartX=0,touchEndX=0,isSwiping=false;
+// --- B. LOGIKA DATA & STATE ---
+var LS_DATA='nyala_asma_v3_data', LS_IDX='nyala_asma_v3_idx', LS_LANG='nyala_lang';
+var asmaList=[], idx=0, totalCount=0, isLoaded=false;
 
 function getLang(){try{return localStorage.getItem(LS_LANG)==='en'?'en':'id';}catch(e){return 'id';}}
-function savePos(){try{localStorage.setItem(LS_POS,String(currentIndex));}catch(e){}}
-function loadPos(){try{var p=localStorage.getItem(LS_POS);return p!==null?parseInt(p,10):0;}catch(e){return 0;}}
+function saveIdx(){try{localStorage.setItem(LS_IDX,String(idx));}catch(e){}}
+function loadIdx(){try{var i=parseInt(localStorage.getItem(LS_IDX),10);return isNaN(i)?0:i;}catch(e){return 0;}}
 
-function loadData(cb){
-  if(loaded&&asmaList.length===99){cb();return;}
+function initData(cb){
+  if(isLoaded&&asmaList.length>0){cb();return;}
+  
+  // 1. Cek Cache LocalStorage dulu (Instan & Offline Ready)
   try{
-    var cached=localStorage.getItem(LS_ASMA);
+    var cached=localStorage.getItem(LS_DATA);
     if(cached){
       var parsed=JSON.parse(cached);
       if(parsed&&parsed.list&&parsed.list.length===99){
-        asmaList=parsed.list;totalCount=99;loaded=true;
-        currentIndex=Math.min(loadPos(),98);
+        asmaList=parsed.list;totalCount=99;idx=Math.min(loadIdx(),98);isLoaded=true;
         cb();return;
       }
     }
-  }catch(e){}
-  
+  }catch(e){console.warn('[Asma] Cache parse fail:',e);}
+
+  // 2. Fetch dari Server (Jika cache kosong/rusak)
   fetch('nyala-asma.json')
-    .then(function(r){if(!r.ok)throw Error('net');return r.json();})
-    .then(function(d){
-      asmaList=(d&&d.list)||[];totalCount=asmaList.length;
-      try{localStorage.setItem(LS_ASMA,JSON.stringify({list:asmaList}));}catch(e){}
-      loaded=true;currentIndex=Math.min(loadPos(),totalCount-1);
-      cb();
+    .then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();})
+    .then(d=>{
+      if(d&&d.list&&d.list.length===99){
+        asmaList=d.list;totalCount=99;idx=Math.min(loadIdx(),98);
+        try{localStorage.setItem(LS_DATA,JSON.stringify({list:asmaList}));}catch(e){}
+        isLoaded=true;cb();
+      }else{throw Error('Invalid JSON structure');}
     })
-    .catch(function(err){console.warn('[NYALA] Asma deck load fail:',err.message);cb();});
+    .catch(err=>{
+      console.error('[Asma] Load Fail:',err.message);
+      // Fallback darurat: Render placeholder agar UI tidak crash total
+      asmaList=[{no:1,lat:"Loading...",ar:"...",id_arti:"Tunggu sebentar",en_arti:"Wait a moment",konteks_id:"",konteks_en:""}];
+      totalCount=1;isLoaded=true;cb();
+    });
 }
 
-function getCurrentCard(){
-  if(!asmaList.length)return null;
-  return asmaList[currentIndex];
-}
-
-function renderCard(container){
-  var card=getCurrentCard();
-  if(!card||!container)return;
+// --- C. RENDERING DECK ---
+function renderDeck(container){
+  if(!container)return;
+  if(!asmaList.length){container.innerHTML='<div class="asma-header"><span class="asma-title">Asmaul Husna</span><p>Gagal memuat data.</p></div>';return;}
+  
+  var card=asmaList[idx];
   var lang=getLang();
   var art=lang==='en'?card.en_arti:card.id_arti;
-  var kontek=lang==='en'?card.konteks_en:card.konteks_id;
+  var ref=lang==='en'?card.konteks_en:card.konteks_id;
+  var hintTxt=lang==='en'?'Tap to flip • Swipe left/right':'Tap untuk balik • Geser kiri/kanan';
   
-  container.innerHTML=''
-    +'<div class="asma-deck-wrapper">'
-      +'<div class="asma-deck-counter">'+card.no+' / '+totalCount+'</div>'
-      +'<div class="asma-card-main" id="asmaCardMain">'
-        +'<div class="asma-card-front">'
-          +'<div class="asma-arabic-large">'+card.ar+'</div>'
-          +'<div class="asma-lat-name">'+card.lat+'</div>'
-          +'<div class="asma-arti-label">'+art+'</div>'
-        +'</div>'
-        +'<div class="asma-card-back">'
-          +'<div class="asma-konteks-title">'+(lang==='en'?'Reflection':'Renungan')+'</div>'
-          +'<p class="asma-konteks-text">'+kontek+'</p>'
-          +'<div class="asma-swipe-hint">'+(lang==='en'?'Swipe left/right or tap to flip':'Geser kiri/kanan atau tap untuk balik')+'</div>'
-        +'</div>'
-      +'</div>'
-      +'<div class="asma-deck-controls">'
-        +'<button class="asma-btn-prev" aria-label="Previous">&#8592;</button>'
-        +'<button class="asma-btn-flip" aria-label="Flip card">&#8635;</button>'
-        +'<button class="asma-btn-next" aria-label="Next">&#8594;</button>'
-      +'</div>'
-      +'<div class="asma-progress-bar"><div class="asma-progress-fill" style="width:'+((card.no/totalCount)*100)+'%"></div></div>'
-    +'</div>';
-    
-  bindEvents(container);
+  container.innerHTML=`
+    <div id="asmaDeckRoot">
+      <div class="asma-header">
+        <span class="asma-title">${lang==='en'?'99 Names of Allah':'99 Nama Indah Allah'}</span>
+        <span class="asma-subtitle">${lang==='en'?'Interactive Reflection':'Renungan Interaktif'}</span>
+      </div>
+      
+      <div class="asma-card-stage" id="asmaStage">
+        <div class="asma-card-inner" id="asmaInner">
+          <!-- FRONT -->
+          <div class="asma-face asma-front">
+            <div class="asma-arabic">${card.ar}</div>
+            <div class="asma-latin">${card.lat}</div>
+            <div class="asma-meaning">${art}</div>
+            <div class="asma-hint">${hintTxt}</div>
+          </div>
+          <!-- BACK -->
+          <div class="asma-face asma-back">
+            <div class="asma-reflection">${ref}</div>
+            <div class="asma-hint">${lang==='en'?'Swipe to next name':'Geser untuk nama berikutnya'}</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="asma-controls">
+        <button class="asma-btn" onclick="__asmaNav(-1)" aria-label="Prev">&#8592;</button>
+        <span class="asma-counter">${card.no} / ${totalCount}</span>
+        <button class="asma-btn" onclick="__asmaNav(1)" aria-label="Next">&#8594;</button>
+      </div>
+      <div class="asma-progress"><div class="asma-fill" style="width:${(card.no/totalCount)*100}%"></div></div>
+    </div>
+  `;
+  
+  bindGestures();
 }
 
-function navigate(dir){
-  if(dir>0){
-    currentIndex=(currentIndex+1)%totalCount;
-  }else{
-    currentIndex=(currentIndex-1+totalCount)%totalCount;
-  }
-  savePos();
-  var container=document.getElementById('asmaDeckContainer');
-  if(container)renderCard(container);
-}
+// Fungsi Global untuk Tombol HTML Inline (Agar tidak perlu querySelector ulang tiap render)
+window.__asmaNav=function(dir){
+  if(dir>0)idx=(idx+1)%totalCount;
+  else idx=(idx-1+totalCount)%totalCount;
+  saveIdx();
+  var cont=document.getElementById('asmaDeckContainer');
+  if(cont)renderDeck(cont);
+};
 
-function flipCard(){
-  var el=document.getElementById('asmaCardMain');
-  if(el)el.classList.toggle('flipped');
-}
-
-function bindEvents(container){
-  var prevBtn=container.querySelector('.asma-btn-prev');
-  var nextBtn=container.querySelector('.asma-btn-next');
-  var flipBtn=container.querySelector('.asma-btn-flip');
-  var cardEl=container.querySelector('.asma-card-main');
+// --- D. GESTURES (SWIPE & FLIP) ---
+function bindGestures(){
+  var stage=document.getElementById('asmaStage');
+  var inner=document.getElementById('asmaInner');
+  if(!stage||!inner)return;
   
-  if(prevBtn)prevBtn.addEventListener('click',function(){navigate(-1);});
-  if(nextBtn)nextBtn.addEventListener('click',function(){navigate(1);});
-  if(flipBtn)flipBtn.addEventListener('click',function(){flipCard();});
-  
-  if(cardEl){
-    cardEl.addEventListener('click',function(e){
-      if(e.target.tagName==='BUTTON')return;
-      flipCard();
-    });
-    
-    cardEl.addEventListener('touchstart',function(e){
-      touchStartX=e.changedTouches[0].screenX;
-      isSwiping=true;
-    },{passive:true});
-    
-    cardEl.addEventListener('touchend',function(e){
-      if(!isSwiping)return;
-      touchEndX=e.changedTouches[0].screenX;
-      var diff=touchStartX-touchEndX;
-      if(Math.abs(diff)>50){
-        if(diff>0)navigate(1);
-        else navigate(-1);
-      }
-      isSwiping=false;
-    },{passive:true});
-    
-    var mouseDown=false,mouseStartX=0;
-    cardEl.addEventListener('mousedown',function(e){
-      mouseDown=true;mouseStartX=e.clientX;
-      e.preventDefault();
-    });
-    document.addEventListener('mousemove',function(e){
-      if(mouseDown)e.preventDefault();
-    });
-    document.addEventListener('mouseup',function(e){
-      if(!mouseDown)return;
-      var diff=mouseStartX-e.clientX;
-      if(Math.abs(diff)>50){
-        if(diff>0)navigate(1);else navigate(-1);
-      }
-      mouseDown=false;
-    });
-  }
-  
-  document.addEventListener('keydown',function(e){
-    var deckVisible=document.getElementById('asmaDeckContainer');
-    if(!deckVisible||!deckVisible.offsetParent)return;
-    if(e.key==='ArrowRight'||e.key==='d')navigate(1);
-    else if(e.key==='ArrowLeft'||e.key==='a')navigate(-1);
-    else if(e.key==='f'||e.key===' ')flipCard();
+  // Click/Tap to Flip
+  stage.addEventListener('click',function(e){
+    // Jangan flip kalau klik tombol kontrol
+    if(e.target.closest('.asma-btn'))return;
+    inner.classList.toggle('flipped');
   });
+  
+  // Touch Swipe Logic
+  let startX=0, startY=0, isDragging=false;
+  
+  stage.addEventListener('touchstart',function(e){
+    startX=e.touches[0].clientX;
+    startY=e.touches[0].clientY;
+    isDragging=true;
+  },{passive:true});
+  
+  stage.addEventListener('touchmove',function(e){
+    if(!isDragging)return;
+    e.preventDefault(); // Cegah scroll halaman saat swipe kartu
+  },{passive:false});
+  
+  stage.addEventListener('touchend',function(e){
+    if(!isDragging)return;
+    isDragging=false;
+    let endX=e.changedTouches[0].clientX;
+    let diff=startX-endX;
+    
+    if(Math.abs(diff)>50){ // Threshold geser 50px
+      if(diff>0) window.__asmaNav(1); // Swipe Left -> Next
+      else window.__asmaNav(-1);     // Swipe Right -> Prev
+    }
+  },{passive:true});
 }
 
-function mountDeckSection(){
-  // Hapus section lama jika ada (dari render fallback app.js)
+// --- E. MOUNT SECTION KE DOM ---
+function mountToDOM(){
+  // Hapus section lama jika ada (dari app.js atau percobaan sebelumnya)
   var oldSec=document.getElementById('asmaHusnaSection');
   if(oldSec)oldSec.remove();
   
+  // Buat Section Baru
   var sec=document.createElement('section');
   sec.id='asmaHusnaSection';
-  sec.className='container-fluid py-3 px-3 reveal in';
-  sec.innerHTML='<div class="sec-head"><span class="badge pink">ASMAUL HUSNA</span><h2>99 Nama Indah Allah</h2><p>Kartu interaktif: geser atau tap untuk berpindah & merenung.</p></div><div id="asmaDeckContainer"></div>';
+  sec.className='reveal in'; // Pastikan terlihat (Tahap 8 logic)
+  sec.style.padding='20px 16px';
   
-  // Sisipkan setelah Kebun atau sebelum footer
-  var anchor=document.getElementById('kebun')||document.querySelector('#progressSection')||document.body.lastElementChild;
-  if(anchor&&anchor.parentNode){
-    anchor.parentNode.insertBefore(sec,anchor.nextSibling);
+  // Container Target untuk Rendering
+  var containerDiv=document.createElement('div');
+  containerDiv.id='asmaDeckContainer';
+  sec.appendChild(containerDiv);
+  
+  // Sisipkan setelah Kebun (atau sebelum Footer)
+  var anchor=document.getElementById('kebun') || document.querySelector('#progressSection') || document.body.lastElementChild;
+  if(anchor && anchor.parentNode){
+    anchor.parentNode.insertBefore(sec, anchor.nextSibling);
   }else{
     document.body.appendChild(sec);
   }
   
-  loadData(function(){
-    var container=document.getElementById('asmaDeckContainer');
-    if(container)renderCard(container);
-  });
-  
-  window.addEventListener('storage',function(e){
-    if(e.key===LS_LANG){
-      var container=document.getElementById('asmaDeckContainer');
-      if(container)renderCard(container);
-    }
-  });
-  document.addEventListener('change',function(e){
-    if(e.target&&e.target.id==='nyalaLangSel'){
-      setTimeout(function(){
-        var container=document.getElementById('asmaDeckContainer');
-        if(container)renderCard(container);
-      },0);
-    }
-  });
-}
-
-// Mount paksa setelah init() selesai, dengan retry
-function forceMount(){
-  if(window.__nyalaBooted){
-    setTimeout(mountDeckSection,100);
-  }else{
-    // Retry setiap 500ms sampai boot selesai
-    var attempts=0;
-    var interval=setInterval(function(){
-      attempts++;
-      if(window.__nyalaBooted||attempts>20){
-        clearInterval(interval);
-        mountDeckSection();
+  // Mulai Proses Data & Render
+  initData(function(){
+    renderDeck(containerDiv);
+    
+    // Hook Perubahan Bahasa Real-time
+    window.addEventListener('storage',function(e){
+      if(e.key===LS_LANG){
+        var c=document.getElementById('asmaDeckContainer');
+        if(c)renderDeck(c);
       }
-    },500);
-  }
+    });
+    // Tambahan listener untuk select dropdown bahasa di app utama
+    document.addEventListener('change',function(e){
+      if(e.target && (e.target.id==='nyalaLangSel' || e.target.name==='lang')){
+         setTimeout(function(){
+           var c=document.getElementById('asmaDeckContainer');
+           if(c)renderDeck(c);
+         },50);
+      }
+    });
+  });
 }
 
-// Jalankan segera saat script dimuat
-forceMount();
+// Eksekusi Mount
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',mountToDOM);
+}else{
+  mountToDOM();
+}
 
 })();
