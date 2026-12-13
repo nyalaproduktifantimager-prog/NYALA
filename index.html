@@ -570,7 +570,8 @@ html.lite .reveal{transition:opacity .25s ease !important;}
       if(a){
         var href=(a.getAttribute('href')||'').trim();
         if(href==='index.html'||href==='./'||href==='/'){e.preventDefault();hideFrame(false);return;}
-        if(href==='quran.html'||href==='dzikir.html'){e.preventDefault();showFrame(href,true);return;}
+        // Update: kenali asma.html juga
+        if(href==='quran.html'||href==='dzikir.html'||href==='asma.html'){e.preventDefault();showFrame(href,true);return;}
       }
       var dg=t&&t.closest?t.closest('.dengar'):null;
       if(dg){
@@ -616,7 +617,8 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
     if(!a)return;
     var href=(a.getAttribute('href')||'').trim();
-    if(href==='quran.html'||href==='dzikir.html'){
+    // Update: kenali asma.html juga untuk navigasi internal
+    if(href==='quran.html'||href==='dzikir.html'||href==='asma.html'){
       if(a.target==='_blank')return;
       e.preventDefault();showFrame(href,true);
     }
@@ -701,7 +703,7 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     if('mediaSession' in navigator){
       try{
         navigator.mediaSession.setActionHandler('play',function(){if(!playing)togglePlayback();});
-        navigator.mediaSession.setActionHandler('pause',function(){if(playing)togglePlayback();});
+        navigator.mediaSession.setActionHandler('pause',function(){if(!playing)togglePlayback();});
         navigator.mediaSession.setActionHandler('stop',function(){stopPlayback();});
       }catch(e){}
     }
@@ -710,7 +712,8 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){headH();syncPad();}).catch(function(){});
     setTimeout(function(){headH();normalizeHistory();syncPad();},600);
     var h=(location.hash||'').replace('#','');
-    if(h==='quran'||h==='dzikir'){
+    // Update: dukung deep-link ke asma.html
+    if(h==='quran'||h==='dzikir'||h==='asma'){
       history.replaceState({nyala:h+'.html'},'',location.pathname+'#'+h);
       showFrame(h+'.html',false);
     }
