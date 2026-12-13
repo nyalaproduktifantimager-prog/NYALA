@@ -1,11 +1,39 @@
-/* nyala-asma-deck.js - Asmaul Husna Interactive Card Deck */
+/* nyala-asma-deck.js - Asmaul Husna Interactive Card Deck (Self-Contained v2) */
 (function(){
 'use strict';
-var LS_ASMA='nyala_asma_deck_v1',LS_LANG='nyala_lang',LS_POS='nyala_asma_pos';
+
+// Inject CSS langsung agar tidak bergantung styles.css eksternal
+var css=document.createElement('style');
+css.textContent=`
+#asmaHusnaSection{margin-top:20px;padding-bottom:30px;opacity:1!important;}
+#asmaHusnaSection .sec-head{text-align:center;margin-bottom:20px;}
+#asmaHusnaSection .sec-head h2{color:#e5c786;font-size:1.5rem;margin:8px 0 4px;font-weight:800;}
+#asmaHusnaSection .sec-head p{color:#c9aeb2;font-size:.85rem;}
+.asma-deck-wrapper{max-width:360px;margin:0 auto;position:relative;}
+.asma-deck-counter{text-align:center;color:#8a6f74;font-weight:700;font-size:.9rem;margin-bottom:12px;letter-spacing:1px;}
+.asma-card-main{width:100%;height:420px;position:relative;perspective:1200px;cursor:pointer;transition:transform .3s cubic-bezier(.2,.7,.2,1);}
+.asma-card-main.flipped{transform:rotateY(180deg);}
+.asma-card-front,.asma-card-back{position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 0 1px rgba(212,165,165,.15);background:linear-gradient(145deg,#2a1f22 0%,#1a1214 100%);}
+.asma-card-back{transform:rotateY(180deg);background:linear-gradient(145deg,#1f1a1c 0%,#151012 100%);}
+.asma-arabic-large{font-family:'Amiri','Traditional Arabic',serif;font-size:3.2rem;color:#fff;text-align:center;line-height:1.3;margin-bottom:16px;direction:rtl;text-shadow:0 2px 10px rgba(229,199,134,.2);}
+.asma-lat-name{color:#e5c786;font-weight:800;font-size:1.3rem;letter-spacing:1px;margin-bottom:8px;}
+.asma-arti-label{color:#f2e4e6;font-size:1.05rem;font-weight:600;text-align:center;}
+.asma-konteks-title{color:#d4a5a5;font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:16px;}
+.asma-konteks-text{color:#c9aeb2;font-size:.95rem;line-height:1.7;text-align:center;flex:1;display:flex;align-items:center;justify-content:center;}
+.asma-swipe-hint{color:#8a6f74;font-size:.75rem;margin-top:16px;opacity:.7;}
+.asma-deck-controls{display:flex;justify-content:center;gap:16px;margin-top:20px;}
+.asma-btn-prev,.asma-btn-next,.asma-btn-flip{width:48px;height:48px;border-radius:50%;border:1px solid rgba(212,165,165,.3);background:rgba(30,24,26,.8);color:#d4a5a5;font-size:1.4rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s ease;}
+.asma-btn-prev:hover,.asma-btn-next:hover,.asma-btn-flip:hover{background:rgba(212,165,165,.15);border-color:#e5c786;color:#e5c786;transform:scale(1.05);}
+.asma-progress-bar{width:100%;height:4px;background:rgba(212,165,165,.1);border-radius:2px;margin-top:16px;overflow:hidden;}
+.asma-progress-fill{height:100%;background:linear-gradient(90deg,#b76e79,#e5c786);border-radius:2px;transition:width .3s ease;}
+@media(max-width:400px){.asma-card-main{height:380px;}.asma-arabic-large{font-size:2.6rem;}.asma-lat-name{font-size:1.1rem;}.asma-deck-controls{gap:12px;}.asma-btn-prev,.asma-btn-next,.asma-btn-flip{width:44px;height:44px;font-size:1.2rem;}}
+`;
+document.head.appendChild(css);
+
+var LS_ASMA='nyala_asma_deck_v2',LS_LANG='nyala_lang',LS_POS='nyala_asma_pos_v2';
 var asmaList=[],currentIndex=0,totalCount=0,loaded=false;
 var touchStartX=0,touchEndX=0,isSwiping=false;
 
-function pad(n){return n<10?'0'+n:''+n;}
 function getLang(){try{return localStorage.getItem(LS_LANG)==='en'?'en':'id';}catch(e){return 'id';}}
 function savePos(){try{localStorage.setItem(LS_POS,String(currentIndex));}catch(e){}}
 function loadPos(){try{var p=localStorage.getItem(LS_POS);return p!==null?parseInt(p,10):0;}catch(e){return 0;}}
@@ -99,15 +127,12 @@ function bindEvents(container){
   if(nextBtn)nextBtn.addEventListener('click',function(){navigate(1);});
   if(flipBtn)flipBtn.addEventListener('click',function(){flipCard();});
   
-  // Tap to flip (on card itself)
   if(cardEl){
     cardEl.addEventListener('click',function(e){
-      // Ignore clicks on buttons inside card
       if(e.target.tagName==='BUTTON')return;
       flipCard();
     });
     
-    // Touch/Swipe support
     cardEl.addEventListener('touchstart',function(e){
       touchStartX=e.changedTouches[0].screenX;
       isSwiping=true;
@@ -117,14 +142,13 @@ function bindEvents(container){
       if(!isSwiping)return;
       touchEndX=e.changedTouches[0].screenX;
       var diff=touchStartX-touchEndX;
-      if(Math.abs(diff)>50){ // Minimum swipe distance
-        if(diff>0)navigate(1); // Swipe left -> next
-        else navigate(-1);     // Swipe right -> prev
+      if(Math.abs(diff)>50){
+        if(diff>0)navigate(1);
+        else navigate(-1);
       }
       isSwiping=false;
     },{passive:true});
     
-    // Mouse drag support (desktop)
     var mouseDown=false,mouseStartX=0;
     cardEl.addEventListener('mousedown',function(e){
       mouseDown=true;mouseStartX=e.clientX;
@@ -143,11 +167,9 @@ function bindEvents(container){
     });
   }
   
-  // Keyboard navigation
   document.addEventListener('keydown',function(e){
     var deckVisible=document.getElementById('asmaDeckContainer');
-    if(!deckVisible||!deckVisible.offsetParent)return; // Check if visible
-    
+    if(!deckVisible||!deckVisible.offsetParent)return;
     if(e.key==='ArrowRight'||e.key==='d')navigate(1);
     else if(e.key==='ArrowLeft'||e.key==='a')navigate(-1);
     else if(e.key==='f'||e.key===' ')flipCard();
@@ -155,21 +177,21 @@ function bindEvents(container){
 }
 
 function mountDeckSection(){
-  // Create section placeholder if not exists
-  var sec=document.getElementById('asmaHusnaSection');
-  if(!sec){
-    sec=document.createElement('section');
-    sec.id='asmaHusnaSection';
-    sec.className='container-fluid py-3 px-3 reveal in';
-    sec.innerHTML='<div class="sec-head"><span class="badge pink">ASMAUL HUSNA</span><h2>99 Nama Indah Allah</h2><p>Kartu interaktif: geser atau tap untuk berpindah & merenung.</p></div><div id="asmaDeckContainer"></div>';
-    
-    // Insert after Kebun section or before footer
-    var anchor=document.getElementById('kebun')||document.querySelector('#progressSection')||document.body.lastElementChild;
-    if(anchor&&anchor.parentNode){
-      anchor.parentNode.insertBefore(sec,anchor.nextSibling);
-    }else{
-      document.body.appendChild(sec);
-    }
+  // Hapus section lama jika ada (dari render fallback app.js)
+  var oldSec=document.getElementById('asmaHusnaSection');
+  if(oldSec)oldSec.remove();
+  
+  var sec=document.createElement('section');
+  sec.id='asmaHusnaSection';
+  sec.className='container-fluid py-3 px-3 reveal in';
+  sec.innerHTML='<div class="sec-head"><span class="badge pink">ASMAUL HUSNA</span><h2>99 Nama Indah Allah</h2><p>Kartu interaktif: geser atau tap untuk berpindah & merenung.</p></div><div id="asmaDeckContainer"></div>';
+  
+  // Sisipkan setelah Kebun atau sebelum footer
+  var anchor=document.getElementById('kebun')||document.querySelector('#progressSection')||document.body.lastElementChild;
+  if(anchor&&anchor.parentNode){
+    anchor.parentNode.insertBefore(sec,anchor.nextSibling);
+  }else{
+    document.body.appendChild(sec);
   }
   
   loadData(function(){
@@ -177,7 +199,6 @@ function mountDeckSection(){
     if(container)renderCard(container);
   });
   
-  // Language change hook
   window.addEventListener('storage',function(e){
     if(e.key===LS_LANG){
       var container=document.getElementById('asmaDeckContainer');
@@ -194,7 +215,24 @@ function mountDeckSection(){
   });
 }
 
-// Auto-mount on load
-window.addEventListener('load',function(){setTimeout(mountDeckSection,600);});
+// Mount paksa setelah init() selesai, dengan retry
+function forceMount(){
+  if(window.__nyalaBooted){
+    setTimeout(mountDeckSection,100);
+  }else{
+    // Retry setiap 500ms sampai boot selesai
+    var attempts=0;
+    var interval=setInterval(function(){
+      attempts++;
+      if(window.__nyalaBooted||attempts>20){
+        clearInterval(interval);
+        mountDeckSection();
+      }
+    },500);
+  }
+}
+
+// Jalankan segera saat script dimuat
+forceMount();
 
 })();
