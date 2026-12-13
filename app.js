@@ -8,6 +8,7 @@
 // PATCH TAHAP 6B: (12) nama default sadar-bahasa (Kawan/Friend) tanpa merusak welcome pertama kali.
 // PATCH TAHAP 6C: (13) repaint placeholder cari kota, kartu kontribusi & placeholder feedback saat ganti bahasa.
 // PATCH TAHAP 6D: (14) pulihkan emoji habit 🧹 & set tanaman kebun utuh + pengaman slot kosong saat render.
+// PATCH TAHAP 7B: (15) kunci opacity penuh semua .reveal saat load — hilangkan efek semi-transparan di section Kebun & Roda.
 (function(){
 'use strict';
 var deferredPrompt=null;
@@ -1286,14 +1287,30 @@ function shuffleQuote(){
       qt.classList.remove('faded');qb.classList.remove('faded');renderReport();},300);
   }
 }
+/* === TAHAP 7B: REVEAL KUNCI OPACITY PENUH (ganti observer lama) === */
 function initReveal(){
   var els=document.querySelectorAll('.reveal');
-  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in');});return;}
-  var obs=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');obs.unobserve(en.target);}});
-  },{threshold:0.12});
-  els.forEach(function(e){obs.observe(e);});
+  function show(el){
+    el.classList.add('in');
+    el.style.transition='none';
+    el.style.opacity='1';
+    el.style.transform='none';
+  }
+  function showAll(){
+    for(var i=0;i<els.length;i++)show(els[i]);
+    /* elemen .reveal yang disuntik modul setelah init ikut dikunci */
+    document.querySelectorAll('.reveal:not(.in)').forEach(function(el){show(el);});
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',function(){requestAnimationFrame(showAll);});
+  }else{
+    requestAnimationFrame(showAll);
+  }
+  window.addEventListener('load',showAll);
+  setTimeout(showAll,600);
+  setTimeout(showAll,1500);
 }
+/* === END TAHAP 7B === */
 function renderGreeting(){
   var d=new Date(),h=d.getHours(),k='';
   if(h>=4&&h<10)k='SELAMAT PAGI ☀️';else if(h>=10&&h<15)k='SELAMAT SIANG 🌤️';
