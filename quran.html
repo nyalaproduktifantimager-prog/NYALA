@@ -638,5 +638,30 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 <script src="nyala-verses-en.js" defer></script>
 <script src="nyala-hafalan.js" defer></script>
 <script src="nyala-i18n.js" defer></script>
+<!-- PERBAIKAN LAYOUT: Ruang bawah agar konten tidak tertutup Bottom Nav -->
+<script>
+(function(){
+  function adjustQuranLayout(){
+    var body=document.body;
+    // Deteksi bottom nav secara umum
+    var navBar=document.querySelector('.bottom-nav') || 
+               document.querySelector('nav.fixed') || 
+               document.querySelector('[class*="bottom"]') ||
+               document.querySelector('.navbar-bottom');
+    
+    if(navBar && body){
+      var h=navBar.offsetHeight || 70; // Fallback 70px jika tinggi tidak terdeteksi
+      body.style.paddingBottom=(h+20)+'px'; // +20px margin aman
+    }
+  }
+  
+  // Jalankan saat load dan resize
+  window.addEventListener('load',adjustQuranLayout);
+  window.addEventListener('resize',adjustQuranLayout);
+  
+  // Interval pengecekan berkala (untuk dinamika iframe)
+  setInterval(adjustQuranLayout,1500);
+})();
+</script>
 </body>
 </html>
