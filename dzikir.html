@@ -253,5 +253,30 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 </script>
 <script src="nyala-en-content.js" defer></script>
 <script src="nyala-i18n.js" defer></script>
+<!-- PERBAIKAN LAYOUT: Ruang bawah agar konten tidak tertutup Bottom Nav -->
+<script>
+(function(){
+  function adjustDzikirLayout(){
+    var body=document.body;
+    // Deteksi bottom nav secara umum
+    var navBar=document.querySelector('.bottom-nav') || 
+               document.querySelector('nav.fixed') || 
+               document.querySelector('[class*="bottom"]') ||
+               document.querySelector('.navbar-bottom');
+    
+    if(navBar && body){
+      var h=navBar.offsetHeight || 70; // Fallback 70px jika tinggi tidak terdeteksi
+      body.style.paddingBottom=(h+20)+'px'; // +20px margin aman
+    }
+  }
+  
+  // Jalankan saat load dan resize
+  window.addEventListener('load',adjustDzikirLayout);
+  window.addEventListener('resize',adjustDzikirLayout);
+  
+  // Interval pengecekan berkala (untuk dinamika iframe)
+  setInterval(adjustDzikirLayout,1500);
+})();
+</script>
 </body>
 </html>
