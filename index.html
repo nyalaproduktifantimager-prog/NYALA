@@ -74,17 +74,21 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     <nav class="links" aria-label="Navigasi utama">
       <a href="#hari">Hari Ini</a><a href="#tugas">Tugas</a><a href="#fokus">Fokus</a>
       <a href="#spiritual">Spiritual</a><a href="#kebiasaan">Kebiasaan</a><a href="#kebun">Kebun</a>
-      <a href="#roda">Roda</a><a href="#laporan">Laporan</a><a href="dzikir.html">📿 Dzikir</a><a href="asma.html">✨ Asmaul Husna</a><a href="quran.html">🕌 Qur'an</a>
-<div class="chips">
-  <span class="chip clock" id="clockChip">--:--:--</span>
-  <span class="chip streak" id="streakChip" title="Streak check-in harianmu">🔥 0 hari</span>
-  <span class="chip lvl" id="lvlChip">Lv.1</span>
-  <button class="chip mute" id="muteBtn" type="button" aria-pressed="false" title="Suara nyala — tap untuk matikan">🔔</button>
-  <select id="nyalaLangSel" class="chip" style="cursor:pointer;font-weight:700;padding:6px 12px;border-radius:999px;font-size:.78rem;border:1px solid var(--line-strong);background:rgba(212,165,165,.06);color:var(--ink-soft)">
+      <a href="#roda">Roda</a><a href="#laporan">Laporan</a>
+      <a href="dzikir.html">📿 Dzikir</a>
+      <a href="asma.html">✨ Asmaul Husna</a>
+      <a href="quran.html">🕌 Qur'an</a>
+    </nav>
+    <div class="chips">
+      <span class="chip clock" id="clockChip">--:--:--</span>
+      <span class="chip streak" id="streakChip" title="Streak check-in harianmu">🔥 0 hari</span>
+      <span class="chip lvl" id="lvlChip">Lv.1</span>
+      <button class="chip mute" id="muteBtn" type="button" aria-pressed="false" title="Suara nyala — tap untuk matikan">🔔</button>
+      <select id="nyalaLangSel" class="chip" style="cursor:pointer;font-weight:700;padding:6px 12px;border-radius:999px;font-size:.78rem;border:1px solid var(--line-strong);background:rgba(212,165,165,.06);color:var(--ink-soft)">
         <option value="id">🇮🇩 Indonesia</option>
-    <option value="en">🇬🇧 English</option>
-  </select>
-</div>
+        <option value="en">🇬🇧 English</option>
+      </select>
+    </div>
   </div>
 </header>
 
@@ -570,7 +574,7 @@ html.lite .reveal{transition:opacity .25s ease !important;}
       if(a){
         var href=(a.getAttribute('href')||'').trim();
         if(href==='index.html'||href==='./'||href==='/'){e.preventDefault();hideFrame(false);return;}
-        // Update: kenali asma.html juga
+        // Dukungan navigasi internal untuk quran, dzikir, DAN asma
         if(href==='quran.html'||href==='dzikir.html'||href==='asma.html'){e.preventDefault();showFrame(href,true);return;}
       }
       var dg=t&&t.closest?t.closest('.dengar'):null;
@@ -617,7 +621,7 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
     if(!a)return;
     var href=(a.getAttribute('href')||'').trim();
-    // Update: kenali asma.html juga untuk navigasi internal
+    // Dukungan klik link di header untuk semua halaman spiritual
     if(href==='quran.html'||href==='dzikir.html'||href==='asma.html'){
       if(a.target==='_blank')return;
       e.preventDefault();showFrame(href,true);
@@ -712,7 +716,7 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){headH();syncPad();}).catch(function(){});
     setTimeout(function(){headH();normalizeHistory();syncPad();},600);
     var h=(location.hash||'').replace('#','');
-    // Update: dukung deep-link ke asma.html
+    // Dukungan deep-link langsung ke halaman spiritual
     if(h==='quran'||h==='dzikir'||h==='asma'){
       history.replaceState({nyala:h+'.html'},'',location.pathname+'#'+h);
       showFrame(h+'.html',false);
