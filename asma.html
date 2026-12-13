@@ -2,101 +2,103 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes">
 <title>Asmaul Husna — NYALA</title>
-<link rel="manifest" href="manifest.webmanifest?v=9">
-<meta name="theme-color" content="#0e0c0d">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* Reset & Base */
 *{margin:0;padding:0;box-sizing:border-box;}
-body{background:#0e0c0d;color:#f2e4e6;font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;}
+body{background:#0e0c0d;color:#f2e4e6;font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;}
 a{color:inherit;text-decoration:none;}
 button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit;}
-.container{max-width:420px;margin:0 auto;padding:20px 16px 30px;}
 
-/* Header & Nav */
-.header{text-align:center;padding:20px 0 15px;border-bottom:1px solid rgba(212,165,165,.1);}
-.logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;}
-.logo img{width:32px;height:32px;filter:drop-shadow(0 0 8px rgba(229,199,134,.3));}
-.logo h1{font-size:1.3rem;font-weight:800;color:#e5c786;letter-spacing:.5px;}
-.subtitle{color:#c9aeb2;font-size:.85rem;font-weight:600;}
-.nav-back{position:absolute;top:20px;left:16px;display:flex;align-items:center;gap:6px;color:#d4a5a5;font-weight:600;font-size:.9rem;padding:8px 12px;border-radius:20px;background:rgba(212,165,165,.08);border:1px solid rgba(212,165,165,.15);}
-.nav-back:hover{background:rgba(212,165,165,.15);}
+/* Header Minimal */
+.top-bar{position:sticky;top:0;z-index:100;background:rgba(14,12,13,.9);backdrop-filter:blur(10px);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(212,165,165,.1);}
+.back-link{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;color:#d4a5a5;}
+.page-title{font-size:.85rem;font-weight:800;color:#e5c786;letter-spacing:.5px;}
 
-/* Deck Container */
-.deck-wrap{margin-top:20px;position:relative;}
-.counter{text-align:center;color:#8a6f74;font-weight:700;font-size:.9rem;margin-bottom:12px;letter-spacing:1px;}
-.card-stage{position:relative;width:100%;height:420px;perspective:1000px;cursor:pointer;}
+/* Container Deck */
+.deck-container{flex:1;width:100%;max-width:420px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;align-items:center;}
+
+/* Info Atas Kartu */
+.card-info{text-align:center;margin-bottom:15px;}
+.card-counter{font-size:.9rem;font-weight:700;color:#8a6f74;margin-bottom:4px;}
+.card-subtitle{font-size:.75rem;color:#c9aeb2;}
+
+/* Stage Kartu 3D */
+.card-stage{position:relative;width:100%;height:440px;perspective:1200px;cursor:pointer;}
 .card-inner{position:absolute;top:0;left:0;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;}
 .card-inner.flipped{transform:rotateY(180deg);}
 
-/* Card Faces */
-.face{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(212,165,165,.15);}
-.front{background:linear-gradient(160deg,#2a1f22,#151012);}
-.back{background:linear-gradient(160deg,#1f1a1c,#100d0f);transform:rotateY(180deg);}
+/* Wajah Kartu (Front/Back) */
+.face{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 15px 40px rgba(0,0,0,.6), inset 0 0 0 1px rgba(212,165,165,.15);}
+.front-face{background:linear-gradient(160deg,#2a1f22 0%,#151012 100%);}
+.back-face{background:linear-gradient(160deg,#1f1a1c 0%,#100d0f 100%);transform:rotateY(180deg);}
 
-/* Card Content */
-.arabic{font-family:'Amiri','Traditional Arabic',serif;font-size:3rem;color:#fff;line-height:1.4;text-align:center;margin-bottom:15px;text-shadow:0 2px 8px rgba(229,199,134,.15);}
-.latin{color:#e5c786;font-weight:800;font-size:1.2rem;letter-spacing:.5px;margin-bottom:8px;text-transform:capitalize;}
-.meaning{color:#f2e4e6;font-size:1rem;font-weight:600;text-align:center;margin-bottom:auto;}
-.reflection{color:#d4a5a5;font-size:.95rem;line-height:1.6;text-align:center;padding:10px;background:rgba(255,255,255,.03);border-radius:12px;width:100%;}
-.hint{color:#8a6f74;font-size:.7rem;margin-top:15px;opacity:.8;text-align:center;}
+/* Konten Depan */
+.arabic-text{font-family:'Amiri',serif;font-size:3.5rem;color:#fff;line-height:1.4;text-align:center;margin-bottom:20px;text-shadow:0 4px 12px rgba(229,199,134,.2);}
+.latin-name{color:#e5c786;font-weight:800;font-size:1.4rem;letter-spacing:1px;margin-bottom:10px;text-transform:capitalize;}
+.meaning-text{color:#f2e4e6;font-size:1.1rem;font-weight:600;text-align:center;line-height:1.5;}
 
-/* Controls */
-.controls{display:flex;justify-content:space-between;align-items:center;margin-top:15px;padding:0 10px;}
-.btn{width:44px;height:44px;border-radius:50%;border:none;background:rgba(212,165,165,.1);color:#d4a5a5;font-size:1.2rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;}
-.btn:hover{background:rgba(212,165,165,.2);color:#e5c786;transform:scale(1.05);}
-.progress{height:3px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:10px;overflow:hidden;}
-.fill{height:100%;background:linear-gradient(90deg,#b76e79,#e5c786);transition:width .3s ease;}
+/* Konten Belakang (Renungan) */
+.reflection-title{color:#d4a5a5;font-size:.8rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:15px;font-weight:700;}
+.reflection-body{color:#c9aeb2;font-size:1rem;line-height:1.8;text-align:center;flex:1;display:flex;align-items:center;justify-content:center;padding:10px;}
+.swipe-hint{color:#8a6f74;font-size:.75rem;margin-top:auto;opacity:.7;}
 
-/* Loading/Error States */
-.loading{text-align:center;padding:40px 0;color:#c9aeb2;font-size:.9rem;}
-.error{text-align:center;padding:40px 0;color:#ff6b6b;font-size:.9rem;}
+/* Kontrol Navigasi */
+.controls-area{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:25px;padding:0 10px;}
+.nav-btn{width:50px;height:50px;border-radius:50%;border:1px solid rgba(212,165,165,.3);background:rgba(30,24,26,.8);color:#d4a5a5;font-size:1.5rem;display:flex;align-items:center;justify-content:center;transition:all .2s ease;}
+.nav-btn:hover{background:rgba(212,165,165,.15);border-color:#e5c786;color:#e5c786;transform:scale(1.05);}
+.progress-track{width:100%;height:4px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:15px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,#b76e79,#e5c786);transition:width .3s ease;}
 
-/* Mobile Adjustments */
-@media(max-width:360px){
-  .card-stage{height:380px;}
-  .arabic{font-size:2.4rem;}
-  .latin{font-size:1.1rem;}
-  .controls{padding:0 5px;}
-  .btn{width:40px;height:40px;font-size:1.1rem;}
+/* Loading State */
+.loading-state{text-align:center;padding:60px 20px;color:#c9aeb2;}
+.spinner{width:40px;height:40px;border:3px solid rgba(212,165,165,.2);border-top-color:#e5c786;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 15px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:380px){
+  .card-stage{height:400px;}
+  .arabic-text{font-size:2.8rem;}
+  .latin-name{font-size:1.2rem;}
 }
 </style>
 </head>
 <body>
-<div class="container">
-  <header class="header">
-    <div class="logo">
-      <img src="icon.png" alt="NYALA">
-      <h1>ASMAUL HUSNA</h1>
-    </div>
-    <p class="subtitle">99 Nama Indah Allah — Renungan Interaktif</p>
-  </header>
-  
-  <a href="./" class="nav-back">← Kembali ke NYALA</a>
-  
-  <main id="deckRoot">
-    <div class="loading" id="loader">Memuat data...</div>
-  </main>
-</div>
+
+<header class="top-bar">
+  <a href="./" class="back-link">← Kembali</a>
+  <span class="page-title">ASMAUL HUSNA</span>
+  <div style="width:20px;"></div> <!-- Spacer balance -->
+</header>
+
+<main class="deck-container" id="deckRoot">
+  <div class="loading-state" id="loader">
+    <div class="spinner"></div>
+    <p>Memuat 99 Nama...</p>
+  </div>
+</main>
 
 <script>
 (function(){
 'use strict';
 
-// --- STATE ---
-var LS_DATA='nyala_asma_v4_data', LS_IDX='nyala_asma_v4_idx', LS_LANG='nyala_lang';
+// --- CONFIG & STATE ---
+var LS_DATA='nyala_asma_final_v1', LS_IDX='nyala_asma_idx_final', LS_LANG='nyala_lang';
 var asmaList=[], idx=0, totalCount=0, isLoaded=false;
 
 function getLang(){try{return localStorage.getItem(LS_LANG)==='en'?'en':'id';}catch(e){return 'id';}}
 function saveIdx(){try{localStorage.setItem(LS_IDX,String(idx));}catch(e){}}
 function loadIdx(){try{var i=parseInt(localStorage.getItem(LS_IDX),10);return isNaN(i)?0:i;}catch(e){return 0;}}
 
-// --- DATA LOADING ---
+// --- DATA LOADER ---
 function initData(cb){
   if(isLoaded&&asmaList.length>0){cb();return;}
   
-  // 1. Cek Cache LocalStorage dulu (Instan & Offline Ready)
+  // 1. Cek Cache LocalStorage (Offline Ready)
   try{
     var cached=localStorage.getItem(LS_DATA);
     if(cached){
@@ -106,124 +108,108 @@ function initData(cb){
         cb();return;
       }
     }
-  }catch(e){console.warn('[Asma] Cache parse fail:',e);}
+  }catch(e){console.warn('[Asma] Cache fail:',e);}
 
-  // 2. Fetch dari Server (Jika cache kosong/rusak)
+  // 2. Fetch JSON Server
   fetch('nyala-asma.json')
-    .then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();})
+    .then(r=>{if(!r.ok)throw Error('Net');return r.json();})
     .then(d=>{
       if(d&&d.list&&d.list.length===99){
         asmaList=d.list;totalCount=99;idx=Math.min(loadIdx(),98);
         try{localStorage.setItem(LS_DATA,JSON.stringify({list:asmaList}));}catch(e){}
         isLoaded=true;cb();
-      }else{throw Error('Invalid JSON structure');}
+      }else throw Error('Bad Data');
     })
     .catch(err=>{
       console.error('[Asma] Load Fail:',err.message);
-      showError('Gagal memuat data. Periksa koneksi internet Anda.');
+      document.getElementById('loader').innerHTML='<p style="color:#ff6b6b">Gagal memuat data.<br>Coba refresh.</p>';
     });
 }
 
-// --- RENDERING ---
+// --- RENDER ENGINE ---
 function renderDeck(){
   var root=document.getElementById('deckRoot');
-  if(!root)return;
-  
-  if(!asmaList.length){
-    root.innerHTML='<div class="error">Tidak ada data.</div>';
-    return;
-  }
+  if(!root||!asmaList.length)return;
   
   var card=asmaList[idx];
   var lang=getLang();
   var art=lang==='en'?card.en_arti:card.id_arti;
   var ref=lang==='en'?card.konteks_en:card.konteks_id;
-  var hintTxt=lang==='en'?'Tap to flip • Swipe left/right':'Tap untuk balik • Geser kiri/kanan';
+  var hintText=lang==='en'?'Tap to flip • Swipe L/R':'Tap untuk balik • Geser Kiri/Kanan';
   
   root.innerHTML=`
-    <div class="counter">${card.no} / ${totalCount}</div>
+    <div class="card-info">
+      <div class="card-counter">${card.no} / ${totalCount}</div>
+      <div class="card-subtitle">${lang==='en'?'Interactive Reflection':'Renungan Interaktif'}</div>
+    </div>
     
-    <div class="card-stage" id="cardStage">
-      <div class="card-inner" id="cardInner">
-        <!-- FRONT -->
-        <div class="face front">
-          <div class="arabic">${card.ar}</div>
-          <div class="latin">${card.lat}</div>
-          <div class="meaning">${art}</div>
-          <div class="hint">${hintTxt}</div>
+    <div class="card-stage" id="stage">
+      <div class="card-inner" id="inner">
+        <!-- FRONT SIDE -->
+        <div class="face front-face">
+          <div class="arabic-text">${card.ar}</div>
+          <div class="latin-name">${card.lat}</div>
+          <div class="meaning-text">${art}</div>
         </div>
-        <!-- BACK -->
-        <div class="face back">
-          <div class="reflection">${ref}</div>
-          <div class="hint">${lang==='en'?'Swipe to next name':'Geser untuk nama berikutnya'}</div>
+        <!-- BACK SIDE -->
+        <div class="face back-face">
+          <div class="reflection-title">${lang==='en'?'Reflection':'Renungan'}</div>
+          <div class="reflection-body">${ref}</div>
+          <div class="swipe-hint">${hintText}</div>
         </div>
       </div>
     </div>
     
-    <div class="controls">
-      <button class="btn" onclick="navigate(-1)" aria-label="Previous">&#8592;</button>
-      <span style="color:#8a6f74;font-size:.85rem;font-weight:700;">${card.no} / ${totalCount}</span>
-      <button class="btn" onclick="navigate(1)" aria-label="Next">&#8594;</button>
+    <div class="controls-area">
+      <button class="nav-btn" onclick="__nav(-1)" aria-label="Prev">&#8592;</button>
+      <button class="nav-btn" onclick="__flip()" aria-label="Flip" style="font-size:1.2rem;">&#8635;</button>
+      <button class="nav-btn" onclick="__nav(1)" aria-label="Next">&#8594;</button>
     </div>
-    <div class="progress"><div class="fill" style="width:${(card.no/totalCount)*100}%"></div></div>
+    <div class="progress-track"><div class="progress-fill" style="width:${(card.no/totalCount)*100}%"></div></div>
   `;
   
   bindGestures();
 }
 
-function showError(msg){
-  var root=document.getElementById('deckRoot');
-  if(root)root.innerHTML='<div class="error">'+msg+'</div>';
-}
-
-// --- NAVIGATION ---
-window.navigate=function(dir){
+// --- GLOBAL FUNCTIONS FOR BUTTONS ---
+window.__nav=function(dir){
   if(dir>0)idx=(idx+1)%totalCount;
   else idx=(idx-1+totalCount)%totalCount;
   saveIdx();
   renderDeck();
 };
+window.__flip=function(){
+  var el=document.getElementById('inner');
+  if(el)el.classList.toggle('flipped');
+};
 
-// --- GESTURES ---
+// --- GESTURES (SWIPE & CLICK) ---
 function bindGestures(){
-  var stage=document.getElementById('cardStage');
-  var inner=document.getElementById('cardInner');
+  var stage=document.getElementById('stage');
+  var inner=document.getElementById('inner');
   if(!stage||!inner)return;
   
-  // Click/Tap to Flip
+  // Click/Tap Flip
   stage.addEventListener('click',function(e){
-    if(e.target.closest('.btn'))return;
+    if(e.target.closest('.nav-btn'))return; // Ignore button clicks
     inner.classList.toggle('flipped');
   });
   
-  // Touch Swipe Logic
-  let startX=0, startY=0, isDragging=false;
-  
-  stage.addEventListener('touchstart',function(e){
-    startX=e.touches[0].clientX;
-    startY=e.touches[0].clientY;
-    isDragging=true;
-  },{passive:true});
-  
-  stage.addEventListener('touchmove',function(e){
+  // Touch Swipe
+  let startX=0, isDragging=false;
+  stage.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;isDragging=true;},{passive:true});
+  stage.addEventListener('touchend',e=>{
     if(!isDragging)return;
-    e.preventDefault();
-  },{passive:false});
-  
-  stage.addEventListener('touchend',function(e){
-    if(!isDragging)return;
-    isDragging=false;
-    let endX=e.changedTouches[0].clientX;
-    let diff=startX-endX;
-    
-    if(Math.abs(diff)>50){
-      if(diff>0) window.navigate(1);
-      else window.navigate(-1);
+    let diff=startX-e.changedTouches[0].clientX;
+    if(Math.abs(diff)>50){ // Threshold 50px
+      if(diff>0) window.__nav(1); // Left swipe -> Next
+      else window.__nav(-1);     // Right swipe -> Prev
     }
+    isDragging=false;
   },{passive:true});
 }
 
-// --- LANGUAGE CHANGE LISTENER ---
+// --- LANGUAGE LISTENER ---
 window.addEventListener('storage',function(e){
   if(e.key===LS_LANG){renderDeck();}
 });
