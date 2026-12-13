@@ -7,6 +7,7 @@
 // PATCH TAHAP 6: (10) retensi log dzikir 62 hari untuk laporan bulanan, (11) pesan share sadar-bahasa.
 // PATCH TAHAP 6B: (12) nama default sadar-bahasa (Kawan/Friend) tanpa merusak welcome pertama kali.
 // PATCH TAHAP 6C: (13) repaint placeholder cari kota, kartu kontribusi & placeholder feedback saat ganti bahasa.
+// PATCH TAHAP 6D: (14) pulihkan emoji habit 🧹 & set tanaman kebun utuh + pengaman slot kosong saat render.
 (function(){
 'use strict';
 var deferredPrompt=null;
@@ -1135,7 +1136,7 @@ function renderTomatoes(){
   el.textContent=str+(s>12?' ×'+s:'')+' ('+s+' sesi)';
 }
 
-var HABIT_EMOJIS=['💧','📖','🧘','','🍎','💤'],HABIT_PICK='💧';
+var HABIT_EMOJIS=['💧','📖','🧘','🧹','🍎','💤'],HABIT_PICK='💧';
 function renderHabits(){
   var grid=$('habitGrid');if(!grid)return;grid.innerHTML='';
   var days=[];for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(d);}
@@ -1172,7 +1173,7 @@ function renderHabits(){
   var lab=document.createElement('p');lab.style.fontWeight='800';lab.style.fontSize='.9rem';lab.textContent='➕ Kebiasaan baru:';
   var inp=document.createElement('input');inp.type='text';inp.maxLength=30;inp.placeholder='misal: Tilawah 1 halaman';
   var er=document.createElement('div');er.className='emoji-row';
-  HABIT_EMOJIS.forEach(function(e){
+  HABIT_EMOJIS.filter(Boolean).forEach(function(e){
     var b=document.createElement('button');b.textContent=e;b.className=(e===HABIT_PICK)?'sel':'';b.type='button';
     b.addEventListener('click',function(){HABIT_PICK=e;er.querySelectorAll('button').forEach(function(x){x.classList.toggle('sel',x.textContent===e);});});
     er.appendChild(b);
@@ -1196,12 +1197,13 @@ function toggleHabitDay(h,dk,isToday){
   else{renderHabits();}
 }
 
-var PLANTS=['🌱','','🌸','','🌻','','🌹',''];
+var PLANTS=['🌱','🌿','🌸','🌺','🌻','🌷','🌹','🌳'];
 function renderGarden(){
   var row=$('plantsRow');if(!row)return;row.innerHTML='';
+  var PP=PLANTS.filter(Boolean);
   var count=Math.min(2+state.totals.done,10);
   for(var i=0;i<count;i++){
-    var p=document.createElement('span');p.className='plant';p.textContent=PLANTS[i%PLANTS.length];
+    var p=document.createElement('span');p.className='plant';p.textContent=PP[i%PP.length];
     p.style.animationDelay=(i*0.08)+'s';p.style.fontSize=(1.7+((state.totals.done+i)%3)*0.35)+'rem';
     row.appendChild(p);
   }
