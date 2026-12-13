@@ -345,11 +345,11 @@ h1 span,
   text-underline-offset: unset !important;
   -webkit-text-decoration: none !important;
 }
-/* === TAHAP 8B: reveal kebal-JS (dasar selalu terlihat) + animasi transform-only === */
-.reveal{
-  opacity:1 !important;            /* inti: tanpa JS sekalipun konten padat */
-  transform:translateY(16px);
-  transition:transform .5s cubic-bezier(.2,.7,.2,1);
+/* === TAHAP 8C: reveal kebal-JS + animasi transform-only === */
+.reveal{opacity:1 !important;transform:translateY(16px) !important;transition:transform .5s cubic-bezier(.2,.7,.2,1) !important;}
+.reveal.in{transform:none !important;}
+@media (prefers-reduced-motion: reduce){
+  .reveal{transform:none !important;transition:none !important;}
 }
 .reveal.in{transform:none;}
 @media (prefers-reduced-motion: reduce){
