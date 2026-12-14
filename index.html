@@ -9,8 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<!-- PENTING: Ubah versi CSS menjadi ?v=21 agar cache browser refresh -->
-<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="styles.css?v=22">
 <link rel="manifest" href="manifest.webmanifest?v=9">
 <meta name="theme-color" content="#0e0c0d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,22 +28,19 @@ html.lite .reveal{transition:opacity .25s ease !important;}
   .spark,.aurora{animation:none !important;display:none !important;}
 }
 
-/* ==========================================
-   FIX ANTI-DUPLIKASI TOMBOL SPIRITUAL
-   ========================================== */
-/* Sembunyikan baris tombol lama yang biasanya ada sebelum grid prayer/tasbih */
-/* Target: Link <a> yang menuju dzikir/quran/asma yang BUKAN bagian dari grid baru kita (.spirit-nav-single) */
-#spiritual a[href="dzikir.html"]:not(.spirit-link-item),
-#spiritual a[href="quran.html"]:not(.spirit-link-item),
-#spiritual a[href="asma.html"]:not(.spirit-link-item) {
-  display: none !important;
-}
-
-/* Jika ada container wrapper lama yang masih tersisa, sembunyikan juga */
-#spiritual > div:not(.sec-head):not(.spirit-nav-single):not(.spirit-grid) {
-  /* Hati-hati: Jangan sembunyikan semua div, hanya yang berisi link terlarang jika perlu. 
-     Tapi cara paling aman adalah mengandalkan selector link di atas. */
-}
+/* ============================================================
+   FIX FINAL SPIRITUAL CORNER (dua akar masalah, satu file)
+   1) Baris tombol lama disuntik nyala-nav.js -> disembunyikan
+      seketika via CSS, lalu dibersihkan permanen oleh guard JS.
+   2) Kartu sholat sempat tersembunyi oleh aturan CSS lama
+      (.spirit-grid > div:first-child) -> dipulihkan paksa.
+   ============================================================ */
+#spiritual a:not(.spirit-link-item){display:none !important;}
+#spiritual .spirit-grid > .card.prayer-card,
+#spiritual .spirit-grid > .card.tasbih-card{display:block !important;}
+#spiritual .spirit-nav-single{position:relative;z-index:2;}
+#spiritual .spirit-link-item:hover{border-color:var(--gold) !important;color:var(--gold) !important;transform:translateY(-2px);}
+#spiritual .spirit-link-item:nth-child(2):hover{border-color:var(--rose) !important;color:var(--rose-soft) !important;}
 </style>
 <script>
 (function(){
@@ -253,7 +249,6 @@ html.lite .reveal{transition:opacity .25s ease !important;}
   </div>
 </section>
 
-<!-- === SECTION SPIRITUAL YANG SUDAH DIRAPIKAN & DIAMANAKAN === -->
 <section id="spiritual">
   <div class="sec-head reveal">
     <span class="sec-tag">03 · SPIRITUAL CORNER</span>
@@ -261,8 +256,8 @@ html.lite .reveal{transition:opacity .25s ease !important;}
       <svg class="squiggle" width="130" height="8" viewBox="0 0 130 8"><path d="M2 5 Q 12 0, 22 5 T 42 5 T 62 5 T 82 5 T 102 5 T 122 5" fill="none" stroke="#e5c786" stroke-width="3" stroke-linecap="round"/></svg></div>
     <p class="sec-sub">Kerjaan jalan, sholat tetap nomor satu. Murottal tetap mengalun walau kamu pindah menu. 🕌</p>
   </div>
-  
-  <!-- Satu baris navigasi tunggal (Grid 3 Kolom) - Class khusus untuk CSS Selector -->
+
+  <!-- SATU-SATUNYA baris navigasi spiritual: 3 tombol putus-putus -->
   <div class="spirit-nav-single" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;width:100%;">
     <a href="dzikir.html" class="spirit-link-item" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 6px;border:1px dashed rgba(212,165,165,.4);border-radius:12px;text-decoration:none;color:var(--ink-soft);font-weight:700;font-size:.75rem;transition:.2s;">
       <span style="font-size:.95rem;">📿</span> Dzikir
@@ -275,7 +270,6 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     </a>
   </div>
 
-  <!-- Grid Prayer & Tasbih (Tanpa header tombol lagi) -->
   <div class="spirit-grid reveal">
     <div class="card prayer-card">
       <div class="pr-top">
@@ -310,7 +304,55 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     </div>
   </div>
 </section>
-<!-- ============================================================ -->
+
+<!-- GUARD: hapus baris tombol lama yang disuntik modul lain, kapan pun muncul -->
+<script>
+(function(){
+  'use strict';
+  var sec=document.getElementById('spiritual');
+  if(!sec)return;
+  var KEEP='spirit-nav-single';
+  var LABEL=/^(📿|🕌|✨)?\s*(Dzikir|Dhikr|Qur'an|Qur’an|Quran|Asmaul\s+Husna)$/i;
+  function isLegacy(el){
+    if(el.closest && el.closest('.'+KEEP))return false;
+    if(el.tagName==='A'){
+      var h=el.getAttribute('href')||'';
+      if(/(dzikir|quran|asma)\.html/i.test(h))return true;
+    }
+    var t=(el.textContent||'').replace(/\s+/g,' ').trim();
+    return LABEL.test(t);
+  }
+  function clean(){
+    var nodes=sec.querySelectorAll('a,button');
+    for(var i=0;i<nodes.length;i++){
+      var el=nodes[i];
+      if(!isLegacy(el))continue;
+      var row=el.parentElement;
+      el.remove();
+      if(row && row!==sec && row.children.length===0 &&
+         !row.classList.contains('sec-head') &&
+         !row.classList.contains('spirit-grid') &&
+         !row.classList.contains(KEEP) &&
+         !row.classList.contains('card')){
+        row.remove();
+      }
+    }
+    for(var j=sec.children.length-1;j>=0;j--){
+      var k=sec.children[j];
+      if(k.classList.contains('sec-head')||k.classList.contains(KEEP)||k.classList.contains('spirit-grid'))continue;
+      if(k.children.length===0 && (k.textContent||'').trim()==='')k.remove();
+    }
+  }
+  clean();
+  if('MutationObserver' in window){
+    new MutationObserver(function(){clean();}).observe(sec,{childList:true,subtree:true});
+  }
+  window.addEventListener('load',clean);
+  setTimeout(clean,300);
+  setTimeout(clean,1200);
+  setTimeout(clean,3000);
+})();
+</script>
 
 <section id="kebiasaan">
   <div class="sec-head reveal">
@@ -397,7 +439,6 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     <p class="rep-note">Gambar 9:16 dengan branding NYALA — siap tempel ke IG Story / Status WA.</p>
   </div>
 
-  <!-- === TAHAP 1: ANALYTICS CONTRIBUTION (ADDED) === -->
   <div class="card reveal" style="margin-top:15px;border:1px dashed rgba(212,165,165,.3);padding:14px;border-radius:12px">
     <h3 id="nyContribTitle" style="font-size:.9rem;color:#d4a5a5;margin:0 0 8px">🤝 Bantu NYALA Berkembang</h3>
     <p id="nyContribSub" style="font-size:.8rem;color:#caa0a6;line-height:1.4;margin:0 0 12px">
@@ -408,8 +449,6 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     </button>
     <div id="shareStatus" style="font-size:.75rem;color:#b76e79;margin-top:8px;display:none"></div>
   </div>
-  <!-- === END TAHAP 1: ANALYTICS CONTRIBUTION === -->
-
 </section>
 
 <section id="kutipan">
@@ -507,7 +546,6 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     setTimeout(function(){t.classList.add('go');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},3200);
   }
 
-  /* ===== PEMBERSIH TEPIAN KOTAK IKON (alpha sungguhan, tanpa UI) ===== */
   var ICON_SEL='img.mark, img.brand-mark, img.np-art, #welcomeOverlay img';
   var FALLBACK_MASK='radial-gradient(circle at 50% 40%, #000 26%, rgba(0,0,0,.55) 36%, transparent 46%)';
   function iconImgs(){return Array.prototype.slice.call(document.querySelectorAll(ICON_SEL));}
@@ -565,7 +603,6 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     });
   }
 
-  /* ===== PLAYER / FRAME / MUTE / HISTORY / NAV ===== */
   function playerH(){var p=$('nyalaPlayer');return p&&!p.hidden?p.offsetHeight:0;}
   function syncPad(){
     var h=playerH();
@@ -609,7 +646,6 @@ html.lite .reveal{transition:opacity .25s ease !important;}
       if(a){
         var href=(a.getAttribute('href')||'').trim();
         if(href==='index.html'||href==='./'||href==='/'){e.preventDefault();hideFrame(false);return;}
-        // Dukungan navigasi internal untuk quran, dzikir, DAN asma
         if(href==='quran.html'||href==='dzikir.html'||href==='asma.html'){e.preventDefault();showFrame(href,true);return;}
       }
       var dg=t&&t.closest?t.closest('.dengar'):null;
@@ -656,7 +692,6 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
     if(!a)return;
     var href=(a.getAttribute('href')||'').trim();
-    // Dukungan klik link di header untuk semua halaman spiritual
     if(href==='quran.html'||href==='dzikir.html'||href==='asma.html'){
       if(a.target==='_blank')return;
       e.preventDefault();showFrame(href,true);
@@ -751,7 +786,6 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){headH();syncPad();}).catch(function(){});
     setTimeout(function(){headH();normalizeHistory();syncPad();},600);
     var h=(location.hash||'').replace('#','');
-    // Dukungan deep-link langsung ke halaman spiritual
     if(h==='quran'||h==='dzikir'||h==='asma'){
       history.replaceState({nyala:h+'.html'},'',location.pathname+'#'+h);
       showFrame(h+'.html',false);
@@ -762,7 +796,6 @@ html.lite .reveal{transition:opacity .25s ease !important;}
 </script>
 <script src="nyala-i18n.js" defer></script>
 <script>
-/* Penutup: kartu kontribusi bilingual + paksa kartu suntikan terlihat (hapus jurang kosong) */
 (function(){
   var D={
     t:{id:'🤝 Bantu NYALA Berkembang',en:'🤝 Help NYALA Grow'},
@@ -793,4 +826,4 @@ html.lite .reveal{transition:opacity .25s ease !important;}
 })();
 </script>
 </body>
-    </html>
+  </html>
