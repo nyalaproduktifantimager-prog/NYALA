@@ -1,7 +1,6 @@
-/* sw.js — NYALA service worker v1.4.3
-   = v1.4.1 utuh (shell, JSON, icon, navigate, notification) TANPA intersepsi audio CDN,
-   agar pemutaran murottal tidak terputus oleh SW. Cache audio dikelola modul (blob). */
-var VERSION = 'nyala-v1.4.3';
+/* sw.js — NYALA service worker v1.4.4
+   v1.4.3 + notificationclick meneruskan aksi (pause/stop) ke klien. */
+var VERSION = 'nyala-v1.4.4';
 var AUDIO_CACHE = 'nyala-audio-v1';
 
 var SHELL = [
@@ -37,9 +36,13 @@ self.addEventListener("message",function(e){
   }
 });
 self.addEventListener("notificationclick",function(e){
-  e.notification.close();
+  var n=e.notification,action=e.action||'',tag=(n&&n.tag)||'';
+  n.close();
   e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(function(cs){
-    for(var i=0;i<cs.length;i++){if("focus" in cs[i])return cs[i].focus();}
+    for(var i=0;i<cs.length;i++){
+      try{cs[i].postMessage({type:"NOTIF_ACTION",action:action,tag:tag});}catch(err){}
+    }
+    for(var j=0;j<cs.length;j++){if("focus" in cs[j])return cs[j].focus();}
     if(clients.openWindow)return clients.openWindow("./");
   }));
 });
