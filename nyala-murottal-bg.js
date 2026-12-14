@@ -1,7 +1,6 @@
-/* nyala-murottal-bg.js v2 — Murottal latar belakang + notifikasi media sistem.
-   Audio hidup di window TOP (single media element) => tahan layar mati/pindah tab.
-   Media Session => notifikasi Android + kontrol lock-screen berfungsi.
-   Offline => unduh eksplisit ke Cache Storage, diputar via blob (seek tetap jalan).
+/* nyala-murottal-bg.js v3 — Murottal latar belakang + notifikasi media sistem.
+   Bar pemutar HANYA tampil di menu Taman Qur'an; di menu lain ia sembunyi
+   tetapi audio tetap hidup sampai surah selesai (owner audio = window TOP).
    Privacy: hanya menulis key nyala_mb_*; tidak menyentuh nyala_v1 dll. */
 (function(){
 'use strict';
@@ -46,6 +45,7 @@ var st=load();
 var S={surah:st.surah||1,qari:st.qari||'05',vol:st.vol!=null?st.vol:1,muted:!!st.muted,repeat:!!st.repeat,autoNext:!!st.autoNext};
 var audio=null,mode='idle',playing=false,dur=0,blobUrl=null,cacheReady=false;
 var Q=null,Qi=0,loadToken=0,watchdog=0;
+var quranViewOn=false,barWasVisible=false;
 
 function fmt(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);}
 function post(m){if(CH)try{CH.postMessage(m);}catch(e){}}
@@ -55,7 +55,6 @@ function toast(m){
   b.appendChild(t);while(b.children.length>3)b.removeChild(b.firstChild);
   setTimeout(function(){t.classList.add('go');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},2600);
 }
-function say(m){var l=document.getElementById('live');if(l)l.textContent=m;}
 
 var css=document.createElement('style');
 css.textContent=''
@@ -85,7 +84,36 @@ css.textContent=''
 +'#mbStatus{font-size:.68rem;color:#9fd08f;font-weight:700;margin-left:8px}';
 document.head.appendChild(css);
 
-/* ---------- Media Session (sumber notifikasi sistem) ---------- */
+/* ---------- visibilitas bar: hanya di Taman Qur'an ---------- */
+function barShouldShow(){
+  if(!IS_TOP)return false;
+  var p=location.pathname||'';
+  if(/quran\.html$/i.test(p))return true;          /* quran berdiri sendiri */
+  if(/(dzikir|asma)\.html$/i.test(p))return false;  /* halaman spiritual lain */
+  return quranViewOn;                               /* index: hanya saat frame Qur'an aktif */
+}
+function syncBar(){
+  var bar=document.getElementById('mbBar');if(!bar)return;
+  var show=barShouldShow();
+  bar.style.display=show?'':'none';
+  bar.setAttribute('aria-hidden',show?'false':'true');
+  if(barWasVisible&&!show&&playing){
+    toast('🎧 Murottal tetap mengalun di latar belakang.');
+  }
+  if(!barWasVisible&&show&&playing){
+    toast('🕌 Murottal dilanjutkan: QS '+S.surah+' · '+NAMES[S.surah-1]);
+  }
+  barWasVisible=show;
+}
+function trackView(){
+  if(!IS_TOP)return;
+  function read(){var h=(location.hash||'').replace('#','');quranViewOn=(h==='quran');syncBar();}
+  quranViewOn=((location.hash||'').replace('#','')==='quran');
+  window.addEventListener('hashchange',read);
+  window.addEventListener('popstate',read);
+}
+
+/* ---------- Media Session (notifikasi sistem + kontrol lock-screen) ---------- */
 function setMeta(){
   if(!('mediaSession' in navigator))return;
   try{
@@ -139,11 +167,11 @@ function ensureAudio(){
     if(S.repeat){audio.currentTime=0;play();return;}
     if(S.autoNext&&S.surah<114){start(S.surah+1,S.qari);return;}
     playing=false;setState();paint();
-    toast('✅ '+NAMES[S.surah-1]+' '+('selesai dibacakan.'));
+    toast('✅ '+NAMES[S.surah-1]+' selesai dibacakan.');
+    post({t:'state',surah:S.surah,qari:S.qari,playing:false,cur:0,dur:dur,mode:'idle'});
   });
   return audio;
 }
-function clearWatchdog(){clearTimeout(watchdog);}
 function tryUrls(urls,onFail){
   var my=++loadToken,i=0;
   function attempt(){
@@ -151,19 +179,19 @@ function tryUrls(urls,onFail){
     if(i>=urls.length){onFail();return;}
     var u=urls[i++];
     audio.src=u;
-    clearWatchdog();
+    clearTimeout(watchdog);
     watchdog=setTimeout(function(){
-      if(my===loadToken&&playing===false&&(audio.readyState||0)<3){attempt();}
+      if(my===loadToken&&!playing&&(audio.readyState||0)<3){attempt();}
     },9000);
     var p=audio.play();
     if(p&&p.catch)p.catch(function(){if(my===loadToken)attempt();});
   }
-  audio.onerror=function(){if(my===loadToken){clearWatchdog();attempt();}};
+  audio.onerror=function(){if(my===loadToken){clearTimeout(watchdog);attempt();}};
   attempt();
 }
 function playItem(){
   if(!Q||Qi>=Q.length){
-    if(mode==='fb'){mode='idle';playing=false;setState();paint();toast('🏁 Murojaah per-ayat selesai.');}
+    if(mode==='fb'){mode='idle';playing=false;setState();paint();}
     return;
   }
   var item=Q[Qi];
@@ -172,14 +200,13 @@ function playItem(){
 function start(surah,qari){
   ensureAudio();
   S.surah=surah;S.qari=qari;save({surah:surah,qari:qari});
-  loadToken++;clearWatchdog();
+  loadToken++;clearTimeout(watchdog);
   if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null;}
   setMeta();
   var key=cacheKey(surah,qari);
   function goNetwork(){
     mode='stream';Q=[{urls:fullSources(surah,qari)}];Qi=0;
-    playItem();
-    paint();setState();
+    playItem();paint();setState();
     post({t:'stop-legacy'});
   }
   if(window.caches){
@@ -194,12 +221,6 @@ function start(surah,qari){
     }).catch(goNetwork);
   }else goNetwork();
   checkCache();
-}
-function startFallback(){
-  mode='fb';Q=[];Qi=0;
-  var base=0;for(var i=0;i<S.surah-1;i++)base+=COUNTS[i];
-  for(var a=1;a<=COUNTS[S.surah-1];a++)Q.push({urls:ayahSources(S.surah,a,base+a,S.qari)});
-  playItem();paint();
 }
 function play(){ensureAudio();var p=audio.play();if(p&&p.catch)p.catch(function(){toast('⚠️ Gagal memutar. Coba sumber lain atau unduh offline.');});}
 function pause(){ensureAudio();audio.pause();}
@@ -235,7 +256,7 @@ function download(){
   }).catch(function(){toast('⚠️ Gagal mengunduh. Pastikan online.');}).then(function(){if(btn)delete btn.dataset.busy;paint();});
 }
 
-/* ---------- UI ---------- */
+/* ---------- UI bar ---------- */
 function buildBar(){
   if(document.getElementById('mbBar'))return;
   if(document.getElementById('nyalaFrameWrap'))document.body.classList.add('mb-hasnav');
@@ -274,6 +295,7 @@ function buildBar(){
   var sk=document.getElementById('mbSeek');
   sk.addEventListener('input',function(){if(audio&&dur)audio.currentTime=(+this.value/dur)*dur;});
   paint();
+  syncBar();
 }
 function paint(){
   var bar=document.getElementById('mbBar');if(!bar)return;
@@ -303,6 +325,7 @@ function stopLegacy(){
   var b=document.getElementById('btnSendiri');if(b)b.click();
 }
 function wireRemote(){
+  post({t:'view-on'});
   var ps=document.getElementById('playSurahBtn');
   if(ps){
     ps.addEventListener('click',function(e){
@@ -320,7 +343,8 @@ if(CH){
   CH.onmessage=function(e){
     var m=e.data||{};
     if(IS_TOP){
-      if(m.t==='play')start(m.surah||1,m.qari||'05');
+      if(m.t==='play'){quranViewOn=true;syncBar();start(m.surah||1,m.qari||'05');}
+      else if(m.t==='view-on'){quranViewOn=true;syncBar();}
       else if(m.t==='pause')pause();
       else if(m.t==='toggle')toggle();
     }else{
@@ -333,8 +357,13 @@ if(CH){
 }
 
 function init(){
-  if(IS_TOP){buildBar();ensureAudio();setMeta();setState();checkCache();}
-  else wireRemote();
+  if(IS_TOP){
+    trackView();
+    buildBar();
+    ensureAudio();setMeta();setState();checkCache();
+  }else{
+    wireRemote();
+  }
   window.addEventListener('storage',function(e){if(e.key===LS){var n=load();S.surah=n.surah||S.surah;S.qari=n.qari||S.qari;S.repeat=!!n.repeat;S.autoNext=!!n.autoNext;S.muted=!!n.muted;S.vol=n.vol!=null?n.vol:S.vol;paint();}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
