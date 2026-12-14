@@ -1,0 +1,38 @@
+{
+  "history": [
+    {
+      "version": "1.4.0",
+      "date": "2026-12-14",
+      "title_id": "Badge Verifikasi Asmaul Husna & Perbaikan UI",
+      "title_en": "Asmaul Husna Verification Badges & UI Fixes",
+      "points_id": [
+        "Menambahkan badge Tsabit, Musytaq, dan Populer pada 99 Asmaul Husna berdasarkan dalil Al-Qur'an dan Sunnah.",
+        "Memperbaiki tampilan header dan opsi bahasa di halaman Asmaul Husna.",
+        "Menambahkan fitur salin kartu dan pengatur ukuran teks Arab.",
+        "Data tertanam langsung di halaman agar tidak ada lagi layar 'Memuat...' yang macet."
+      ],
+      "points_en": [
+        "Added Established, Derived, and Popular badges to the 99 Names based on Qur'anic and Sunnah evidence.",
+        "Fixed header layout and language options on the Asmaul Husna page.",
+        "Added card copy feature and Arabic text size adjuster.",
+        "Data is now embedded directly in the page to prevent stuck 'Loading...' screens."
+      ]
+    },
+    {
+      "version": "1.3.0",
+      "date": "2026-12-10",
+      "title_id": "Dzikir Pagi Petang Terpisah & Laporan Kebiasaan",
+      "title_en": "Separated Morning/Evening Dhikr & Habit Report",
+      "points_id": [
+        "Surah Al-Ikhlas, Al-Falaq, dan An-Nas kini memiliki kartu dan penghitung terpisah (3x masing-masing).",
+        "Menambahkan tab Laporan untuk melihat heatmap kebiasaan dzikir pagi dan petang selama 62 hari terakhir.",
+        "Memperbaiki teks latin dan arti dzikir agar lebih lengkap dan akurat."
+      ],
+      "points_en": [
+        "Surah Al-Ikhlas, Al-Falaq, and An-Nas now have separate cards and counters (3x each).",
+        "Added Report tab to view morning and evening dhikr habit heatmaps for the last 62 days.",
+        "Improved Latin transliteration and meanings for completeness and accuracy."
+      ]
+    }
+  ]
+}
