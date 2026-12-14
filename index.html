@@ -8,6 +8,9 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="styles.css?v=22" as="style">
+<link rel="preload" href="icon.png" as="image">
+<link rel="preload" href="app.js" as="script">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap"></noscript>
 <link rel="stylesheet" href="styles.css?v=22">
@@ -45,13 +48,19 @@ html.lite .reveal{transition:opacity .25s ease !important;}
 #spiritual .spirit-link-item:nth-child(2):hover{border-color:var(--rose) !important;color:var(--rose-soft) !important;}
 </style>
 <script>
+<script>
 (function(){
   if(!('serviceWorker' in navigator))return;
-  var regP=null,reloaded=false;
+  var regP=null,pendingReload=false;
   window.__nyalaReg=function(){return regP;};
+  function tryReloadWhenHidden(){
+    if(!pendingReload)return;
+    if(document.hidden){pendingReload=false;try{location.reload();}catch(e){}}
+  }
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
-      regP=reg;reg.update().catch(function(){});
+      regP=reg;
+      reg.update().catch(function(){});
       reg.addEventListener('updatefound',function(){
         var nw=reg.installing;if(!nw)return;
         nw.addEventListener('statechange',function(){
@@ -60,12 +69,11 @@ html.lite .reveal{transition:opacity .25s ease !important;}
       });
     }).catch(function(){});
     navigator.serviceWorker.addEventListener('controllerchange',function(){
-      if(reloaded)return;reloaded=true;
-      try{if(sessionStorage.getItem('nyala_sw_reload'))return;sessionStorage.setItem('nyala_sw_reload','1');}catch(e){}
-      location.reload();
+      // JANGAN reload saat halaman terlihat: mencegah splash PWA muncul ganda (= lambat).
+      // Tandai, lalu reload hanya ketika aplikasi diminimkan.
+      pendingReload=true;tryReloadWhenHidden();
     });
-    document.addEventListener('visibilitychange',function(){if(!document.hidden&&regP)regP.update().catch(function(){});});
-    setInterval(function(){if(regP)regP.update().catch(function(){});},3600000);
+    document.addEventListener('visibilitychange',function(){tryReloadWhenHidden();});
   });
 })();
 </script>
@@ -828,8 +836,9 @@ html.lite .reveal{transition:opacity .25s ease !important;}
   document.addEventListener('change',function(e){if(e.target&&e.target.id==='nyalaLangSel')paintContrib();},true);
   window.addEventListener('storage',function(e){if(e.key==='nyala_lang')paintContrib();});
 })();
-</script>
-  <script src="nyala-announce.js" defer></script>
+  <!-- ... script lain ... -->
+<!-- TAMBAHKAN BARIS INI -->
+<script src="nyala-announce.js" defer></script>
 <script src="nyala-murottal-bg.js" defer></script>
 </body>
 </html>
