@@ -2,7 +2,7 @@
 var VERSION="nyala-v126";
 var SHELL=[
   "./","./index.html","./quran.html","./dzikir.html", 
-  "./asma.html", "./nyala-asma.json", // <-- TAMBAHKAN INI
+  "./asma.html", "./nyala-asma.json", "./nyala-dzikir-report.js", // <-- TAMBAHKAN INI
   "./app.js", /* ... sisanya ... */
 ];
 self.addEventListener("install",function(e){
