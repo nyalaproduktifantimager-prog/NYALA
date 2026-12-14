@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<!-- PENTING: Ubah versi CSS menjadi ?v=20 agar cache browser refresh -->
-<link rel="stylesheet" href="styles.css?v=20">
+<!-- PENTING: Ubah versi CSS menjadi ?v=21 agar cache browser refresh -->
+<link rel="stylesheet" href="styles.css?v=21">
 <link rel="manifest" href="manifest.webmanifest?v=9">
 <meta name="theme-color" content="#0e0c0d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,6 +27,23 @@ html.lite .reveal{transition:opacity .25s ease !important;}
 @media (prefers-reduced-motion: reduce){
   .reveal{transition:none !important;opacity:1 !important;}
   .spark,.aurora{animation:none !important;display:none !important;}
+}
+
+/* ==========================================
+   FIX ANTI-DUPLIKASI TOMBOL SPIRITUAL
+   ========================================== */
+/* Sembunyikan baris tombol lama yang biasanya ada sebelum grid prayer/tasbih */
+/* Target: Link <a> yang menuju dzikir/quran/asma yang BUKAN bagian dari grid baru kita (.spirit-nav-single) */
+#spiritual a[href="dzikir.html"]:not(.spirit-link-item),
+#spiritual a[href="quran.html"]:not(.spirit-link-item),
+#spiritual a[href="asma.html"]:not(.spirit-link-item) {
+  display: none !important;
+}
+
+/* Jika ada container wrapper lama yang masih tersisa, sembunyikan juga */
+#spiritual > div:not(.sec-head):not(.spirit-nav-single):not(.spirit-grid) {
+  /* Hati-hati: Jangan sembunyikan semua div, hanya yang berisi link terlarang jika perlu. 
+     Tapi cara paling aman adalah mengandalkan selector link di atas. */
 }
 </style>
 <script>
@@ -236,7 +253,7 @@ html.lite .reveal{transition:opacity .25s ease !important;}
   </div>
 </section>
 
-<!-- === SECTION SPIRITUAL YANG SUDAH DIRAPIKAN === -->
+<!-- === SECTION SPIRITUAL YANG SUDAH DIRAPIKAN & DIAMANAKAN === -->
 <section id="spiritual">
   <div class="sec-head reveal">
     <span class="sec-tag">03 · SPIRITUAL CORNER</span>
@@ -245,7 +262,7 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     <p class="sec-sub">Kerjaan jalan, sholat tetap nomor satu. Murottal tetap mengalun walau kamu pindah menu. 🕌</p>
   </div>
   
-  <!-- Satu baris navigasi tunggal (Grid 3 Kolom) -->
+  <!-- Satu baris navigasi tunggal (Grid 3 Kolom) - Class khusus untuk CSS Selector -->
   <div class="spirit-nav-single" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;width:100%;">
     <a href="dzikir.html" class="spirit-link-item" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 6px;border:1px dashed rgba(212,165,165,.4);border-radius:12px;text-decoration:none;color:var(--ink-soft);font-weight:700;font-size:.75rem;transition:.2s;">
       <span style="font-size:.95rem;">📿</span> Dzikir
@@ -293,7 +310,7 @@ html.lite .reveal{transition:opacity .25s ease !important;}
     </div>
   </div>
 </section>
-<!-- ================================================ -->
+<!-- ============================================================ -->
 
 <section id="kebiasaan">
   <div class="sec-head reveal">
@@ -776,4 +793,4 @@ html.lite .reveal{transition:opacity .25s ease !important;}
 })();
 </script>
 </body>
-          </html>
+  </html>
