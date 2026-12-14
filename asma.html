@@ -99,7 +99,6 @@ main{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:18px 16px
 .prog i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--roseD),var(--rose),var(--gold));border-radius:999px;transition:width .4s}
 .pulse{animation:pl .4s ease}
 @keyframes pl{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
-/* drawer */
 .scrim{position:fixed;inset:0;background:rgba(14,12,13,.7);backdrop-filter:blur(4px);z-index:80;opacity:0;pointer-events:none;transition:.3s}
 .scrim.on{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,94vw);z-index:90;background:linear-gradient(180deg,var(--card),var(--bg2));border-left:1px solid var(--lineS);transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
@@ -126,7 +125,6 @@ main{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:18px 16px
 .drow .ar{display:block;font-size:.68rem;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drow .sd{flex:0 0 9px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 8px currentColor}
 .dempty{padding:20px;text-align:center;color:var(--mute);font-size:.78rem;font-weight:600}
-/* modal */
 .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(14,12,13,.86);backdrop-filter:blur(6px)}
 .modal.on{display:flex}
 .mcard{width:100%;max-width:460px;max-height:86vh;display:flex;flex-direction:column;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--lineS);border-radius:20px;overflow:hidden;box-shadow:0 18px 44px -18px rgba(0,0,0,.8)}
@@ -171,7 +169,7 @@ main{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:18px 16px
     <a class="backlink" href="index.html" id="bk">← NYALA</a>
     <div class="logo">✨ <span class="word" id="ttl">ASMAUL HUSNA</span></div>
     <div class="chips">
-      <select class="chip" id="langSel" aria-label="Language"><option value="id">🇮 Indonesia</option><option value="en">🇬🇧 English</option></select>
+      <select class="chip" id="langSel" aria-label="Language"><option value="id">🇮🇩 Indonesia</option><option value="en">🇬🇧 English</option></select>
       <button class="chip btn" id="muteBtn" type="button" aria-pressed="false">🔔</button>
       <button class="chip btn" id="helpBtn" type="button">❓</button>
     </div>
@@ -353,13 +351,11 @@ function idxGet(){try{var v=parseInt(localStorage.getItem(K_IDX),10);return (v>=
 function idxSet(v){try{localStorage.setItem(K_IDX,String(v));}catch(e){}}
 var idx=idxGet(),filter='all',query='',flipped=false;
 
-/* cache eksternal jika valid */
 try{
   var c=JSON.parse(localStorage.getItem(K_CACHE));
   if(c&&c.list&&c.list.length===99&&c.list[0].status)DATA=c.list;
 }catch(e){}
 
-/* ===== suara ===== */
 var AC=null;
 function beep(f,d,g){
   if(muted())return;
@@ -378,7 +374,6 @@ function tick(){beep(520,.05,.045);}
 function flipSnd(){beep(660,.06,.04);setTimeout(function(){beep(880,.07,.035);},70);}
 function chime(){beep(523.25,.16,.06);setTimeout(function(){beep(783.99,.2,.06);},110);}
 
-/* ===== toast & live ===== */
 function toast(m,g){
   var b=$('toasts');if(!b)return;
   var t=document.createElement('div');t.className='toast'+(g?' gold':'');t.textContent=m;
@@ -388,7 +383,6 @@ function toast(m,g){
 function say(m){var l=$('live');if(l)l.textContent=m;}
 function pulse(el){if(!el)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');}
 
-/* ===== badge ===== */
 var COLORS={tsabit:'var(--ok)',musytaq:'var(--info)',populer:'var(--warn)'};
 function badgeLabel(s){
   if(s==='tsabit')return L('TSABIT','ESTABLISHED');
@@ -401,7 +395,6 @@ function badgeNote(s){
   return L('Hanya dalam daftar populer; tidak tsabit sebagai nama.','Popular list only; not established as a name.');
 }
 
-/* ===== render kartu ===== */
 function render(){
   var d=DATA[idx];if(!d)return;
   $('counter').textContent=(idx+1)+' / '+DATA.length;
@@ -428,7 +421,6 @@ function go(n){
 }
 function flip(){flipped=!flipped;flipSnd();$('inner').classList.toggle('flipped',flipped);}
 
-/* ===== daftar / drawer ===== */
 function statusOf(d){return d.status||'populer';}
 function renderChips(){
   var box=$('fChips');box.innerHTML='';
@@ -462,15 +454,15 @@ function renderList(){
 function openDrawer(){renderChips();renderList();$('drawer').classList.add('on');$('scrim').classList.add('on');beep(392,.06,.04);setTimeout(function(){$('dSearch').focus();},350);}
 function closeDrawer(){$('drawer').classList.remove('on');$('scrim').classList.remove('on');}
 
-/* ===== panduan ===== */
 function guideHTML(){
   return '<h5>🃏 '+L('Cara memakai kartu','How to use the cards')+'</h5>'
   +'<p>'+L('Tap kartu untuk membalik ke renungan; geser kiri/kanan (atau tombol ← →) untuk berpindah nama; tombol ↻ membalik kartu. Posisi terakhir tersimpan otomatis.','Tap the card to flip to its reflection; swipe left/right (or ← → buttons) to move between names; ↻ flips the card. Your last position is saved automatically.')+'</p>'
   +'<h5>🏷️ '+L('Arti badge verifikasi','What the verification badges mean')+'</h5>'
+  +'<p>'+L('Nama-nama Allah itu tawqifi — hanya ditetapkan berdasarkan wahyu (Al-Qur’an & Sunnah sahih), bukan akal atau daftar populer. Tiga badge berikut mengikuti kaidah ulama (Ibn Taimiyah, Ibnul Qayyim, Ibn Hajar, Ibn Utsaimin, Al-Albani).','The names of Allah are tawqifi — established only by revelation (Qur’an & authentic Sunnah), not by reason or popular lists. The three badges below follow the scholars’ rule (Ibn Taymiyyah, Ibn al-Qayyim, Ibn Hajar, Ibn Uthaymin, Al-Albani).')+'</p>'
   +'<div class="leg">'
-  +'<div class="legrow"><span class="badge tsabit"><span class="bd"></span><span>'+badgeLabel('tsabit')+'</span></span><p>'+L('Nama disebut langsung sebagai nama Allah dalam Al-Qur’an atau hadits sahih. Contoh: As-Samad (QS. Al-Ikhlas 2), Al-Hayy & Al-Qayyum (QS. Al-Baqarah 255).','The name appears verbatim as a name of Allah in the Qur’an or authentic hadith. Examples: As-Samad (QS 112:2), Al-Hayy & Al-Qayyum (QS 2:255).')+'</p></div>'
-  +'<div class="legrow"><span class="badge musytaq"><span class="bd"></span><span>'+badgeLabel('musytaq')+'</span></span><p>'+L('Tidak disebut verbatim, tetapi diturunkan dari sifat/perbuatan Allah yang sahih; ulama membolehkan penyebutan turunan ini. Contoh: Al-Baqi (QS. Ar-Rahman 27), Al-Warith (QS. Al-Hijr 23).','Not verbatim, but derived from an affirmed attribute or action of Allah; scholars permit such derived names. Examples: Al-Baqi (QS 55:27), Al-Warith (QS 15:23).')+'</p></div>'
-  +'<div class="legrow"><span class="badge populer"><span class="bd"></span><span>'+badgeLabel('populer')+'</span></span><p>'+L('Hanya ada dalam daftar 99 nama populer (riwayat Tirmidzi yang rincian daftarnya dinilai ulama sebagai sisipan perawi). Maknanya bisa benar sebagai sifat, tetapi tidak dipakai sebagai nama resmi dalam doa. Contoh: Ad-Darr, As-Sabur.','Present only in the popular 99-name list (the Tirmidhi enumeration whose name list scholars regard as a narrator’s insertion). The meaning may be true as an attribute, but it is not used as an official name in du’a. Examples: Ad-Darr, As-Sabur.')+'</p></div>'
+  +'<div class="legrow"><span class="badge tsabit"><span class="bd"></span><span>'+badgeLabel('tsabit')+'</span></span><p>'+L('Disebut langsung sebagai nama Allah dalam Al-Qur’an/hadits sahih. Contoh: As-Samad (QS. Al-Ikhlas 2), Al-Hayy & Al-Qayyum (QS. Al-Baqarah 255).','Appears verbatim as a name of Allah in the Qur’an/authentic hadith. Examples: As-Samad (QS 112:2), Al-Hayy & Al-Qayyum (QS 2:255).')+'</p></div>'
+  +'<div class="legrow"><span class="badge musytaq"><span class="bd"></span><span>'+badgeLabel('musytaq')+'</span></span><p>'+L('Tidak verbatim, tapi diturunkan dari sifat/perbuatan Allah yang sahih; ulama membolehkan penyebutan turunan ini. Contoh: Al-Baqi (QS. Ar-Rahman 27), Al-Warith (QS. Al-Hijr 23).','Not verbatim, but derived from an affirmed attribute/action of Allah; scholars permit such derived names. Examples: Al-Baqi (QS 55:27), Al-Warith (QS 15:23).')+'</p></div>'
+  +'<div class="legrow"><span class="badge populer"><span class="bd"></span><span>'+badgeLabel('populer')+'</span></span><p>'+L('Hanya ada di daftar 99 nama populer (riwayat Tirmidzi no. 3507, yang rincian daftarnya dinilai ulama sebagai sisipan perawi — idraj). Maknanya bisa benar sebagai sifat, tetapi tidak dipakai sebagai nama resmi dalam doa. Contoh: Ad-Darr, As-Sabur.','Present only in the popular 99-name list (Tirmidhi no. 3507, whose name enumeration scholars regard as a narrator’s insertion — idraj). The meaning may be true as an attribute, but it is not used as an official name in du’a. Examples: Ad-Darr, As-Sabur.')+'</p></div>'
   +'</div>'
   +'<h5>📖 '+L('Dalil & renungan','Evidence & reflection')+'</h5>'
   +'<p>'+L('Baris dalil di sisi belakang menunjukkan rujukan ayat/hadits untuk nama atau sifat tersebut. Renungan adalah tulisan asli aplikasi berbasis dalil tersebut, bukan kutipan hadits.','The evidence line on the back cites the verse/hadith for that name or attribute. Reflections are original app writing grounded in that evidence, not hadith quotations.')+'</p>'
@@ -482,7 +474,6 @@ function guideHTML(){
 function openGuide(){$('gBody').innerHTML=guideHTML();$('gTitle').textContent='✨ '+L('Panduan Asmaul Husna','Asmaul Husna Guide');$('gOk').textContent=L('Mengerti, mulai 🌱','Got it, let us start 🌱');$('guide').classList.add('on');$('gOk').focus();}
 function closeGuide(){$('guide').classList.remove('on');try{localStorage.setItem(K_SEEN,'1');}catch(e){}}
 
-/* ===== salin ===== */
 function copyCard(){
   var d=DATA[idx];
   var txt=d.ar+'\n'+d.lat+' — '+(lang()==='en'?d.en_arti:d.id_arti)+'\n'
@@ -495,11 +486,9 @@ function copyCard(){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fb);else fb();
 }
 
-/* ===== ukuran arab ===== */
 function arGet(){try{var v=parseFloat(localStorage.getItem(K_AR));return (v>=1.6&&v<=3.6)?v:2.6;}catch(e){return 2.6;}}
 function arSet(v){v=Math.min(3.6,Math.max(1.6,Math.round(v*10)/10));try{localStorage.setItem(K_AR,String(v));}catch(e){}document.documentElement.style.setProperty('--ar-size',v+'rem');$('arVal').textContent=v.toFixed(1);}
 
-/* ===== statis & bahasa ===== */
 function paintStatic(){
   $('ttl').textContent=L('ASMAUL HUSNA','THE 99 NAMES');
   $('bk').textContent='← NYALA';
@@ -510,13 +499,13 @@ function paintStatic(){
   $('dTitle').textContent='📜 '+L('Daftar 99 Nama','List of 99 Names');
   $('dSearch').placeholder=L('Cari nama / arti / nomor…','Search name / meaning / number…');
   $('langSel').value=lang();
-  $('muteBtn').textContent=muted()?'🔕':'';
+  /* PERBAIKAN: tombol mute selalu menampilkan ikon yang benar */
+  $('muteBtn').textContent=muted()?'🔕':'🔔';
   $('muteBtn').setAttribute('aria-pressed',muted()?'true':'false');
   $('muteBtn').title=muted()?L('Suara mati — tap untuk nyalakan','Sound off — tap to enable'):L('Suara nyala — tap untuk matikan','Sound on — tap to mute');
   render();renderChips();renderList();
 }
 
-/* ===== gestures ===== */
 var sx=0,sy=0,drag=false,moved=false;
 function down(x,y){sx=x;sy=y;drag=true;moved=false;}
 function move(x,y){if(!drag)return;if(Math.abs(x-sx)>10||Math.abs(y-sy)>10)moved=true;}
@@ -550,7 +539,7 @@ function bind(){
   $('dClose').addEventListener('click',closeDrawer);
   $('scrim').addEventListener('click',closeDrawer);
   $('dSearch').addEventListener('input',function(){query=this.value.trim();renderList();});
-  $('randBtn').addEventListener('click',function(){var n=idx;while(n===idx&&DATA.length>1)n=Math.floor(Math.random()*DATA.length);go(n);toast(L('Nama acak: ','Random name: ')+DATA[idx].lat,'🎲');});
+  $('randBtn').addEventListener('click',function(){var n=idx;while(n===idx&&DATA.length>1)n=Math.floor(Math.random()*DATA.length);go(n);toast(L('Nama acak: ','Random name: ')+DATA[idx].lat);});
   $('copyBtn').addEventListener('click',copyCard);
   $('arMinus').addEventListener('click',function(){arSet(arGet()-0.2);tick();});
   $('arPlus').addEventListener('click',function(){arSet(arGet()+0.2);tick();});
@@ -567,7 +556,6 @@ function bind(){
   window.addEventListener('storage',function(e){if(e.key===K_LANG||e.key===K_MUTE)paintStatic();});
 }
 
-/* ===== refresh eksternal diam-diam (opsional) ===== */
 function tryRefresh(){
   if(!window.fetch)return;
   var ctl=('AbortController' in window)?new AbortController():null;
