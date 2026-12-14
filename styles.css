@@ -420,3 +420,16 @@ h1 span,
 /* Animation for card entry */
 @keyframes fadeInScale{from{opacity:0;transform:scale(.95);}to{opacity:1;transform:scale(1);}}
 .asma-deck-wrapper{animation:fadeInScale .4s ease-out;}
+/* --- FIX DUPLICATED SPIRITUAL BUTTONS --- */
+/* Sembunyikan grid/link lama jika tertinggal di DOM */
+.spirit-grid > div:first-child { display: none !important; } 
+/* Target spesifik jika struktur lama berupa flex row di dalam grid */
+.spirit-grid .row-links, .spirit-grid .nav-row { display: none !important; }
+
+/* Styling untuk navigasi baru (agar konsisten) */
+.spirit-nav-single { position: relative; z-index: 2; background: transparent; }
+.spirit-link-item:hover { border-color: var(--gold) !important; color: var(--gold) !important; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.spirit-link-item:nth-child(2):hover { border-color: var(--rose) !important; color: var(--rose-soft) !important; }
+
+/* Pastikan Prayer Card & Tasbih Card naik posisinya karena header hilang */
+.spirit-grid { gap: 16px; margin-top: 0; }
