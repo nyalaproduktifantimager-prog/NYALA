@@ -1,9 +1,14 @@
 /* sw.js — NYALA service worker v123 */
-var VERSION="nyala-v126";
-var SHELL=[
-  "./","./index.html","./quran.html","./dzikir.html", 
-  "./asma.html", "./nyala-asma.json", "./nyala-dzikir-report.js", // <-- TAMBAHKAN INI
-  "./app.js", /* ... sisanya ... */
+var CACHE_NAME = 'nyala-v1.4.1'; // Naikkan versinya
+var SHELL = [
+  "./",
+  "./index.html",
+  "./app.js",
+  "./styles.css",
+  "./nyala-announce.js",  // <-- TAMBAHKAN INI
+  "./announce.json",      // <-- TAMBAHKAN INI
+  "./changelog.json",     // <-- TAMBAHKAN INI
+  // ... file lainnya ...
 ];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){
