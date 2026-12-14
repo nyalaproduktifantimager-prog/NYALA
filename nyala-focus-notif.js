@@ -1,14 +1,15 @@
-/* nyala-focus-notif.js v2 — Notifikasi berjalan + alarm Timer Fokus NYALA.
-   - Notifikasi ongoing via Service Worker (tag replace tiap 15s) dengan aksi ⏸/✕.
-   - Sesi media sunyi di-prime pada gestur klik => kontrol lock-screen aktif.
-   - Selesai => alarm WAV loop + getar + notifikasi selesai (offline-safe).
-   - Privacy: hanya membaca DOM timer; tidak menulis key data user. */
+/* nyala-focus-notif.js v3 — Notifikasi media gaya Android untuk Timer Fokus NYALA.
+   - Kartu media gelap ongoing (hitungan hidup, tombol ⏸ & ✕) via Media Session + hum fokus pelan.
+   - Saat habis: kartu berubah "Timer Expired" dengan pencacah -MM:SS sampai ditekan ✕,
+     plus alert terang "Time's up", alarm WAV loop, dan getar.
+   - Timer tetap jalan saat pindah tab / layar mati (sesi media aktif).
+   - Privacy: hanya membaca DOM timer; key sendiri nyala_fn_*; tidak menyentuh nyala_v1. */
 (function(){
 'use strict';
 if(window.__nyalaFocusNotif)return;window.__nyalaFocusNotif=true;
 if(window.top!==window)return;
 
-var LANG_KEY='nyala_lang',TAG_LIVE='nyala-focus-live',TAG_DONE='nyala-focus-done';
+var LANG_KEY='nyala_lang',HUM_KEY='nyala_fn_hum',TAG_DONE='nyala-focus-done';
 var ABS_ICON=(function(){try{return new URL('icon.png',location.href).href;}catch(e){return 'icon.png';}})();
 function lang(){try{return localStorage.getItem(LANG_KEY)==='en'?'en':'id';}catch(e){return 'id';}}
 function L(a,b){return lang()==='en'?b:a;}
@@ -16,6 +17,8 @@ function $(id){return document.getElementById(id);}
 function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
 function parseSec(t){var m=/(\d+):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):-1;}
 function modeLabel(){var m=$('modeLabel');return m?(m.textContent||''):'';}
+function humOn(){try{return localStorage.getItem(HUM_KEY)!=='0';}catch(e){return true;}}
+function setHum(v){try{localStorage.setItem(HUM_KEY,v?'1':'0');}catch(e){}}
 
 /* ---------- WAV in-memory ---------- */
 function wavBlob(f,rate){
@@ -28,7 +31,15 @@ function wavBlob(f,rate){
   for(var i=0;i<n;i++){var s=Math.max(-1,Math.min(1,f[i]));v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true);}
   return new Blob([buf],{type:'audio/wav'});
 }
-function silentUrl(){return URL.createObjectURL(wavBlob(new Float32Array(8000),8000));}
+function ambienceUrl(){ /* brown noise sangat pelan, 2 detik, loop */
+  var rate=22050,n=rate*2,f=new Float32Array(n),last=0;
+  for(var i=0;i<n;i++){
+    var white=Math.random()*2-1;
+    last=(last+0.02*white)/1.02;
+    f[i]=last*3.5*0.03; /* ~ -30 dB */
+  }
+  return URL.createObjectURL(wavBlob(f,rate));
+}
 function alarmUrl(){
   var rate=22050,f=new Float32Array(Math.floor(rate*1.8));
   function beep(t0,t1,hz,amp){
@@ -42,97 +53,72 @@ function alarmUrl(){
   beep(1.06,1.34,1046,0.9);beep(1.40,1.74,1568,0.95);
   return URL.createObjectURL(wavBlob(f,rate));
 }
-var silent=new Audio();silent.loop=true;silent.preload='auto';silent.src=silentUrl();silent.setAttribute('playsinline','');
+var amb=new Audio();amb.loop=true;amb.preload='auto';amb.src=ambienceUrl();amb.volume=0.6;amb.setAttribute('playsinline','');
 var alarm=new Audio();alarm.preload='auto';alarm.src=alarmUrl();alarm.setAttribute('playsinline','');
 var alarmTimer=0,vibTimer=0;
 
 /* ---------- state ---------- */
-var myState='idle',lastSec=-1,stable=0,lastTitle='',origTitle=document.title,notifTick=0;
+var myState='idle',lastSec=-1,stable=0,expiredAt=0,origTitle=document.title;
 
-/* ---------- notifikasi SW (ongoing + aksi) ---------- */
-function swReady(){return (navigator.serviceWorker&&navigator.serviceWorker.ready)?navigator.serviceWorker.ready:null;}
-function notifTitle(sec){
-  if(myState==='done')return L('⏰ Fokus selesai!','⏰ Focus complete!');
-  return (myState==='running'?'⏳ ':'⏸ ')+fmt(sec)+' · '+L('Fokus NYALA','NYALA Focus');
-}
-function notifBody(sec){
-  if(myState==='done')return L('Sesi '+modeLabel()+' tuntas. Regangkan badan, minum air, lalu pilih langkah kecil berikutnya 🌿','Your '+modeLabel()+' session is done. Stretch, drink water, then pick the next small step 🌿');
-  return L('Mode '+modeLabel()+' · '+(myState==='running'?'sedang berjalan':'dijeda')+'. Tap untuk kembali ke NYALA.','Mode '+modeLabel()+' · '+(myState==='running'?'running':'paused')+'. Tap to return to NYALA.');
-}
-function notifActions(){
-  return [
-    {action:'pause',title:myState==='running'?L('⏸ Jeda','⏸ Pause'):L('▶ Lanjut','▶ Resume')},
-    {action:'stop',title:L('✕ Batal','✕ Cancel')}
-  ];
-}
-function pushNotif(){
-  if(!('Notification' in window)||Notification.permission!=='granted')return;
-  var r=swReady();
-  var sec=lastSec>0?lastSec:0;
-  if(r){
-    r.then(function(reg){
-      return reg.showNotification(notifTitle(sec),{
-        tag:TAG_LIVE,body:notifBody(sec),icon:ABS_ICON,badge:ABS_ICON,silent:true,
-        data:{kind:'focus'},actions:notifActions()
-      });
-    }).catch(function(){});
-  }else{
-    try{new Notification(notifTitle(sec),{tag:TAG_LIVE,body:notifBody(sec),icon:ABS_ICON,silent:true});}catch(e){}
+/* ---------- Media Session = kartu media gelap ---------- */
+function metaNow(){
+  if(myState==='running')return {t:fmt(lastSec>0?lastSec:0),a:L('Fokus NYALA · ','NYALA Focus · ')+modeLabel(),al:'NYALA'};
+  if(myState==='paused')return {t:'⏸ '+fmt(lastSec>0?lastSec:0),a:L('Fokus NYALA · ','NYALA Focus · ')+modeLabel(),al:'NYALA'};
+  if(myState==='done'){
+    var el=Math.floor((Date.now()-expiredAt)/1000);
+    return {t:L('Timer Expired','Timer Expired'),a:'-'+fmt(el),al:'NYALA · '+L('Fokus','Focus')};
   }
+  return null;
 }
-function closeLive(){
-  var r=swReady();
-  if(r){r.then(function(reg){return reg.getNotifications({tag:TAG_LIVE});}).then(function(list){list.forEach(function(n){n.close();});}).catch(function(){});}
-}
-function pushDone(){
-  if(!('Notification' in window)||Notification.permission!=='granted')return;
-  var r=swReady();
-  if(r){
-    r.then(function(reg){
-      return reg.showNotification(notifTitle(0),{tag:TAG_DONE,body:notifBody(0),icon:ABS_ICON,badge:ABS_ICON,silent:true,data:{kind:'focus-done'}});
-    }).catch(function(){});
-  }else{
-    try{new Notification(notifTitle(0),{tag:TAG_DONE,body:notifBody(0),icon:ABS_ICON,silent:true});}catch(e){}
-  }
-}
-
-/* ---------- media session (lock-screen) ---------- */
-function pushMeta(sec){
+function pushMeta(){
   if(!('mediaSession' in navigator))return;
-  var t=notifTitle(sec);
-  if(t===lastTitle&&myState!=='done')return;
-  lastTitle=t;
+  var m=metaNow();
   try{
-    navigator.mediaSession.metadata=new MediaMetadata({
-      title:t,artist:modeLabel()||L('Timer Fokus','Focus Timer'),album:'NYALA',
-      artwork:[{src:ABS_ICON,sizes:'512x512',type:'image/png'}]
-    });
-    navigator.mediaSession.playbackState=(myState==='running')?'playing':(myState==='idle'?'none':'paused');
-    var H=navigator.mediaSession.setActionHandler.bind(navigator.mediaSession);
-    H('play',function(){if(myState==='paused'){var b=$('startBtn');if(b)b.click();}});
-    H('pause',function(){if(myState==='running'){var b=$('startBtn');if(b)b.click();}});
-    H('stop',function(){var r=$('resetTimerBtn');if(r)r.click();});
+    if(m){
+      navigator.mediaSession.metadata=new MediaMetadata({
+        title:m.t,artist:m.a,album:m.al,
+        artwork:[{src:ABS_ICON,sizes:'512x512',type:'image/png'}]
+      });
+      navigator.mediaSession.playbackState=(myState==='paused')?'paused':'playing';
+    }else{
+      navigator.mediaSession.playbackState='none';
+    }
   }catch(e){}
 }
-function primeSilent(){ /* dipanggil DALAM gestur klik agar sesi media sah */
-  var p=silent.play();
-  if(p&&p.catch)p.catch(function(){});
+function bindHandlers(){
+  if(!('mediaSession' in navigator))return;
+  try{
+    var H=navigator.mediaSession.setActionHandler.bind(navigator.mediaSession);
+    H('play',function(){
+      if(myState==='paused'){var b=$('startBtn');if(b)b.click();}
+      if(humOn()){var p=amb.play();if(p&&p.catch)p.catch(function(){});}
+    });
+    H('pause',function(){
+      if(myState==='running'){var b=$('startBtn');if(b)b.click();}
+      try{amb.pause();}catch(e){}
+    });
+    H('stop',function(){
+      var r=$('resetTimerBtn');if(r)r.click();
+    });
+  }catch(e){}
 }
-function syncSilent(){
-  if(myState==='running'||myState==='paused'){var p=silent.play();if(p&&p.catch)p.catch(function(){});}
-  else{try{silent.pause();}catch(e){}}
+function syncAmb(){
+  if(!humOn()){try{amb.pause();}catch(e){}return;}
+  if(myState==='running'||myState==='done'){var p=amb.play();if(p&&p.catch)p.catch(function(){});}
+  else if(myState==='paused'){try{amb.pause();}catch(e){}}
+  else{try{amb.pause();}catch(e){}}
 }
 
-/* ---------- alarm ---------- */
+/* ---------- alarm & alert ---------- */
 function ringAlarm(){
   try{alarm.currentTime=0;alarm.loop=true;}catch(e){}
   var p=alarm.play();if(p&&p.catch)p.catch(function(){});
-  clearTimeout(alarmTimer);alarmTimer=setTimeout(stopAlarm,20000);
+  clearTimeout(alarmTimer);alarmTimer=setTimeout(stopAlarm,30000);
   if(navigator.vibrate){
     navigator.vibrate([500,250,500,250,800]);
     clearInterval(vibTimer);
     vibTimer=setInterval(function(){if(navigator.vibrate)navigator.vibrate([500,250,500]);},2600);
-    setTimeout(function(){clearInterval(vibTimer);},20000);
+    setTimeout(function(){clearInterval(vibTimer);},30000);
   }
 }
 function stopAlarm(){
@@ -140,55 +126,81 @@ function stopAlarm(){
   if(navigator.vibrate)navigator.vibrate(0);
   alarm.loop=false;try{alarm.pause();}catch(e){}
 }
+function alertDone(){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  var opts={tag:TAG_DONE,icon:ABS_ICON,badge:ABS_ICON,silent:true,
+    body:L('Alhamdulillah, satu sesi tuntas. Rehat sebentar lalu lanjut?','Well done, session complete. Take a short break then continue?')};
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(function(reg){
+      return reg.showNotification(L('⏰ Time’s up — Sesi fokus selesai','⏰ Time’s up — Focus session done'),opts);
+    }).catch(function(){});
+  }else{
+    try{new Notification(L('⏰ Time’s up — Sesi fokus selesai','⏰ Time’s up — Focus session done'),opts);}catch(e){}
+  }
+}
+function closeDone(){
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(function(reg){return reg.getNotifications({tag:TAG_DONE});})
+      .then(function(l){l.forEach(function(n){n.close();});}).catch(function(){});
+  }
+}
 
-/* ---------- transisi state ---------- */
-function enterRunning(sec){myState='running';stable=0;syncSilent();pushMeta(sec);pushNotif();document.title='⏳ '+fmt(sec)+' · NYALA';}
-function enterPaused(sec){myState='paused';syncSilent();pushMeta(sec);pushNotif();document.title='⏸ '+fmt(sec)+' · NYALA';}
+/* ---------- transisi ---------- */
+function enterRunning(sec){myState='running';stable=0;lastSec=sec;syncAmb();pushMeta();document.title='⏳ '+fmt(sec)+' · NYALA';}
+function enterPaused(sec){myState='paused';lastSec=sec;syncAmb();pushMeta();document.title='⏸ '+fmt(sec)+' · NYALA';}
 function enterIdle(){
-  myState='idle';stable=0;lastSec=-1;
-  syncSilent();closeLive();stopAlarm();
+  myState='idle';stable=0;lastSec=-1;expiredAt=0;
+  stopAlarm();syncAmb();closeDone();pushMeta();
   document.title=origTitle;
-  if('mediaSession' in navigator){try{navigator.mediaSession.playbackState='none';}catch(e){}}
 }
 function complete(){
-  myState='done';
-  syncSilent();closeLive();pushMeta(0);pushDone();ringAlarm();
+  myState='done';expiredAt=Date.now();
+  syncAmb();pushMeta();alertDone();ringAlarm();
   document.title=origTitle;
-  setTimeout(function(){if(myState==='done')enterIdle();},21000);
+}
+
+/* ---------- tombol hum di kartu fokus ---------- */
+function injectHumToggle(){
+  if($('fnHum'))return;
+  var row=document.querySelector('.timer-btns');
+  if(!row)return;
+  var b=document.createElement('button');
+  b.id='fnHum';b.type='button';b.className='btn ghost small';
+  row.appendChild(b);
+  function paint(){b.textContent=humOn()?L('🎧 Hum fokus: ON','🎧 Focus hum: ON'):L('🔇 Hum fokus: OFF','🔇 Focus hum: OFF');b.title=L('Hum pelan menjaga kartu media tetap hidup di shade','A quiet hum keeps the media card alive in the shade');}
+  b.addEventListener('click',function(){setHum(!humOn());paint();syncAmb();});
+  paint();
 }
 
 /* ---------- pengamat DOM ---------- */
 function watch(){
   var txt=$('timeText');
   var sec=txt?parseSec(txt.textContent):-1;
+  if(myState==='done'){pushMeta();return;} /* pencacah expired jalan terus */
   if(sec<0)return;
   if(myState==='running'){
-    if(sec===0){complete();lastSec=sec;return;}
+    if(sec===0){complete();return;}
     if(sec===lastSec){stable++;if(stable>=4)enterPaused(sec);}
-    else stable=0;
-    lastSec=sec;pushMeta(sec);
-    document.title='⏳ '+fmt(sec)+' · NYALA';
-    if(++notifTick%25===0)pushNotif(); /* refresh ~15s */
+    else{stable=0;lastSec=sec;pushMeta();document.title='⏳ '+fmt(sec)+' · NYALA';}
   }else if(myState==='paused'){
-    if(sec===0){complete();lastSec=sec;return;}
+    if(sec===0){complete();return;}
     if(lastSec>=0&&sec<lastSec)enterRunning(sec);
-    lastSec=sec;pushMeta(sec);
-    if(++notifTick%25===0)pushNotif();
+    else lastSec=sec;
   }else{
-    if(lastSec>=0&&sec>0&&sec<lastSec){if(myState==='done')stopAlarm();enterRunning(sec);}
-    lastSec=sec;
+    if(lastSec>=0&&sec>0&&sec<lastSec)enterRunning(sec);
+    else lastSec=sec;
   }
 }
 
-/* ---------- hook & pesan SW ---------- */
+/* ---------- hook ---------- */
 function hook(){
   ['startBtn','adhanBtn','qaGas'].forEach(function(id){
     var b=$(id);
     if(!b)return;
     b.addEventListener('click',function(){
-      if(myState==='done')stopAlarm();
+      if(myState==='done'){stopAlarm();closeDone();}
       if('Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission();}catch(e){}}
-      primeSilent();
+      if(humOn()){var p=amb.play();if(p&&p.catch)p.catch(function(){});} /* prime dalam gestur */
       setTimeout(watch,120);
     },true);
   });
@@ -198,17 +210,21 @@ function hook(){
     navigator.serviceWorker.addEventListener('message',function(e){
       var d=e.data||{};
       if(d.type!=='NOTIF_ACTION')return;
-      if((d.tag||'').indexOf('nyala-focus')!==0)return;
-      if(d.tag===TAG_DONE){stopAlarm();return;}
-      if(d.action==='pause'){var b=$('startBtn');if(b)b.click();}
-      else if(d.action==='stop'){var rr=$('resetTimerBtn');if(rr)rr.click();}
+      if(d.tag===TAG_DONE){stopAlarm();closeDone();}
     });
   }
+  document.addEventListener('click',function(e){
+    var n=e.target&&e.target.closest?e.target.closest('.notification, notification'):null;
+    if(n)stopAlarm();
+  },true);
 }
+
 function init(){
+  bindHandlers();
   hook();
+  injectHumToggle();
   setInterval(watch,600);
-  silent.addEventListener('timeupdate',function(){if(myState==='running'||myState==='paused')pushMeta(lastSec>0?lastSec:0);});
+  setInterval(function(){if(myState==='done')pushMeta();},1000); /* pencacah -MM:SS */
   document.addEventListener('visibilitychange',function(){if(!document.hidden)watch();});
   window.addEventListener('pagehide',function(){enterIdle();});
 }
