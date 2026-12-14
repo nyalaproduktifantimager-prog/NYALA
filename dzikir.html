@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>Dzikir Pagi & Petang ✦ NYALA</title>
-<meta name="description" content="Dzikir pagi dan petang lengkap dengan Al-Ikhlas, Al-Falaq, An-Nas terpisah, penghitung per dzikir, dan laporan kebiasaan harian.">
+<meta name="description" content="Dzikir pagi dan petang lengkap: Arab utuh, latin utuh, arti utuh dua bahasa, Al-Ikhlas/Al-Falaq/An-Nas terpisah, penghitung per dzikir, dan laporan kebiasaan harian.">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0c0d;--bg2:#171314;--card:#1e181a;--card2:#241c1f;--ink:#f2e4e6;--ink2:#c9aeb2;--mute:#8a6f74;--rose:#d4a5a5;--roseD:#b76e79;--roseS:#e8c4c8;--gold:#e5c786;--goldD:#c9a35c;--line:rgba(212,165,165,.16);--lineS:rgba(212,165,165,.34);--ok:#9fd08f;--warn:#e5c786;--bad:#e08585;--info:#8fc3d0}
+:root{--bg:#0e0c0d;--bg2:#171314;--card:#1e181a;--card2:#241c1f;--ink:#f2e4e6;--ink2:#c9aeb2;--mute:#8a6f74;--rose:#d4a5a5;--roseD:#b76e79;--roseS:#e8c4c8;--gold:#e5c786;--goldD:#c9a35c;--line:rgba(212,165,165,.16);--lineS:rgba(212,165,165,.34)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-color:var(--roseD) var(--bg2);scrollbar-width:thin}
 ::-webkit-scrollbar{width:9px;height:9px}
@@ -47,7 +47,7 @@ main{max-width:900px;margin:0 auto;padding:20px 16px 40px}
 .prog .bar{flex:1;min-width:140px;height:10px;border-radius:999px;background:rgba(0,0,0,.4);border:1px solid var(--line);overflow:hidden}
 .prog .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--roseD),var(--rose),var(--gold));border-radius:999px;transition:width .5s}
 .prog .reset{border:1px dashed var(--lineS);background:none;color:var(--mute);border-radius:999px;padding:6px 12px;font-size:.72rem;font-weight:700}
-.prog .reset:hover{color:var(--bad);border-color:var(--bad)}
+.prog .reset:hover{color:#e08585;border-color:#e08585}
 .dz{border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;background:rgba(0,0,0,.22);transition:.25s;position:relative}
 .dz.done{border-color:rgba(229,199,134,.55);background:rgba(229,199,134,.06);box-shadow:0 0 0 3px rgba(229,199,134,.12)}
 .dz-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
@@ -56,8 +56,8 @@ main{max-width:900px;margin:0 auto;padding:20px 16px 40px}
 .dz-done{margin-left:auto;font-size:.7rem;font-weight:800;color:#241a0c;background:linear-gradient(120deg,var(--gold),var(--goldD));border-radius:999px;padding:4px 10px;display:none}
 .dz.done .dz-done{display:inline-block}
 .dz-ar{font-family:'Amiri',serif;font-size:clamp(1.25rem,4.6vw,1.6rem);line-height:2.15;direction:rtl;text-align:right;color:var(--ink);margin-bottom:10px}
-.dz-la{font-size:.8rem;color:var(--roseS);font-weight:600;font-style:italic;margin-bottom:6px}
-.dz-mean{font-size:.82rem;color:var(--ink2);font-weight:600;margin-bottom:12px}
+.dz-la{font-size:.8rem;color:var(--roseS);font-weight:600;font-style:italic;margin-bottom:6px;line-height:1.7}
+.dz-mean{font-size:.82rem;color:var(--ink2);font-weight:600;margin-bottom:12px;line-height:1.7}
 .dz-foot{display:flex;align-items:center;gap:12px}
 .count{width:74px;height:74px;border-radius:50%;border:none;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:var(--ink);background:conic-gradient(var(--roseD) 0deg,rgba(0,0,0,.4) 0deg);box-shadow:inset 0 0 0 5px var(--card),0 6px 18px rgba(0,0,0,.45);transition:transform .12s}
 .count:active{transform:scale(.94)}
@@ -66,15 +66,14 @@ main{max-width:900px;margin:0 auto;padding:20px 16px 40px}
 .dz.done .count{background:conic-gradient(var(--gold) 360deg,rgba(0,0,0,.4) 0deg)}
 .dz-hint{font-size:.72rem;color:var(--mute);font-weight:600}
 .dz-rst{margin-left:auto;border:none;background:none;color:var(--mute);font-size:.95rem;padding:6px}
-.dz-rst:hover{color:var(--bad)}
+.dz-rst:hover{color:#e08585}
 .pulse{animation:pl .4s ease}
 @keyframes pl{0%{transform:scale(1)}35%{transform:scale(1.1)}100%{transform:scale(1)}}
-/* laporan */
 .rep-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .rep-head h3{font-size:1.05rem;color:var(--roseS)}
 .rep-head span{font-size:.76rem;color:var(--mute);font-weight:700}
 .hm{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0}
-.hm .day{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;gap:3px;position:relative}
+.hm .day{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;gap:3px}
 .hm .day.today{border-color:var(--gold)}
 .hm .dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.10)}
 .hm .dot.p.on{background:var(--gold);box-shadow:0 0 6px rgba(229,199,134,.7)}
@@ -145,7 +144,7 @@ main{max-width:900px;margin:0 auto;padding:20px 16px 40px}
 
   <div id="viewSession">
     <div class="prog">
-      <span class="txt" id="progTxt">0 / 17 selesai</span>
+      <span class="txt" id="progTxt">…</span>
       <span class="bar"><i id="progBar"></i></span>
       <button class="reset" id="sessReset" type="button">↺ Reset sesi</button>
     </div>
@@ -195,7 +194,6 @@ function writeState(mut){try{var s=loadState();mut(s);localStorage.setItem(STATE
 function dayRec(){var o=loadLog();if(!o.days[today()])o.days[today()]={p:{c:{}},e:{c:{}}};return o;}
 function muted(){try{return localStorage.getItem(MUTE)==='1';}catch(e){return false;}}
 
-/* ---------- suara ---------- */
 var AC=null;
 function beep(f,dur,g){
   if(muted())return;
@@ -212,64 +210,146 @@ function beep(f,dur,g){
 }
 function chime(){beep(523.25,.18,.07);setTimeout(function(){beep(783.99,.22,.07);},120);}
 
-/* ---------- data dzikir (teks Arab domain publik; latin & arti tulisan asli CC0) ---------- */
-var AYAT_KURSI='اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ';
-var IKHLAS='قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ﴿٤﴾';
-var FALAQ='قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾';
-var NAS='قُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَهِ النَّاسِ ﴿٣﴾ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾';
-var HASBI='حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ';
-var BISM='بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ';
-var SUBH='سُبْحَانَ اللَّهِ وَبِحَمْدِهِ';
-var TAHLIL='لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
-var SAYYID='اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ';
-var AFYA='اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي';
-var HAMMI='اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ، وَأَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ';
-var YAHAYYU='يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ';
-var FATIR='اللَّهُمَّ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ';
-var AFINI='اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ';
-var KALIMAT='أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ';
-var ILMI='اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا';
-var SHAR='اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّ مَا عَمِلْتُ وَمِنْ شَرِّ مَا لَمْ أَعْمَلْ';
-function pagiAshbah(){return 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ';}
-function petangAmsaina(){return 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ';}
-var BIKA_P='اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ';
-var BIKA_E='اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ';
+/* ============ DATA DZIKIR LENGKAP ============
+   Arab: domain publik (Al-Qur'an & Hadits).
+   Latin & arti ID/EN: tulisan asli aplikasi, CC0.
+   Setiap kartu: Arab UTUH, latin UTUH, arti UTUH. */
+var T={
+kursi:{ar:"اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+la:"Allāhu lā ilāha illā huwa, al-ḥayyu al-qayyūm, lā ta'khudzuhū sinatun wa lā nawm, lahū mā fī as-samāwāti wa mā fī al-arḍ, man dhā alladhī yashfa'u 'indahu illā bi-idhnih, ya'lamu mā bayna aydīhim wa mā khalfahum, wa lā yuḥīṭūna bi-shay'in min 'ilmihī illā bimā shā', wasi'a kursiyyuhu as-samāwāti wa al-arḍ, wa lā ya'ūduhū ḥifẓuhumā, wa huwa al-'aliyyu al-'aẓīm.",
+id:"Allah, tidak ada tuhan selain Dia, Yang Mahahidup lagi terus-menerus mengurus makhluk-Nya. Tidak mengantuk dan tidak tidur. Milik-Nya apa yang ada di langit dan apa yang ada di bumi. Tiada yang dapat memberi syafaat di sisi-Nya kecuali dengan izin-Nya. Dia mengetahui apa yang di hadapan mereka dan apa yang di belakang mereka, dan mereka tidak mengetahui sesuatu apa pun dari ilmu-Nya melainkan apa yang Dia kehendaki. Kursi-Nya meliputi langit dan bumi, dan Dia tidak merasa berat memelihara keduanya. Dan Dia Mahatinggi lagi Mahaagung.",
+en:"Allah — there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great."},
+ikhlas:{ar:"قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ﴿٤﴾",
+la:"Qul huwallāhu aḥad. Allāhu ṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakun lahū kufuwan aḥad.",
+id:"Katakanlah (Muhammad): Dialah Allah, Yang Maha Esa. Allah tempat meminta segala sesuatu. Dia tidak beranak dan tidak pula diperanakkan. Dan tidak ada sesuatu pun yang setara dengan Dia.",
+en:"Say: He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is born. And there is none comparable to Him."},
+falaq:{ar:"قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾",
+la:"Qul a'ūdzu birabbi al-falaq. Min sharri mā khalaq. Wa min sharri ghāsiqin idhā waqab. Wa min sharri an-naffātsāti fī al-'uqad. Wa min sharri ḥāsidin idhā ḥasad.",
+id:"Katakanlah: Aku berlindung kepada Tuhan yang menguasai subuh, dari kejahatan makhluk-Nya, dari kejahatan malam apabila telah gelap gulita, dari kejahatan perempuan-perempuan penyihir yang meniup pada buhul-buhul, dan dari kejahatan pendengki bila dia dengki.",
+en:"Say: I seek refuge in the Lord of daybreak, from the evil of that which He created, from the evil of darkness when it settles, from the evil of the blowers in knots, and from the evil of an envier when he envies."},
+nas:{ar:"قُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَهِ النَّاسِ ﴿٣﴾ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾",
+la:"Qul a'ūdzu birabbi an-nās. Maliki an-nās. Ilāhi an-nās. Min sharri al-waswāsi al-khannās. Alladhī yuwaswisu fī ṣudūri an-nās. Mina al-jinnati wa an-nās.",
+id:"Katakanlah: Aku berlindung kepada Tuhan manusia, Raja manusia, sembahan manusia, dari kejahatan bisikan setan yang bersembunyi, yang membisikkan kejahatan ke dalam dada manusia, dari golongan jin dan manusia.",
+en:"Say: I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind, from the evil of the retreating whisperer, who whispers in the breasts of mankind, from among the jinn and mankind."},
+ashbah:{ar:"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+la:"Aṣbaḥnā wa aṣbaḥa al-mulku lillāh, wa al-ḥamdu lillāh, lā ilāha illallāhu waḥdahu lā sharīka lah, lahū al-mulku wa lahū al-ḥamdu wa huwa 'alā kulli shay'in qadīr. Rabbi as'aluka khayra mā fī hādhā al-yawm wa khayra mā ba'dah, wa a'ūdzu bika min sharri mā fī hādhā al-yawm wa sharri mā ba'dah. Rabbi a'ūdzu bika mina al-kasali wa sū'i al-kibar. Rabbi a'ūdzu bika min 'adhābin fī an-nār wa 'adhābin fī al-qabr.",
+id:"Kami memasuki waktu pagi dan seluruh kerajaan menjadi milik Allah; segala puji bagi Allah. Tiada tuhan selain Allah semata, tiada sekutu bagi-Nya; milik-Nya kerajaan dan bagi-Nya segala puji, dan Dia Mahakuasa atas segala sesuatu. Tuhanku, aku memohon kepada-Mu kebaikan hari ini dan kebaikan sesudahnya, dan aku berlindung kepada-Mu dari kejahatan hari ini dan kejahatan sesudahnya. Tuhanku, aku berlindung kepada-Mu dari kemalasan dan keburukan usia tua. Tuhanku, aku berlindung kepada-Mu dari azab neraka dan azab kubur.",
+en:"We have entered the morning and the whole sovereignty belongs to Allah; all praise is for Allah. There is no deity but Allah alone, without partner; His is the dominion and His is the praise, and He is over all things competent. My Lord, I ask You for the good of this day and the good of what follows it, and I seek refuge in You from the evil of this day and the evil of what follows it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from the punishment of the Fire and the punishment of the grave."},
+amsa:{ar:"أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+la:"Amsaynā wa amsā al-mulku lillāh, wa al-ḥamdu lillāh, lā ilāha illallāhu waḥdahu lā sharīka lah, lahū al-mulku wa lahū al-ḥamdu wa huwa 'alā kulli shay'in qadīr. Rabbi as'aluka khayra mā fī hādhihi al-laylah wa khayra mā ba'dahā, wa a'ūdzu bika min sharri mā fī hādhihi al-laylah wa sharri mā ba'dahā. Rabbi a'ūdzu bika mina al-kasali wa sū'i al-kibar. Rabbi a'ūdzu bika min 'adhābin fī an-nār wa 'adhābin fī al-qabr.",
+id:"Kami memasuki waktu petang dan seluruh kerajaan menjadi milik Allah; segala puji bagi Allah. Tiada tuhan selain Allah semata, tiada sekutu bagi-Nya; milik-Nya kerajaan dan bagi-Nya segala puji, dan Dia Mahakuasa atas segala sesuatu. Tuhanku, aku memohon kepada-Mu kebaikan malam ini dan kebaikan sesudahnya, dan aku berlindung kepada-Mu dari kejahatan malam ini dan kejahatan sesudahnya. Tuhanku, aku berlindung kepada-Mu dari kemalasan dan keburukan usia tua. Tuhanku, aku berlindung kepada-Mu dari azab neraka dan azab kubur.",
+en:"We have entered the evening and the whole sovereignty belongs to Allah; all praise is for Allah. There is no deity but Allah alone, without partner; His is the dominion and His is the praise, and He is over all things competent. My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from the punishment of the Fire and the punishment of the grave."},
+bikaP:{ar:"اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ",
+la:"Allāhumma bika aṣbaḥnā wa bika amsaynā wa bika naḥyā wa bika namūt wa ilayka an-nushūr.",
+id:"Ya Allah, dengan-Mu kami memasuki waktu pagi, dengan-Mu kami memasuki waktu petang, dengan-Mu kami hidup, dan dengan-Mu kami mati, dan hanya kepada-Mu tempat kembali.",
+en:"O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the resurrection."},
+bikaE:{ar:"اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ",
+la:"Allāhumma bika amsaynā wa bika aṣbaḥnā wa bika naḥyā wa bika namūt wa ilayka al-maṣīr.",
+id:"Ya Allah, dengan-Mu kami memasuki waktu petang, dengan-Mu kami memasuki waktu pagi, dengan-Mu kami hidup, dan dengan-Mu kami mati, dan hanya kepada-Mu tempat kembali yang terakhir.",
+en:"O Allah, by You we enter the evening and by You we enter the morning, by You we live and by You we die, and to You is the final return."},
+ilmi:{ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا",
+la:"Allāhumma innī as'aluka 'ilman nāfi'an, wa rizqan ṭayyiban, wa 'amalan mutaqabbalā.",
+id:"Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang baik, dan amal yang diterima.",
+en:"O Allah, I ask You for beneficial knowledge, good provision, and accepted deeds."},
+hammi:{ar:"اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ، وَأَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ",
+la:"Allāhumma innī a'ūdzu bika mina al-hammi wa al-ḥazan, wa a'ūdzu bika mina al-'ajzi wa al-kasal, wa a'ūdzu bika mina al-jubni wa al-bukhl, wa a'ūdzu bika min ghalabati ad-dayn wa qahri ar-rijāl.",
+id:"Ya Allah, aku berlindung kepada-Mu dari kegelisahan dan kesedihan, aku berlindung kepada-Mu dari kelemahan dan kemalasan, aku berlindung kepada-Mu dari sifat pengecut dan kikir, dan aku berlindung kepada-Mu dari lilitan utang dan tekanan manusia.",
+en:"O Allah, I seek refuge in You from anxiety and sorrow, I seek refuge in You from weakness and laziness, I seek refuge in You from cowardice and miserliness, and I seek refuge in You from the burden of debt and the oppression of men."},
+sayyid:{ar:"اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+la:"Allāhumma anta rabbī lā ilāha illā anta, khalaqtanī wa anā 'abduka, wa anā 'alā 'ahdika wa wa'dika mā istaṭa't, a'ūdzu bika min sharri mā ṣana't, abū'u laka bini'matika 'alayya wa abū'u laka bidhambī faghfir lī fa-innahu lā yaghfiru adz-dzunūba illā anta.",
+id:"Ya Allah, Engkaulah Tuhanku, tiada tuhan selain Engkau. Engkau menciptakanku dan aku adalah hamba-Mu. Aku berada pada janji dan kesepakatan-Mu sejauh kemampuanku. Aku berlindung kepada-Mu dari keburukan yang kuperbuat. Aku mengakui nikmat-Mu atasku dan aku mengakui dosaku, maka ampunilah aku; sesungguhnya tiada yang mengampuni dosa-dosa selain Engkau.",
+en:"O Allah, You are my Lord; there is no deity except You. You created me and I am Your servant. I abide by Your covenant and Your promise as far as I am able. I seek refuge in You from the evil of what I have done. I acknowledge Your favour upon me and I acknowledge my sin, so forgive me; for none forgives sins except You."},
+afya:{ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+la:"Allāhumma innī as'aluka al-'afwa wa al-'āfiyah fī ad-dunyā wa al-ākhirah. Allāhumma innī as'aluka al-'afwa wa al-'āfiyah fī dīnī wa dunyāya wa ahlī wa mālī. Allāhumma astur 'awrātī wa āmin raw'ātī. Allāhumma iḥfaẓnī min bayni yadayya wa min khalfī wa 'an yamīnī wa 'an shimālī wa min fawqī, wa a'ūdzu bi-'aẓamatika an ughtāla min taḥtī.",
+id:"Ya Allah, sesungguhnya aku memohon kepada-Mu maaf dan keselamatan di dunia dan akhirat. Ya Allah, aku memohon kepada-Mu maaf dan keselamatan dalam agamaku, dunisku, keluargaku, dan hartaku. Ya Allah, tutuplah auratku dan tenangkanlah rasa takutku. Ya Allah, jagalah aku dari depan, dari belakang, dari kanan, dari kiri, dan dari atasku; dan aku berlindung dengan keagungan-Mu dari disambar dari bawahku.",
+en:"O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion, my worldly life, my family, and my wealth. O Allah, conceal my faults and calm my fears. O Allah, guard me from before me and from behind me, from my right and my left and from above me; and I seek refuge in Your greatness from being seized from beneath me."},
+hasbi:{ar:"حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+la:"Ḥasbiyallāhu lā ilāha illā huwa, 'alayhi tawakkaltu wa huwa rabbu al-'arshi al-'aẓīm.",
+id:"Cukuplah Allah bagiku; tiada tuhan selain Dia. Kepada-Nya aku bertawakal, dan Dia adalah Tuhan yang memiliki Arasy yang agung.",
+en:"Allah is sufficient for me; there is no deity except Him. In Him I place my trust, and He is the Lord of the Mighty Throne."},
+yahayyu:{ar:"يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+la:"Yā ḥayyu yā qayyūm, biraḥmatika astaghīts, aṣliḥ lī sha'nī kullahu wa lā takilnī ilā nafsī ṭarfata 'ayn.",
+id:"Wahai Yang Mahahidup, wahai Yang Maha Mengurus segala sesuatu, dengan rahmat-Mu aku memohon pertolongan; perbaikilah seluruh urusanku dan janganlah Engkau serahkan aku kepada diriku sendiri walau sekejap mata.",
+en:"O Ever-Living, O Self-Subsisting Sustainer, by Your mercy I seek help; set right all my affairs and do not leave me to myself for even the blink of an eye."},
+fatir:{ar:"اللَّهُمَّ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+la:"Allāhumma fāṭira as-samāwāti wa al-arḍ, 'ālima al-ghaybi wa ash-shahādah, rabba kulli shay'in wa malīkah, ashhadu an lā ilāha illā anta, a'ūdzu bika min sharri nafsī wa min sharri ash-shayṭāni wa shirkih, wa an aqtarifa 'alā nafsī sū'an aw ajurrahū ilā muslim.",
+id:"Ya Allah, Pencipta langit dan bumi, Yang Mengetahui yang gaib dan yang nyata, Tuhan dan Pemilik segala sesuatu, aku bersaksi bahwa tiada tuhan selain Engkau. Aku berlindung kepada-Mu dari keburukan diriku, dari keburukan setan dan sekutunya, dan dari berbuat buruk terhadap diriku sendiri atau menyeretnya kepada seorang muslim.",
+en:"O Allah, Originator of the heavens and the earth, Knower of the unseen and the witnessed, Lord and Sovereign of all things, I bear witness that there is no deity except You. I seek refuge in You from the evil of my own self, from the evil of Satan and his associates, and from committing harm against myself or drawing it upon a Muslim."},
+afini:{ar:"اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ",
+la:"Allāhumma 'āfinī fī badanī, Allāhumma 'āfinī fī sam'ī, Allāhumma 'āfinī fī baṣarī, lā ilāha illā anta.",
+id:"Ya Allah, sehatkanlah badanku. Ya Allah, sehatkanlah pendengaranku. Ya Allah, sehatkanlah penglihatanku. Tiada tuhan selain Engkau.",
+en:"O Allah, grant health to my body. O Allah, grant health to my hearing. O Allah, grant health to my sight. There is no deity except You."},
+bism:{ar:"بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+la:"Bismillāhi alladhī lā yaḍurru ma'a ismihi shay'un fī al-arḍi wa lā fī as-samā', wa huwa as-samī'u al-'alīm.",
+id:"Dengan nama Allah, yang bersama nama-Nya tidak ada sesuatu pun di bumi maupun di langit yang dapat membahayakan, dan Dia Maha Mendengar lagi Maha Mengetahui.",
+en:"In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing."},
+subh:{ar:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+la:"Subḥānallāhi wa biḥamdih.",
+id:"Mahasuci Allah dan segala puji bagi-Nya.",
+en:"Glory be to Allah and praise to Him."},
+tahlil:{ar:"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+la:"Lā ilāha illallāhu waḥdahu lā sharīka lah, lahū al-mulku wa lahū al-ḥamdu wa huwa 'alā kulli shay'in qadīr.",
+id:"Tiada tuhan selain Allah semata, tiada sekutu bagi-Nya; milik-Nya kerajaan dan bagi-Nya segala puji, dan Dia Mahakuasa atas segala sesuatu.",
+en:"There is no deity but Allah alone, without partner; His is the dominion and His is the praise, and He is over all things competent."},
+ridha:{ar:"رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",
+la:"Raḍītu billāhi rabban, wa bi-al-islāmi dīnan, wa bi-Muḥammadin ṣallallāhu 'alayhi wa sallama nabiyyā.",
+id:"Aku ridha kepada Allah sebagai Tuhan, kepada Islam sebagai agama, dan kepada Muhammad shallallahu alaihi wa sallam sebagai nabi.",
+en:"I am pleased with Allah as Lord, with Islam as religion, and with Muhammad (peace be upon him) as Prophet."},
+kalimat:{ar:"أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+la:"A'ūdzu bikalimāti allāhi at-tāmmāti min sharri mā khalaq.",
+id:"Aku berlindung dengan kalimat-kalimat Allah yang sempurna dari kejahatan makhluk yang diciptakan-Nya.",
+en:"I seek refuge in the perfect words of Allah from the evil of what He has created."},
+shar:{ar:"اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّ مَا عَمِلْتُ وَمِنْ شَرِّ مَا لَمْ أَعْمَلْ",
+la:"Allāhumma innī a'ūdzu bika min sharri mā 'amiltu wa min sharri mā lam a'mal.",
+id:"Ya Allah, sesungguhnya aku berlindung kepada-Mu dari keburukan apa yang telah kuperbuat dan dari keburukan apa yang belum kuperbuat.",
+en:"O Allah, I seek refuge in You from the evil of what I have done and from the evil of what I have not done."}
+};
+function item(key,t,n){var d=T[key];return {t:t,ar:d.ar,la:d.la,id:d.id,en:d.en,n:n};}
 
-function item(t,ar,la,id,en,n){return {t:t,ar:ar,la:la,id:id,en:en,n:n};}
 var PAGI=[
- item('Ayat Kursi (QS 2:255)',AYAT_KURSI,"Allāhu lā ilāha illā huwal-ḥayyul-qayyūm…","Allah, tiada tuhan selain Dia Yang Mahahidup dan terus-menerus mengurus makhluk-Nya; Kursi-Nya meliputi langit dan bumi.","Allah — there is no deity except Him, the Ever-Living, the Sustainer; His Kursi extends over the heavens and the earth.",1),
- item('Surah Al-Ikhlas (3×)',IKHLAS,"Qul huwallāhu aḥad…","Katakanlah: Dialah Allah Yang Maha Esa. Dibaca tiga kali terpisah dari surah lain agar hitungannya jelas.","Say: He is Allah, the One. Recited three times, counted separately so the count stays clear.",3),
- item('Surah Al-Falaq (3×)',FALAQ,"Qul a‘ūdzu birabbil-falaq…","Aku berlindung kepada Tuhan yang menguasai subuh dari kejahatan makhluk-Nya. Tiga kali, penghitung sendiri.","I seek refuge in the Lord of daybreak from the evil of what He created. Three times, own counter.",3),
- item('Surah An-Nas (3×)',NAS,"Qul a‘ūdzu birabbin-nās…","Aku berlindung kepada Tuhan manusia dari bisikan setan yang bersembunyi. Tiga kali, penghitung sendiri.","I seek refuge in the Lord of mankind from the whisperer who withdraws. Three times, own counter.",3),
- item('Doa memasuki pagi',pagiAshbah(),"Aṣbaḥnā wa aṣbaḥal-mulku lillāh…","Kami memasuki pagi dan seluruh kerajaan milik Allah; mohon kebaikan hari ini dan perlindungan dari keburukannya.","We enter the morning and all sovereignty belongs to Allah; asking the good of this day and refuge from its evil.",1),
- item('Berserah diri di pagi hari',BIKA_P,"Allāhumma bika aṣbaḥnā…","Ya Allah, dengan-Mu kami memasuki pagi, hidup, dan mati; kepada-Mu tempat kembali.","O Allah, by You we enter morning, live and die; to You is the return.",1),
- item('Mohon ilmu, rezeki, amal',ILMI,"Allāhumma innī as’aluka ‘ilman nāfi‘an…","Mohon ilmu yang bermanfaat, rezeki yang baik, dan amal yang diterima — khusus dibaca pagi hari.","Asking beneficial knowledge, good provision, and accepted deeds — specific to the morning.",1),
- item('Perlindungan dari gundah',HAMMI,"Allāhumma innī a‘ūdzu bika minal-hammi wal-ḥazan…","Berlindung dari gelisah, sedih, lemah, malas, kikir, lilitan utang, dan tekanan orang.","Refuge from anxiety, sorrow, weakness, laziness, miserliness, debt, and oppression.",1),
- item('Sayyidul Istighfar',SAYYID,"Allāhumma anta rabbī lā ilāha illā anta…","Penghulu istighfar: mengakui nikmat dan dosa, memohon ampun. Dibaca pagi dengan yakin.","The master of seeking forgiveness: acknowledging blessing and sin, asking pardon.",1),
- item('Mohon maaf & keselamatan',AFYA,"Allāhumma innī as’alukal-‘afwa wal-‘āfiyah…","Mohon maaf dan keselamatan dalam agama, dunia, keluarga, dan harta; penjagaan dari segala arah.","Asking pardon and well-being in faith, world, family, and wealth; guard from every direction.",1),
- item('Cukuplah Allah (7×)',HASBI,"Ḥasbiyallāhu lā ilāha illā hu…","Cukuplah Allah bagiku; kepada-Nya aku bertawakal, Tuhan Arasy yang agung. Tujuh kali.","Allah is sufficient for me; in Him I trust, Lord of the Great Throne. Seven times.",7),
- item('Ya Hayyu Ya Qayyum',YAHAYYU,"Yā ḥayyu yā qayyūm biraḥmatika astaghīts…","Wahai Yang Mahahidup dan Mandiri, dengan rahmat-Mu aku mohon pertolongan; perbaiki seluruh urusanku.","O Ever-Living, Self-Sustaining, by Your mercy I seek help; set all my affairs right.",1),
- item('Perlindungan dari diri & setan',FATIR,"Allāhumma fāṭiras-samāwāti wal-arḍ…","Wahai Pencipta langit dan bumi, aku berlindung dari keburukan diriku dan setan serta sekutunya.","O Creator of heavens and earth, I seek refuge from the evil of myself and of Satan and his partners.",1),
- item('Kesehatan tubuh & indera',AFINI,"Allāhumma ‘āfinī fī badanī…","Mohon kesehatan badan, pendengaran, dan penglihatan.","Asking health of body, hearing, and sight.",1),
- item('Bismillah pelindung (3×)',BISM,"Bismillāhil-ladzī lā yaḍurru ma‘as-mihi syai’un…","Dengan nama Allah yang bersama nama-Nya nichts tidak dapat membahayakan di bumi maupun langit. Tiga kali.","In the name of Allah with whose name nothing can harm in earth or heaven. Three times.",3),
- item('Tasbih (100×)',SUBH,"Subḥānallāhi wa biḥamdih","Mahasuci Allah dan segala puji bagi-Nya. Seratus kali — penghitung besar di bawah.","Glory be to Allah and praise to Him. One hundred times — big counter below.",100),
- item('Tahlil (10×)',TAHLIL,"Lā ilāha illallāhu waḥdahu lā syarīka lah…","Tiada tuhan selain Allah semata, tiada sekutu bagi-Nya; kerajaan dan puji bagi-Nya. Sepuluh kali.","There is no deity but Allah alone, without partner; His is the dominion and praise. Ten times.",10)
+ item('kursi','Ayat Kursi (QS 2:255)',1),
+ item('ikhlas','Surah Al-Ikhlas',3),
+ item('falaq','Surah Al-Falaq',3),
+ item('nas','Surah An-Nas',3),
+ item('ashbah','Doa memasuki pagi',1),
+ item('bikaP','Berserah diri di pagi hari',1),
+ item('ilmi','Mohon ilmu, rezeki & amal (khusus pagi)',1),
+ item('hammi','Perlindungan dari gundah & lemah',1),
+ item('sayyid','Sayyidul Istighfar',1),
+ item('afya','Mohon maaf & keselamatan',1),
+ item('hasbi','Cukuplah Allah',7),
+ item('yahayyu','Ya Hayyu Ya Qayyum',1),
+ item('fatir','Perlindungan dari diri & setan',1),
+ item('afini','Kesehatan tubuh & indera',1),
+ item('bism','Bismillah pelindung',3),
+ item('ridha','Ridha kepada Allah, Islam & Nabi',3),
+ item('subh','Tasbih',100),
+ item('tahlil','Tahlil',10)
 ];
 var PETANG=[
- PAGI[0],PAGI[1],PAGI[2],PAGI[3],
- item('Doa memasuki petang',petangAmsaina(),"Amsainā wa amsal-mulku lillāh…","Kami memasuki petang dan seluruh kerajaan milik Allah; mohon kebaikan malam ini dan perlindungan dari keburukannya.","We enter the evening and all sovereignty belongs to Allah; asking the good of this night and refuge from its evil.",1),
- item('Berserah diri di petang hari',BIKA_E,"Allāhumma bika amsainā…","Ya Allah, dengan-Mu kami memasuki petang, hidup, dan mati; kepada-Mu tempat kembali.","O Allah, by You we enter evening, live and die; to You is the destination.",1),
- item('Kalimat perlindungan (3×)',KALIMAT,"A‘ūdzu bikalimātillāhit-tāmmāti min syarri mā khalaq","Aku berlindung dengan kalimat Allah yang sempurna dari keburukan makhluk-Nya. Tiga kali di petang hari.","I seek refuge in the perfect words of Allah from the evil of what He created. Three times in the evening.",3),
- PAGI[7],PAGI[8],PAGI[9],PAGI[10],PAGI[11],PAGI[12],PAGI[13],PAGI[14],PAGI[15],PAGI[16]
+ item('kursi','Ayat Kursi (QS 2:255)',1),
+ item('ikhlas','Surah Al-Ikhlas',3),
+ item('falaq','Surah Al-Falaq',3),
+ item('nas','Surah An-Nas',3),
+ item('amsa','Doa memasuki petang',1),
+ item('bikaE','Berserah diri di petang hari',1),
+ item('kalimat','Kalimat perlindungan (khusus petang)',3),
+ item('shar','Perlindungan dari keburukan amal (khusus petang)',1),
+ item('hammi','Perlindungan dari gundah & lemah',1),
+ item('sayyid','Sayyidul Istighfar',1),
+ item('afya','Mohon maaf & keselamatan',1),
+ item('hasbi','Cukuplah Allah',7),
+ item('yahayyu','Ya Hayyu Ya Qayyum',1),
+ item('fatir','Perlindungan dari diri & setan',1),
+ item('afini','Kesehatan tubuh & indera',1),
+ item('bism','Bismillah pelindung',3),
+ item('ridha','Ridha kepada Allah, Islam & Nabi',3),
+ item('subh','Tasbih',100),
+ item('tahlil','Tahlil',10)
 ];
-/* perbaiki satu typo latin di item BISM */
-PAGI[14].la="Bismillāhil-ladzī lā yaḍurru ma‘as-mihi syai’un fil-arḍi wa lā fis-samā’…";
-PAGI[14].id="Dengan nama Allah yang bersama nama-Nya tidak ada sesuatu pun yang dapat membahayakan di bumi maupun di langit. Tiga kali.";
-
 var SESSIONS={p:PAGI,e:PETANG};
 var cur='p';
 
-/* ---------- toast & live ---------- */
 function toast(m,g){
   var b=$('toasts');if(!b)return;
   var t=document.createElement('div');t.className='toast'+(g?' gold':'');t.textContent=m;
@@ -279,7 +359,6 @@ function toast(m,g){
 function say(m){var l=$('live');if(l)l.textContent=m;}
 function pulse(el){if(!el)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');}
 
-/* ---------- render sesi ---------- */
 function counts(sess){var d=dayRec().days[today()][sess];return d.c||{};}
 function doneCount(sess){var c=counts(sess),list=SESSIONS[sess],n=0;for(var i=0;i<list.length;i++){if((c[i]||0)>=list[i].n)n++;}return n;}
 function sessDone(sess){return doneCount(sess)===SESSIONS[sess].length;}
@@ -307,7 +386,7 @@ function renderSession(){
       var rst=document.createElement('button');rst.className='dz-rst';rst.type='button';rst.textContent='↺';
       rst.title=L('Ulangi hitungan dzikir ini','Reset this counter');
       rst.addEventListener('click',function(){
-        var o=dayRec();o.days[today()][cur].c[idx]=0;saveLog(o);beep(300,.06,.04);renderSession();paintProg();
+        var o=dayRec();o.days[today()][cur].c[idx]=0;saveLog(o);beep(300,.06,.04);renderSession();
       });
       foot.appendChild(btn);foot.appendChild(hint);foot.appendChild(rst);
       card.appendChild(top);card.appendChild(ar);card.appendChild(la);card.appendChild(mean);card.appendChild(foot);
@@ -347,7 +426,10 @@ function completeSession(sess){
     if(s.streak.last!==t){s.streak.count=(s.streak.last===y)?(s.streak.count||0)+1:1;s.streak.last=t;}
   });
   chime();
-  toast('+10 XP · '+L('Dzikir '+(sess==='p'?'pagi':'petang')+' selesai! Tercatat di laporan.','Morning'.replace('Morning',sess==='p'?'Morning':'Evening')+' dhikr complete! Logged in report.')+' 🌿',true);
+  var msg=(sess==='p')
+    ?L('Dzikir pagi selesai! Tercatat di laporan.','Morning dhikr complete! Logged in report.')
+    :L('Dzikir petang selesai! Tercatat di laporan.','Evening dhikr complete! Logged in report.');
+  toast('+10 XP · '+msg+' 🌿',true);
   paintChips();
   if(cur==='r')renderReport();
 }
@@ -357,7 +439,6 @@ function paintChips(){
   $('cXP').textContent=(s.xp||0)+' XP';
 }
 
-/* ---------- laporan ---------- */
 function streakOf(sess){
   var days=loadLog().days,n=0,d=today();
   if(!(days[d]&&days[d][sess]&&days[d][sess].done))d=addD(d,-1);
@@ -414,17 +495,16 @@ function copyRecap(){
     +L('Terpanjang: ','Longest: ')+longestOf('p')+'/'+longestOf('e')+'\n'
     +'https://muslimahwfh.id/nyala/';
   function ok(){toast(L('Rekap disalin! Tempel di jurnal atau chat mentor.','Recap copied! Paste into your journal or mentor chat.')+' 📋',true);}
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,function(){fallback();});}
-  else fallback();
   function fallback(){
     var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
     document.body.appendChild(ta);ta.select();
     try{document.execCommand('copy');ok();}catch(e){toast(L('Salin manual: ','Copy manually: ')+txt);}
     document.body.removeChild(ta);
   }
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fallback);}
+  else fallback();
 }
 
-/* ---------- tab & bahasa ---------- */
 function setTab(t){
   cur=t;
   $('tabP').classList.toggle('on',t==='p');$('tabP').setAttribute('aria-selected',t==='p');
@@ -442,7 +522,7 @@ function paintStatic(){
   $('tabE').textContent='🌆 '+L('Petang','Evening');
   $('tabR').textContent='📊 '+L('Laporan','Report');
   $('sessReset').textContent='↺ '+L('Reset sesi','Reset session');
-  $('noteTime').innerHTML='<b>'+L('Waktu utama:','Prime time:')+'</b> '+L('Dzikir pagi setelah Subuh hingga terbit matahari; dzikir petang setelah Ashar hingga terbenam (boleh selepas Maghrib). Tap lingkaran hitungan sesuai jumlah anjuran. Tiga surah (Al-Ikhlas, Al-Falaq, An-Nas) kini terpisah dengan penghitung masing-masing 3×.','Morning dhikr after Fajr until sunrise; evening dhikr after Asr until sunset (may be after Maghrib). Tap the counting circle up to the recommended number. The three surahs (Al-Ikhlas, Al-Falaq, An-Nas) are now separate cards with their own 3× counters.');
+  $('noteTime').innerHTML='<b>'+L('Waktu utama:','Prime time:')+'</b> '+L('Dzikir pagi setelah Subuh hingga terbit matahari; dzikir petang setelah Ashar hingga terbenam (boleh selepas Maghrib). Setiap kartu memuat teks Arab utuh, latin utuh, dan arti utuh dalam bahasa yang kamu pilih. Tap lingkaran hitungan sesuai jumlah anjuran; tiga surah (Al-Ikhlas, Al-Falaq, An-Nas) terpisah dengan penghitung 3× masing-masing.','Morning dhikr after Fajr until sunrise; evening dhikr after Asr until sunset (may be after Maghrib). Every card carries the full Arabic text, full transliteration, and full meaning in your chosen language. Tap the counting circle up to the recommended number; the three surahs (Al-Ikhlas, Al-Falaq, An-Nas) are separate cards with their own 3× counters.');
   $('noteLic').textContent='📜 '+L('Lisensi: Teks Arab (Al-Qur’an & Hadits) = domain publik. Transliterasi & terjemahan Indonesia/Inggris = tulisan asli aplikasi ini, dirilis CC0 / domain publik untuk dipakai umat tanpa batas.','License: Arabic texts (Qur’an & Hadith) = public domain. Transliteration & Indonesian/English meanings = original writing of this app, released CC0 / public domain for unlimited use.');
   $('dzMute').textContent=muted()?'🔕':'🔔';
   $('dzMute').setAttribute('aria-pressed',muted()?'true':'false');
@@ -452,15 +532,16 @@ function paintStatic(){
   if(cur==='r')renderReport();else renderSession();
 }
 
-/* ---------- panduan ---------- */
 var gdOpen=false;
 function guideHTML(){
   return '<h5>🌱 '+L('Tiga surah, tiga kartu','Three surahs, three cards')+'</h5>'
-  +'<p>'+L('Al-Ikhlas, Al-Falaq, dan An-Nas sekarang masing-masing punya kartu dan penghitung 3× sendiri — tidak lagi digabung, jadi hitungan tidak membingungkan.','Al-Ikhlas, Al-Falaq, and An-Nas each have their own card and 3× counter now — no longer combined, so counts stay unambiguous.')+'</p>'
+  +'<p>'+L('Al-Ikhlas, Al-Falaq, dan An-Nas masing-masing punya kartu dan penghitung 3× sendiri — tidak digabung, jadi hitungan tidak membingungkan.','Al-Ikhlas, Al-Falaq, and An-Nas each have their own card and 3× counter — never combined, so counts stay unambiguous.')+'</p>'
+  +'<h5>📖 '+L('Isi setiap kartu','What each card contains')+'</h5>'
+  +'<p>'+L('Setiap kartu menampilkan teks Arab utuh, transliterasi latin utuh, dan arti utuh dalam bahasa yang aktif (Indonesia/English). Tidak ada bagian yang dipotong.','Every card shows the complete Arabic text, the complete transliteration, and the complete meaning in the active language (Indonesian/English). Nothing is truncated.')+'</p>'
   +'<h5>⭕ '+L('Cara menghitung','How to count')+'</h5>'
-  +'<p>'+L('Tap lingkaran besar di tiap kartu sesuai anjuran (×1, ×3, ×7, ×10, ×100). Lingkaran terisi emas saat selesai; tombol ↺ mengulang hitungan kartu itu saja.','Tap the big circle on each card up to its recommendation (×1, ×3, ×7, ×10, ×100). The circle fills gold when complete; ↺ resets only that card.')+'</p>'
+  +'<p>'+L('Tap lingkaran besar sesuai anjuran (×1, ×3, ×7, ×10, ×100). Lingkaran terisi emas saat selesai; tombol ↺ mengulang hitungan kartu itu saja.','Tap the big circle up to its recommendation (×1, ×3, ×7, ×10, ×100). The circle fills gold when complete; ↺ resets only that card.')+'</p>'
   +'<h5>📊 '+L('Laporan kebiasaan','Habit report')+'</h5>'
-  +'<p>'+L('Bila semua dzikir satu sesi selesai, sesi itu tercatat untuk hari ini (+10 XP, streak bertambah). Tab Laporan menampilkan heatmap 62 hari (titik emas = pagi, titik rose = petang), streak, rekap bulan ini, dan tombol salin rekap. Kartu ringkasnya juga muncul di halaman utama NYALA.','When every dhikr of a session is complete, that session is logged for today (+10 XP, streak grows). The Report tab shows a 62-day heatmap (gold dot = morning, rose dot = evening), streaks, this-month recap, and a copy button. A compact card also appears on the NYALA home page.')+'</p>'
+  +'<p>'+L('Bila semua dzikir satu sesi selesai, sesi tercatat untuk hari ini (+10 XP, streak bertambah). Tab Laporan menampilkan heatmap 62 hari (emas = pagi, rose = petang), streak, rekap bulan ini, dan tombol salin rekap. Kartu ringkasnya juga muncul di halaman utama NYALA.','When every dhikr of a session is complete, the session is logged for today (+10 XP, streak grows). The Report tab shows a 62-day heatmap (gold = morning, rose = evening), streaks, this-month recap, and a copy button. A compact card also appears on the NYALA home page.')+'</p>'
   +'<h5>💾 '+L('Privat & offline','Private & offline')+'</h5>'
   +'<p>'+L('Semua hitungan tersimpan di HP-mu, ikut cadangan data, dan tetap jalan tanpa internet. Suara ketukan bisa dimatikan lewat 🔔 di atas.','All counts stay on your phone, join your data backup, and work offline. Tap sounds can be muted via 🔔 above.')+'</p>';
 }
@@ -475,7 +556,6 @@ function closeGuide(){
   try{localStorage.setItem(SEEN,'1');}catch(e){}
 }
 
-/* ---------- init ---------- */
 function init(){
   paintStatic();
   setTab('p');
@@ -487,7 +567,7 @@ function init(){
     var o=dayRec();o.days[today()][cur]={c:{}};saveLog(o);beep(300,.08,.04);renderSession();
   });
   $('repCopy').addEventListener('click',copyRecap);
-  $('repBack').addEventListener('click',function(){setTab(cur==='r'?'p':cur);});
+  $('repBack').addEventListener('click',function(){setTab('p');});
   $('dzMute').addEventListener('click',function(){
     var m=!muted();try{localStorage.setItem(MUTE,m?'1':'0');}catch(e){}
     paintStatic();if(!m)beep(660,.08,.05);
