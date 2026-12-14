@@ -2,221 +2,594 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes">
-<title>Asmaul Husna — NYALA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Asmaul Husna ✦ NYALA</title>
+<meta name="description" content="99 Asmaul Husna: kartu interaktif dengan renungan berbasis dalil, badge verifikasi tsabit/musytaq/populer, bilingual, offline.">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* Reset & Base */
-*{margin:0;padding:0;box-sizing:border-box;}
-body{background:#0e0c0d;color:#f2e4e6;font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;padding-bottom:90px;} /* PADDING BAWAH WAJIB AGAR TIDAK KETUTUP NAV BAR UTAMA */
-a{color:inherit;text-decoration:none;}
-button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit;}
-
-/* Header Minimal */
-.top-bar{position:sticky;top:0;z-index:100;background:rgba(14,12,13,.9);backdrop-filter:blur(10px);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(212,165,165,.1);}
-.back-link{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;color:#d4a5a5;}
-.page-title{font-size:.85rem;font-weight:800;color:#e5c786;letter-spacing:.5px;}
-
-/* Container Deck */
-.deck-container{flex:1;width:100%;max-width:420px;margin:0 auto;padding:20px 16px;display:flex;flex-direction:column;align-items:center;}
-
-/* Info Atas Kartu */
-.card-info{text-align:center;margin-bottom:15px;}
-.card-counter{font-size:.9rem;font-weight:700;color:#8a6f74;margin-bottom:4px;}
-.card-subtitle{font-size:.75rem;color:#c9aeb2;}
-
-/* Stage Kartu 3D */
-.card-stage{position:relative;width:100%;height:440px;perspective:1200px;cursor:pointer;}
-.card-inner{position:absolute;top:0;left:0;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;}
-.card-inner.flipped{transform:rotateY(180deg);}
-
-/* Wajah Kartu (Front/Back) */
-.face{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 15px 40px rgba(0,0,0,.6), inset 0 0 0 1px rgba(212,165,165,.15);}
-.front-face{background:linear-gradient(160deg,#2a1f22 0%,#151012 100%);}
-.back-face{background:linear-gradient(160deg,#1f1a1c 0%,#100d0f 100%);transform:rotateY(180deg);}
-
-/* Konten Depan */
-.arabic-text{font-family:'Amiri',serif;font-size:3.5rem;color:#fff;line-height:1.4;text-align:center;margin-bottom:20px;text-shadow:0 4px 12px rgba(229,199,134,.2);}
-.latin-name{color:#e5c786;font-weight:800;font-size:1.4rem;letter-spacing:1px;margin-bottom:10px;text-transform:capitalize;}
-.meaning-text{color:#f2e4e6;font-size:1.1rem;font-weight:600;text-align:center;line-height:1.5;}
-
-/* Konten Belakang (Renungan) */
-.reflection-title{color:#d4a5a5;font-size:.8rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:15px;font-weight:700;}
-.reflection-body{color:#c9aeb2;font-size:1rem;line-height:1.8;text-align:center;flex:1;display:flex;align-items:center;justify-content:center;padding:10px;}
-.swipe-hint{color:#8a6f74;font-size:.75rem;margin-top:auto;opacity:.7;}
-
-/* Kontrol Navigasi */
-.controls-area{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:25px;padding:0 10px;}
-.nav-btn{width:50px;height:50px;border-radius:50%;border:1px solid rgba(212,165,165,.3);background:rgba(30,24,26,.8);color:#d4a5a5;font-size:1.5rem;display:flex;align-items:center;justify-content:center;transition:all .2s ease;}
-.nav-btn:hover{background:rgba(212,165,165,.15);border-color:#e5c786;color:#e5c786;transform:scale(1.05);}
-.progress-track{width:100%;height:4px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:15px;overflow:hidden;}
-.progress-fill{height:100%;background:linear-gradient(90deg,#b76e79,#e5c786);transition:width .3s ease;}
-
-/* Loading State */
-.loading-state{text-align:center;padding:60px 20px;color:#c9aeb2;}
-.spinner{width:40px;height:40px;border:3px solid rgba(212,165,165,.2);border-top-color:#e5c786;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 15px;}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-@media(max-width:380px){
-  .card-stage{height:400px;}
-  .arabic-text{font-size:2.8rem;}
-  .latin-name{font-size:1.2rem;}
+:root{
+  --bg:#0e0c0d;--bg2:#171314;--card:#1e181a;--card2:#241c1f;
+  --ink:#f2e4e6;--ink2:#c9aeb2;--mute:#8a6f74;
+  --rose:#d4a5a5;--roseD:#b76e79;--roseS:#e8c4c8;--roseP:#f0dcdd;
+  --gold:#e5c786;--goldD:#c9a35c;
+  --ok:#9fd08f;--warn:#e5c786;--info:#8fc3d0;--bad:#e08585;
+  --line:rgba(212,165,165,.16);--lineS:rgba(212,165,165,.34);
+  --ar-size:2.6rem;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-color:var(--roseD) var(--bg2);scrollbar-width:thin}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--roseD),#8f4f5b);border-radius:999px;border:2px solid var(--bg2)}
+::-webkit-scrollbar-thumb:hover{background:var(--rose)}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);line-height:1.6;
+  min-height:100vh;padding-bottom:60px;overflow-x:hidden;
+  background:
+    radial-gradient(1100px 520px at 85% -8%,rgba(183,110,121,.22),transparent 60%),
+    radial-gradient(800px 480px at -10% 30%,rgba(212,165,165,.10),transparent 55%),
+    radial-gradient(700px 420px at 60% 110%,rgba(229,199,134,.08),transparent 60%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,#120f10 100%);
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;opacity:.35}
+.orb.a{width:340px;height:340px;left:-120px;top:12%;background:radial-gradient(circle,rgba(183,110,121,.55),transparent 70%);animation:driftA 26s ease-in-out infinite alternate}
+.orb.b{width:280px;height:280px;right:-100px;top:52%;background:radial-gradient(circle,rgba(229,199,134,.4),transparent 70%);animation:driftB 32s ease-in-out infinite alternate}
+@keyframes driftA{from{transform:translate(0,0)}to{transform:translate(60px,80px)}}
+@keyframes driftB{from{transform:translate(0,0)}to{transform:translate(-70px,-60px)}}
+h1,h2,h3,h4{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif}
+button,select,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rose);outline-offset:3px;border-radius:8px}
+header.top{position:sticky;top:0;z-index:60;background:rgba(14,12,13,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top-in{max-width:900px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.backlink{color:var(--ink2);text-decoration:none;font-weight:700;font-size:.8rem;border:1px solid var(--lineS);border-radius:999px;padding:7px 14px;transition:.2s}
+.backlink:hover{background:rgba(212,165,165,.1);transform:translateY(-1px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem}
+.logo .word{background:linear-gradient(120deg,var(--roseS),var(--rose) 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.chips{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.78rem;border:1px solid var(--lineS);background:rgba(212,165,165,.06);color:var(--ink2)}
+.chip.btn{transition:.18s}
+.chip.btn:hover{background:rgba(212,165,165,.14);transform:translateY(-1px)}
+select.chip{appearance:auto;background:rgba(212,165,165,.06)}
+select.chip option{background:var(--card);color:var(--ink)}
+.toolbar{position:relative;z-index:5;max-width:900px;margin:0 auto;padding:10px 16px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tool{border:1px dashed var(--lineS);background:rgba(0,0,0,.22);color:var(--ink2);border-radius:12px;padding:8px 12px;font-size:.74rem;font-weight:800;transition:.18s;display:inline-flex;align-items:center;gap:6px}
+.tool:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-1px)}
+.tool:active{transform:translateY(1px)}
+.tool .val{color:var(--gold);font-size:.72rem}
+main{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:18px 16px 30px}
+.counter{text-align:center;color:var(--mute);font-weight:800;font-size:.85rem;letter-spacing:1px;margin-bottom:4px}
+.subttl{text-align:center;color:var(--ink2);font-size:.74rem;font-weight:600;margin-bottom:14px}
+.stage{position:relative;width:100%;height:460px;perspective:1400px;cursor:pointer;animation:cardIn .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes cardIn{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.inner{position:absolute;inset:0;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+.inner.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--lineS);
+  box-shadow:0 18px 44px -18px rgba(0,0,0,.75),inset 0 0 0 1px rgba(212,165,165,.06),0 0 60px -30px rgba(183,110,121,.5)}
+.face.back{transform:rotateY(180deg);justify-content:flex-start;padding-top:22px;overflow-y:auto;scrollbar-color:var(--roseD) var(--bg2);scrollbar-width:thin}
+.face.back::-webkit-scrollbar{width:7px}
+.face.back::-webkit-scrollbar-track{background:var(--bg2)}
+.face.back::-webkit-scrollbar-thumb{background:var(--roseD);border-radius:999px}
+.frow{position:absolute;top:14px;left:16px;right:16px;display:flex;align-items:center;justify-content:space-between}
+.numchip{font-size:.68rem;font-weight:800;color:var(--gold);border:1px solid rgba(229,199,134,.4);border-radius:999px;padding:3px 10px}
+.sdot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.arabic{font-family:'Amiri',serif;font-size:var(--ar-size);line-height:1.9;direction:rtl;color:var(--ink);text-shadow:0 0 34px rgba(229,199,134,.28);margin:18px 0 10px;transition:font-size .2s}
+.latin{color:var(--gold);font-weight:800;font-size:1.25rem;letter-spacing:.5px;margin-bottom:6px}
+.arti{color:var(--ink2);font-weight:600;font-size:.9rem;max-width:34ch}
+.hint{margin-top:auto;padding-top:14px;color:var(--mute);font-size:.7rem;font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 14px;font-size:.7rem;font-weight:800;letter-spacing:.8px;border:1px solid currentColor;margin-bottom:10px}
+.badge .bd{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.badge.tsabit{color:var(--ok);background:rgba(159,208,143,.08)}
+.badge.musytaq{color:var(--info);background:rgba(143,195,208,.08)}
+.badge.populer{color:var(--warn);background:rgba(229,199,134,.08)}
+.dalil{font-size:.72rem;color:var(--mute);font-weight:700;margin-bottom:12px;border-bottom:1px dashed var(--line);padding-bottom:10px;width:100%}
+.renung{color:var(--ink2);font-size:.88rem;font-weight:600;line-height:1.75}
+.ctrls{display:flex;justify-content:center;gap:14px;margin-top:18px}
+.cbtn{width:52px;height:52px;border-radius:50%;border:1px solid var(--lineS);background:rgba(30,24,26,.85);color:var(--rose);font-size:1.3rem;display:flex;align-items:center;justify-content:center;transition:.18s;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.cbtn:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-3px)}
+.cbtn:active{transform:translateY(1px)}
+.cbtn.flip{font-size:1.1rem}
+.prog{height:5px;border-radius:999px;background:rgba(0,0,0,.4);border:1px solid var(--line);overflow:hidden;margin-top:16px}
+.prog i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--roseD),var(--rose),var(--gold));border-radius:999px;transition:width .4s}
+.pulse{animation:pl .4s ease}
+@keyframes pl{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(14,12,13,.7);backdrop-filter:blur(4px);z-index:80;opacity:0;pointer-events:none;transition:.3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,94vw);z-index:90;background:linear-gradient(180deg,var(--card),var(--bg2));border-left:1px solid var(--lineS);transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+.drawer.on{transform:translateX(0)}
+.dhead{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.dhead h3{font-size:.95rem;color:var(--roseS);flex:1}
+.dx{border:none;background:none;color:var(--mute);font-size:1.1rem;font-weight:800;padding:4px 8px}
+.dtools{padding:10px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.dsearch{width:100%;border:1px solid var(--lineS);border-radius:12px;background:rgba(0,0,0,.3);color:var(--ink);padding:9px 12px;font-size:.8rem;font-weight:600}
+.dsearch::placeholder{color:var(--mute)}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{border:1px solid var(--lineS);background:none;color:var(--ink2);border-radius:999px;padding:5px 11px;font-size:.68rem;font-weight:800;transition:.15s}
+.fchip.on{background:linear-gradient(120deg,var(--roseD),#8f4f5b);color:#fff;border-color:var(--rose)}
+.dlist{flex:1;overflow-y:auto;padding:10px 12px;scrollbar-color:var(--roseD) var(--bg2);scrollbar-width:thin}
+.dlist::-webkit-scrollbar{width:8px}
+.dlist::-webkit-scrollbar-track{background:var(--bg2)}
+.dlist::-webkit-scrollbar-thumb{background:var(--roseD);border-radius:999px}
+.drow{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid transparent;background:none;border-radius:12px;padding:9px 10px;transition:.15s;margin-bottom:4px}
+.drow:hover{background:rgba(212,165,165,.07);border-color:var(--line)}
+.drow.cur{background:rgba(229,199,134,.08);border-color:rgba(229,199,134,.4)}
+.drow .n{flex:0 0 30px;font-size:.7rem;font-weight:800;color:var(--mute)}
+.drow .tx{flex:1;min-width:0}
+.drow .la{display:block;font-size:.82rem;font-weight:800;color:var(--roseS);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow .ar{display:block;font-size:.68rem;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow .sd{flex:0 0 9px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.dempty{padding:20px;text-align:center;color:var(--mute);font-size:.78rem;font-weight:600}
+/* modal */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(14,12,13,.86);backdrop-filter:blur(6px)}
+.modal.on{display:flex}
+.mcard{width:100%;max-width:460px;max-height:86vh;display:flex;flex-direction:column;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--lineS);border-radius:20px;overflow:hidden;box-shadow:0 18px 44px -18px rgba(0,0,0,.8)}
+.mtop{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.mtop h3{font-size:1rem;color:var(--roseS)}
+.mx{border:none;background:none;color:var(--mute);font-size:1.1rem;font-weight:800;padding:4px 8px}
+.mbody{padding:16px;overflow-y:auto;scrollbar-color:var(--roseD) var(--bg2);scrollbar-width:thin}
+.mbody::-webkit-scrollbar{width:8px}
+.mbody::-webkit-scrollbar-track{background:var(--bg2)}
+.mbody::-webkit-scrollbar-thumb{background:var(--roseD);border-radius:999px}
+.mbody h5{margin:12px 0 6px;font-size:.82rem;color:var(--gold)}
+.mbody h5:first-child{margin-top:0}
+.mbody p{margin:0 0 8px;font-size:.78rem;line-height:1.7;color:var(--ink2);font-weight:600}
+.leg{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px}
+.legrow{display:flex;gap:10px;align-items:flex-start;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.2)}
+.legrow .badge{margin:0;flex:0 0 auto}
+.legrow p{margin:0;font-size:.74rem}
+.mfoot{padding:12px 16px;border-top:1px solid var(--line)}
+.mok{width:100%;border:none;border-radius:13px;padding:12px;font-weight:800;background:linear-gradient(120deg,var(--roseD),#9c5a66);color:#fff;box-shadow:0 4px 0 #6f3f49}
+.mok:active{transform:translateY(2px);box-shadow:0 1px 0 #6f3f49}
+#toasts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;max-width:94vw}
+.toast{background:linear-gradient(120deg,var(--roseD),#8f4f5b);color:#fff;padding:11px 20px;border-radius:999px;font-weight:800;font-size:.82rem;box-shadow:0 10px 26px rgba(0,0,0,.5);animation:tIn .35s;max-width:92vw;border:1px solid var(--rose)}
+.toast.gold{background:linear-gradient(120deg,var(--gold),var(--goldD));color:#241a0c;border-color:var(--gold)}
+.toast.go{animation:tOut .3s forwards}
+@keyframes tIn{from{opacity:0;transform:translateY(24px) scale(.8)}to{opacity:1}}
+@keyframes tOut{to{opacity:0;transform:translateY(14px)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:560px){
+  .chips{margin-left:0;width:100%;justify-content:center}
+  .top-in{justify-content:center}
+  .stage{height:430px}
+  :root{--ar-size:2.2rem}
 }
 </style>
 </head>
 <body>
+<div class="orb a" aria-hidden="true"></div>
+<div class="orb b" aria-hidden="true"></div>
 
-<header class="top-bar">
-  <a href="./" class="back-link">← Kembali</a>
-  <span class="page-title">ASMAUL HUSNA</span>
-  <div style="width:20px;"></div> <!-- Spacer balance -->
+<header class="top">
+  <div class="top-in">
+    <a class="backlink" href="index.html" id="bk">← NYALA</a>
+    <div class="logo">✨ <span class="word" id="ttl">ASMAUL HUSNA</span></div>
+    <div class="chips">
+      <select class="chip" id="langSel" aria-label="Language"><option value="id">🇮 Indonesia</option><option value="en">🇬🇧 English</option></select>
+      <button class="chip btn" id="muteBtn" type="button" aria-pressed="false">🔔</button>
+      <button class="chip btn" id="helpBtn" type="button">❓</button>
+    </div>
+  </div>
 </header>
 
-<main class="deck-container" id="deckRoot">
-  <div class="loading-state" id="loader">
-    <div class="spinner"></div>
-    <p>Memuat 99 Nama...</p>
+<div class="toolbar">
+  <button class="tool" id="listBtn" type="button">📜 <span id="tList">Daftar 99</span></button>
+  <button class="tool" id="arMinus" type="button" title="Perkecil teks Arab">A−</button>
+  <span class="tool" style="cursor:default"><span class="val" id="arVal">2.6</span></span>
+  <button class="tool" id="arPlus" type="button" title="Perbesar teks Arab">A+</button>
+  <button class="tool" id="randBtn" type="button">🎲 <span id="tRand">Acak</span></button>
+  <button class="tool" id="copyBtn" type="button">📋 <span id="tCopy">Salin</span></button>
+</div>
+
+<main>
+  <div class="counter" id="counter">1 / 99</div>
+  <div class="subttl" id="subttl">Renungan Interaktif</div>
+  <div class="stage" id="stage" role="button" tabindex="0" aria-label="Kartu Asmaul Husna">
+    <div class="inner" id="inner">
+      <div class="face front">
+        <div class="frow"><span class="numchip" id="fNum">#1</span><span class="sdot" id="fDot"></span></div>
+        <div class="arabic" id="fAr"></div>
+        <div class="latin" id="fLa"></div>
+        <div class="arti" id="fArt"></div>
+        <div class="hint" id="fHint">Tap untuk renungan · geser untuk nama lain</div>
+      </div>
+      <div class="face back">
+        <div class="badge" id="bBadge"><span class="bd"></span><span id="bBadgeTx">TSABIT</span></div>
+        <div class="dalil" id="bDalil"></div>
+        <p class="renung" id="bRen"></p>
+        <div class="hint" id="bHint">Geser kiri/kanan untuk nama berikutnya</div>
+      </div>
+    </div>
   </div>
+  <div class="ctrls">
+    <button class="cbtn" id="prevBtn" type="button" aria-label="Sebelumnya">←</button>
+    <button class="cbtn flip" id="flipBtn" type="button" aria-label="Balik kartu">↻</button>
+    <button class="cbtn" id="nextBtn" type="button" aria-label="Berikutnya">→</button>
+  </div>
+  <div class="prog"><i id="progBar"></i></div>
 </main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Daftar 99 nama">
+  <div class="dhead"><h3 id="dTitle">📜 Daftar 99 Nama</h3><button class="dx" id="dClose" type="button" aria-label="Tutup">✕</button></div>
+  <div class="dtools">
+    <input class="dsearch" id="dSearch" type="search" placeholder="Cari nama / arti / nomor…">
+    <div class="fchips" id="fChips"></div>
+  </div>
+  <div class="dlist" id="dList"></div>
+</aside>
+
+<div class="modal" id="guide" role="dialog" aria-modal="true">
+  <div class="mcard">
+    <div class="mtop"><h3 id="gTitle">✨ Panduan Asmaul Husna</h3><button class="mx" id="gClose" type="button" aria-label="Tutup">✕</button></div>
+    <div class="mbody" id="gBody"></div>
+    <div class="mfoot"><button class="mok" id="gOk" type="button">Mengerti, mulai 🌱</button></div>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<div class="sr" aria-live="polite" id="live"></div>
 
 <script>
 (function(){
 'use strict';
+/* ===== DATA TERTANAM (v2 audit): [ar, lat, id_arti, en_arti, status, dalil, konteks_id, konteks_en] ===== */
+var RAW=[
+["الرَّحْمَٰنُ","Ar-Rahman","Yang Maha Pengasih","The Most Gracious","tsabit","QS. Al-A'raf 156; HR. Bukhari 7404","Rahmat-Nya mendahului murka-Nya (HR. Bukhari 7404). Awali kerja dengan syukur atas napas dan peluang hari ini.","His mercy precedes His wrath (Bukhari 7404). Begin work grateful for breath and today's opportunity."],
+["الرَّحِيمُ","Ar-Raheem","Yang Maha Penyayang","The Especially Merciful","tsabit","QS. Al-Ahzab 43","Rahmat khusus bagi orang beriman (QS. Al-Ahzab 43). Usai berikhtiar, titipkan hasil pada kelembutan-Nya.","Mercy especially for believers (QS 33:43). After striving, entrust the outcome to His gentleness."],
+["الْمَلِكُ","Al-Malik","Yang Maha Merajai","The Sovereign King","tsabit","QS. Ali Imran 26; QS. Al-Hasyr 23","Pemilik sejati langit dan bumi (QS. Ali Imran 26). Pakai waktu sebagai amanah, bukan ego.","True Owner of heavens and earth (QS 3:26). Use time as a trust, not ego."],
+["الْقُدُّوسُ","Al-Quddus","Yang Maha Suci","The Holy One","tsabit","QS. Al-Hasyr 23","Disucikan dari segala aib (QS. Al-Hasyr 23). Bersihkan niat dari riya sebelum mulai kerja.","Free of every flaw (QS 59:23). Cleanse intention from showing off before working."],
+["السَّلامُ","As-Salam","Yang Maha Sejahtera, Sumber Keselamatan","The Source of Peace and Safety","tsabit","QS. Al-Hasyr 23","Sumber keselamatan dan kedamaian (QS. Al-Hasyr 23). Saat tertekan, mohonkan ketenangan hati sebelum memutuskan.","Source of safety and peace (QS 59:23). Under pressure, ask for a calm heart before deciding."],
+["الْمُؤْمِنُ","Al-Mu'min","Yang Maha Pemberi Aman","The Granter of Security","tsabit","QS. Al-Hasyr 23; QS. Hud 6","Pemberi rasa aman (QS. Al-Hasyr 23). Cemas berkurang saat ingat rezeki hamba dijamin-Nya (QS. Hud 6).","Granter of security (QS 59:23). Anxiety fades remembering He guarantees provision (QS 11:6)."],
+["الْمُهَيْمِنُ","Al-Muhaymin","Yang Maha Mengawasi","The Guardian Witness","tsabit","QS. Al-Hasyr 23","Mengawasi dan menyaksikan (QS. Al-Hasyr 23). Kerja tetap jujur walau tak ada manusia memuji.","Guardian and Witness (QS 59:23). Work honestly even when no human praises it."],
+["الْعَزِيزُ","Al-Aziz","Yang Maha Perkasa","The Almighty","tsabit","QS. Ibrahim 4","Mahaperkasa tak terkalahkan (QS. Ibrahim 4). Sandarkan lemahmu pada Yang Kuat saat tantangan besar.","Almighty, never overcome (QS 14:4). Lean your weakness on the Strong One in great trials."],
+["الْجَبَّارُ","Al-Jabbar","Yang Maha Memaksa & Menambal yang Retak","The Compeller, Mender of the Broken","tsabit","QS. Al-Hasyr 23","Memaksa kehendak-Nya dan menambal yang retak (QS. Al-Hasyr 23). Serahkan hati yang patah; Dia menambalnya.","Compels by His will and mends the broken (QS 59:23). Hand Him the broken heart; He mends it."],
+["الْمُتَكَبِّرُ","Al-Mutakabbir","Yang Maha Megah","The Supreme Majestic","tsabit","QS. Al-Hasyr 23; HR. Muslim 2620","Keagungan hanya milik-Nya; kesombongan selendang-Nya (HR. Muslim 2620). Sukses adalah titipan, bukan hak.","Majesty is His alone; pride is His cloak (Muslim 2620). Success is a trust, not a right."],
+["الْخَالِقُ","Al-Khaliq","Yang Maha Pencipta","The Creator","tsabit","QS. Az-Zumar 62","Pencipta segala sesuatu (QS. Az-Zumar 62). Pakai bakat untuk karya yang bermanfaat.","Creator of all things (QS 39:62). Use talent for work that benefits."],
+["الْبَارِئُ","Al-Bari'","Yang Maha Mengadakan dari Tiada","The Maker from Nothing","tsabit","QS. Al-Hasyr 24","Mengadakan dari tiada dengan sempurna (QS. Al-Hasyr 24). Syukuri bentuk dan bakatmu; kembangkan, jangan iri.","Brings into being from nothing, perfectly (QS 59:24). Be grateful for your form and gift; grow, don't envy."],
+["الْمُصَوِّرُ","Al-Musawwir","Yang Maha Membentuk Rupa","The Fashioner of Forms","tsabit","QS. Al-Hasyr 24","Pembentuk rupa (QS. Al-Hasyr 24). Tiap orang punya jalur unik; fokus pada fitrahmu, bukan meniru total.","Fashioner of forms (QS 59:24). Each person has a unique path; focus on your fitrah, not total imitation."],
+["الْغَفَّارُ","Al-Ghaffar","Yang Maha Pengampun","The Forgiver Abundantly","tsabit","QS. Thaha 82","Pengampun berulang bagi yang bertobat (QS. Thaha 82). Gagal kemarin bukan vonis; bertobat lalu lanjut.","Repeatedly forgiving to those who repent (QS 20:82). Yesterday's failure is no verdict; repent and continue."],
+["الْقَهَّارُ","Al-Qahhar","Yang Maha Menundukkan","The Subduer Dominant","tsabit","QS. Az-Zumar 4","Menundukkan segala (QS. Az-Zumar 4). Kerjakan proses sebaik mungkin, serahkan hasil pada kehendak-Nya.","Subdues all (QS 39:4). Do the process well; surrender outcomes to His will."],
+["الْوَهَّابُ","Al-Wahhab","Yang Maha Memberi Karunia","The Bestower Generously","tsabit","QS. Ali Imran 8","Pemberi tanpa mengharap balik (QS. Ali Imran 8). Syukuri yang ada sebelum mengejar yang belum.","Gives without expecting return (QS 3:8). Be grateful for what is present before chasing what is not."],
+["الرَّزَّاقُ","Ar-Razzaq","Yang Maha Pemberi Rezeki","The Provider Sustaining","tsabit","QS. Hud 6; QS. Adz-Dzariyat 58","Rezeki tiap makhluk dijamin (QS. Hud 6). Ikhtiar dengan tenang, bukan cemas kekurangan.","Every creature's provision is guaranteed (QS 11:6). Strive calmly, not anxiously."],
+["الْفَتَّاحُ","Al-Fattah","Yang Maha Pembuka & Hakim","The Opener Judge","tsabit","QS. Saba 26","Pembuka dan Hakim (QS. Saba 26). Mohon jalan sebelum tugas sulit; Dia membuka yang tertutup.","Opener and Judge (QS 34:26). Ask for a way before hard tasks; He opens what is closed."],
+["الْعَلِيمُ","Al-Alim","Yang Maha Mengetahui","The All-Knowing","tsabit","QS. Al-An'am 59","Mengetahui niat dan kapasitasmu (QS. Al-An'am 59). Belajar terus; ilmu bersumber dari-Nya.","Knows your intent and capacity (QS 6:59). Keep learning; knowledge originates from Him."],
+["الْقَابِضُ","Al-Qabid","Yang Maha Menyempitkan","The Withholder Constrictor","populer","QS. Al-Baqarah 245 (sifat, bukan nama)","Nama ini tidak tsabit sebagai nama; sifat menyempitkan sahih (QS. Al-Baqarah 245). Sempit adalah ujian sabar; lapang dijanjikan setelahnya.","Not established as a name; the attribute of withholding is affirmed (QS 2:245). Tightness tests patience; relief is promised after."],
+["الْبَاسِطُ","Al-Basit","Yang Maha Melapangkan","The Extender Expander","populer","QS. Al-Baqarah 245 (sifat, bukan nama)","Nama ini tidak tsabit; sifat melapangkan sahih (QS. Al-Baqarah 245). Saat lapang, berbagi; jangan kikir ketika diberi ruang.","Not established as a name; the attribute of expanding is affirmed (QS 2:245). When ample, share; don't hoard room given."],
+["الْخَافِضُ","Al-Khafid","Yang Maha Merendahkan","The Reducer Downholder","populer","QS. Al-Waqi'ah 3 (sifat peristiwa, bukan nama)","Nama ini tidak tsabit; merendahkan/tinggikan adalah ketetapan-Nya. Jangan sombong saat naik, jangan putus asa saat turun.","Not established as a name; lowering and raising are His decree. Don't boast when up, don't despair when down."],
+["الرَّافِعُ","Ar-Rafi'","Yang Maha Meninggikan","The Elevater Raizer","musytaq","QS. Ghafir 15 (Rafi'ud-darajat)","Meninggikan derajat (QS. Ghafir 15). Derajat naik dengan takwa dan ilmu, bukan harta atau jabatan.","Raises ranks (QS 40:15). Rank rises by piety and knowledge, not wealth or position."],
+["الْمُعِزُّ","Al-Muizz","Yang Maha Memuliakan","The Honorer Giver Might","musytaq","QS. Ali Imran 26","Memuliakan yang dikehendaki (QS. Ali Imran 26). Hormati orang lain sebagaimana ingin dimuliakan.","Honors whom He wills (QS 3:26). Respect others as you wish to be honored."],
+["الْمُذِلُّ","Al-Muzill","Yang Maha Menghinakan","The Dishonorer Humiliator","musytaq","QS. Ali Imran 26","Menghinakan yang sombong (QS. Ali Imran 26). Jaga lisan dan hati agar tidak terhina oleh dosa.","Humbles the arrogant (QS 3:26). Guard tongue and heart so sin does not disgrace you."],
+["السَّمِيعُ","As-Sami'","Yang Maha Mendengar","The All-Hearing","tsabit","QS. Al-Baqarah 127","Mendengar doa dan keluhan (QS. Al-Baqarah 127). Bicara jujur pada-Nya saat bingung.","Hears prayers and complaints (QS 2:127). Speak honestly to Him when confused."],
+["الْبَصِيرُ","Al-Basir","Yang Maha Melihat","The All-Seeing","tsabit","QS. Asy-Syura 11; HR. Muslim 8 (ihsan)","Melihat segala gerak (QS. Asy-Syura 11). Kerja berkualitas walau tanpa pengawas manusia — itulah ihsan (HR. Muslim 8).","Sees every motion (QS 42:11). Quality work without human supervision — that is ihsan (Muslim 8)."],
+["الْحَكَمُ","Al-Hakam","Yang Maha Menetapkan Hukum","The Impartial Judge","musytaq","QS. Al-An'am 114","Hakim terbaik (QS. Al-An'am 114). Nilai dirimu dan orang lain dengan adil, tanpa bias emosi.","Best of judges (QS 6:114). Judge yourself and others fairly, without emotional bias."],
+["الْعَدْلُ","Al-Adl","Yang Maha Adil","The Utterly Just","populer","QS. An-Nahl 90 (sifat adil, bukan nama)","Nama Al-Adl tidak disebut dalam Qur'an/Sunnah; sifat adil-Nya sahih (QS. An-Nahl 90). Percaya timing-Nya walau terasa lambat.","Al-Adl is not verbatim in Qur'an/Sunnah; His justice is affirmed (QS 16:90). Trust His timing though it feels slow."],
+["اللَّطِيفُ","Al-Latif","Yang Maha Lembut","The Subtle Gentle","tsabit","QS. Asy-Syura 19; QS. Al-An'am 103","Lembut dan halus pertolongan-Nya (QS. Asy-Syura 19). Perhatikan detail kecil; pertolongan sering datang secara halus.","Subtle and gentle in His aid (QS 42:19). Notice small details; help often arrives subtly."],
+["الْخَبِيرُ","Al-Khabir","Yang Maha Mengetahui Rahasia","The All-Aware Inner Knower","tsabit","QS. Al-An'am 103","Mengetahui yang tersembunyi (QS. Al-An'am 103). Luruskan motif sebelum mulai tugas.","Knows the hidden (QS 6:103). Straighten motives before starting a task."],
+["الْحَلِيمُ","Al-Halim","Yang Maha Penyantun","The Forbearing Clement","tsabit","QS. Al-Baqarah 235","Penyantun, tidak menyegerakan hukuman (QS. Al-Baqarah 235). Sabar pada diri saat gagal; Dia tidak buru-buru menghukum.","Forbearing, not hastening punishment (QS 2:235). Be patient with yourself on failure; He does not rush to punish."],
+["الْعَظِيمُ","Al-Azim","Yang Maha Agung","The Magnificent Great","tsabit","QS. Al-Baqarah 255","Agung Kursi dan segala (QS. Al-Baqarah 255). Masalahmu kecil di sisi keagungan-Nya; jangan dramatisir kendala.","Great is His Kursi and all (QS 2:255). Your problem is small beside His greatness; don't dramatize obstacles."],
+["الْغَفُورُ","Al-Ghafur","Yang Maha Pengampun","The Oft-Forgiving","tsabit","QS. Az-Zumar 53","Ampunan luas bagi yang kembali (QS. Az-Zumar 53). Jangan putus asa dari rahmat; bangkit cepat setelah jatuh.","Vast forgiveness for returners (QS 39:53). Don't despair of mercy; rise quickly after falls."],
+["الشَّكُورُ","Ash-Shakur","Yang Maha Mensyukuri","The Appreciative Rewarder","tsabit","QS. Fathir 30","Menghargai amal kecil dengan balasan besar (QS. Fathir 30). Konsisten walau hasil tampak minim.","Rewards small deeds greatly (QS 35:30). Stay consistent even when results seem minimal."],
+["الْعَلِيُّ","Al-Aliyy","Yang Maha Tinggi","The Most High Exalted","tsabit","QS. Asy-Syura 4","Mahatinggi di atas segala (QS. Asy-Syura 4). Tujuan akhir ibadah adalah ridha-Nya, bukan dunia semata.","Most High above all (QS 42:4). Worship's ultimate aim is His pleasure, not the world alone."],
+["الْكَبِيرُ","Al-Kabir","Yang Maha Besar","The Most Grand","tsabit","QS. Ar-Ra'd 9","Mahabesar (QS. Ar-Ra'd 9). Takut hanya kepada-Nya, bukan opini manusia.","Most Grand (QS 13:9). Fear only Him, not human opinion."],
+["الْحَفِيظُ","Al-Hafiz","Yang Maha Memelihara","The Preserver Guarding","musytaq","QS. Hud 57 (Hafiz)","Memelihara dan mencatat segala (QS. Hud 57). Amal tercatat aman; fokus proses, bukan hasil instan.","Preserves and records all (QS 11:57). Deeds are safely recorded; focus on process, not instant results."],
+["الْمُقِيتُ","Al-Muqit","Yang Maha Memberi Kecukupan & Menjaga","The Nourisher Sustainer","tsabit","QS. An-Nisa 85","Pemberi kecukupan dan penjaga (QS. An-Nisa 85). Makan dan istirahat cukup adalah bagian ibadah, bukan kemalasan.","Nourisher and Keeper (QS 4:85). Adequate food and rest are part of worship, not laziness."],
+["الْحَسِيبُ","Al-Hasib","Yang Maha Cukup & Menghitung","The Reckoner Sufficer","tsabit","QS. An-Nisa 6","Cukup bagi yang bertawakal dan Penghitung (QS. An-Nisa 6). Hitung manfaat sebelum bertindak; Dia mencukupkan.","Sufficient for the trusting, the Reckoner (QS 4:6). Weigh benefit before acting; He suffices."],
+["الْجَلِيلُ","Al-Jalil","Yang Maha Agung","The Majestic Glorious","populer","QS. Ar-Rahman 27 (Dzul-Jalal, bukan Al-Jalil)","Nama Al-Jalil tidak tsabit; yang tsabit Dzul-Jalal (QS. Ar-Rahman 27). Keagungan membawa tanggung jawab; pakai posisi untuk kebaikan.","Al-Jalil is not established; Dzul-Jalal is (QS 55:27). Majesty brings responsibility; use position for good."],
+["الْكَرِيمُ","Al-Karim","Yang Maha Mulia Dermawan","The Noble Generous","tsabit","QS. An-Naml 40","Dermawan tanpa batas (QS. An-Naml 40). Beri lebih dari yang diminta dalam kolaborasi.","Boundlessly generous (QS 27:40). Give beyond what is asked in collaboration."],
+["الرَّقِيبُ","Ar-Raqib","Yang Maha Mengawasi","The Watchful Observer","tsabit","QS. An-Nisa 1","Mengawasi terus-menerus (QS. An-Nisa 1). Disiplin diri karena sadar selalu dilihat-Nya.","Continuously watchful (QS 4:1). Self-discipline from awareness of being seen."],
+["الْمُجِيبُ","Al-Mujib","Yang Maha Mengabulkan","The Responsive Answerer","tsabit","QS. Hud 61","Mengabulkan doa (QS. Hud 61). Yakin doa dijawab dengan waktu dan bentuk terbaik, walau belum tampak.","Answers prayers (QS 11:61). Trust answers come in the best time and form, though unseen yet."],
+["الْوَاسِعُ","Al-Wasi'","Yang Maha Luas","The All-Encompassing Vast","tsabit","QS. Al-Baqarah 247","Luas ilmu dan rahmat-Nya (QS. Al-Baqarah 247). Terbuka belajar hal baru tanpa prasangka.","Vast in knowledge and mercy (QS 2:247). Open to learning new things without prejudice."],
+["الْحَكِيمُ","Al-Hakim","Yang Maha Bijaksana","The Wise","tsabit","QS. Al-Baqarah 216","Bijaksana dalam tiap ketetapan (QS. Al-Baqarah 216). Terima keputusan sulit dengan lapang; boleh jadi yang kau benci baik bagimu.","Wise in every decree (QS 2:216). Accept hard decisions openly; what you dislike may be good for you."],
+["الْوَدُودُ","Al-Wadud","Yang Maha Cinta","The Loving Affectionate","tsabit","QS. Hud 90; HR. Tirmidzi 1924","Mencintai dan dicintai wali-Nya (QS. Hud 90). Kasih sayang pada rekan kerja adalah buah rahmat-Nya (HR. Tirmidzi 1924).","Loves and is loved by His friends (QS 11:90). Compassion to coworkers is fruit of His mercy (Tirmidhi 1924)."],
+["الْمَجِيدُ","Al-Majid","Yang Maha Terpuji Mulia","The Illustrious Glorious","musytaq","QS. Hud 73 (Hameed Majeed)","Terpuji dan mulia (QS. Hud 73). Kejar reputasi akhirat, bukan viral sesaat.","Praised and glorious (QS 11:73). Chase hereafter reputation, not momentary virality."],
+["الْبَاعِثُ","Al-Ba'ith","Yang Maha Membangkitkan","The Resurrector Awakener","populer","QS. Al-Hajj 7 (perbuatan, bukan nama)","Nama ini tidak tsabit; kebangkitan sahih (QS. Al-Hajj 7). Ingat kebangkitan membuat kerja hari ini bernilai kekal.","Not established as a name; resurrection is affirmed (QS 22:7). Remembering resurrection makes today's work eternally valuable."],
+["الشَّهِيدُ","Ash-Shahid","Yang Maha Menyaksikan","The Witness Observant","tsabit","QS. Al-Ma'idah 117","Saksi segala amal (QS. Al-Ma'idah 117). Transparansi dan jujur dalam tim karena Dia menyaksikan.","Witness of all deeds (QS 5:117). Transparency and honesty in teams because He witnesses."],
+["الْحَقُّ","Al-Haqq","Yang Maha Benar","The Truth Absolute","tsabit","QS. Al-Hajj 6","Benar mutlak (QS. Al-Hajj 6). Pegang prinsip kebenaran walau tidak populer.","Absolute Truth (QS 22:6). Hold truth's principles even when unpopular."],
+["الْوَكِيلُ","Al-Wakil","Yang Maha Mewakili & Pelindung","The Trustee Disposer Affairs","tsabit","QS. Ali Imran 173; HR. Tirmidzi 2344","Tempat berserah urusan (QS. Ali Imran 173). Ikhtiar lalu tawakal, seperti burung yang pulang kenyang (HR. Tirmidzi 2344).","Trustee of affairs (QS 3:173). Strive then trust, like birds returning full (Tirmidhi 2344)."],
+["الْقَوِيُّ","Al-Qawiyy","Yang Maha Kuat","The Strong Mighty","tsabit","QS. Al-Hajj 40","Kuat sempurna (QS. Al-Hajj 40). Jangan andalkan tenaga sendiri; mohon kekuatan-Nya.","Perfect strength (QS 22:40). Don't rely on your own power alone; ask His strength."],
+["الْمَتِينُ","Al-Matin","Yang Maha Kokoh","The Firm Steadfast","tsabit","QS. Adz-Dzariyat 58","Kokoh tak tergoyahkan (QS. Adz-Dzariyat 58). Bangun kebiasaan kuat, bukan motivasi rapuh.","Firm, unshakable (QS 51:58). Build strong habits, not fragile motivation."],
+["الْوَلِيُّ","Al-Waliyy","Yang Maha Pelindung","The Protecting Patron Friend","tsabit","QS. Asy-Syura 28; QS. Al-Baqarah 257","Pelindung orang beriman (QS. Asy-Syura 28). Cari lingkungan dan mentor yang menjaga iman.","Protector of believers (QS 42:28). Seek environments and mentors that guard faith."],
+["الْحَمِيدُ","Al-Hamid","Yang Maha Terpuji","The Praiseworthy Commendable","tsabit","QS. Fathir 15","Terpuji dalam segala (QS. Fathir 15). Puji hanya kepada-Nya; hindari pujian palsu diri.","Praised in all (QS 35:15). Praise only Him; avoid false self-praise."],
+["الْمُحْصِي","Al-Muhsi","Yang Maha Menghitung Segalanya","The Counter Enumerator","populer","QS. Al-Jinn 28 (perbuatan, bukan nama)","Nama ini tidak tsabit; menghitung segala sahih (QS. Al-Jinn 28). Catat progres harian karena amal terhitung presisi.","Not established as a name; counting all is affirmed (QS 72:28). Track daily progress; deeds are precisely counted."],
+["الْمُبْدِئُ","Al-Mubdi'","Yang Maha Memulai","The Originator Beginner","populer","QS. Al-Buruj 13 (perbuatan, bukan nama)","Nama ini tidak tsabit; memulai penciptaan sahih (QS. Al-Buruj 13). Mulai sekarang tanpa menunggu sempurna.","Not established as a name; originating creation is affirmed (QS 85:13). Start now without waiting for perfect."],
+["الْمُعِيدُ","Al-Mu'id","Yang Maha Mengembalikan","The Restorer Recurring","populer","QS. Al-Buruj 13 (perbuatan, bukan nama)","Nama ini tidak tsabit; mengembalikan ciptaan sahih (QS. Al-Buruj 13). Refleksi rutin untuk koreksi arah.","Not established as a name; restoring creation is affirmed (QS 85:13). Routine reflection corrects direction."],
+["الْمُحْيِي","Al-Muhyi","Yang Maha Menghidupkan","The Life-Giver Reviver","musytaq","QS. An-Najm 44 (perbuatan)","Menghidupkan (QS. An-Najm 44); nama tidak disebut langsung. Hidupkan ide mati dengan perspektif baru atas izin-Nya.","Gives life (QS 53:44); name not verbatim. Revive dead ideas with new perspective by His leave."],
+["الْمُمِيتُ","Al-Mumit","Yang Maha Mematikan","The Death-Dealing Mortifier","musytaq","QS. An-Najm 44 (perbuatan)","Mematikan (QS. An-Najm 44); nama tidak disebut langsung. Ingat mati membuat prioritas yang kekal.","Causes death (QS 53:44); name not verbatim. Remembering death prioritizes the eternal."],
+["الْحَيُّ","Al-Hayy","Yang Maha Hidup","The Ever-Living Eternal","tsabit","QS. Al-Baqarah 255","Hidup kekal tanpa mati (QS. Al-Baqarah 255). Sumber energi sejati; istirahat fisik tetap bagian sunnah.","Ever-living, never dies (QS 2:255). True energy source; physical rest remains part of the sunnah."],
+["الْقَيُّومُ","Al-Qayyum","Yang Maha Berdiri Sendiri & Mengurus","The Self-Subsisting Sustainer","tsabit","QS. Al-Baqarah 255","Berdiri sendiri dan mengurus segala (QS. Al-Baqarah 255). Atur sistem hidupmu; Dia yang menopang.","Self-subsisting, sustaining all (QS 2:255). Order your life systems; He sustains."],
+["الْوَاجِدُ","Al-Wajid","Yang Maha Menemukan & Kaya","The Finder Perceiver Available","populer","QS. Adh-Dhuha 8 (perbuatan, bukan nama)","Nama ini tidak tsabit dalam Qur'an/Sunnah. Solusi tersembunyi ditemukan lewat riset dan doa; Dia yang mencukupkan (QS. Adh-Dhuha 8).","Not established in Qur'an/Sunnah. Hidden solutions come via research and prayer; He enriches (QS 93:8)."],
+["الْمَاجِدُ","Al-Majid","Yang Maha Mulia Luhur","The Noble Illustrious","populer","QS. Hud 73 (Al-Majid, bukan Al-Maajid)","Bentuk Al-Maajid tidak tsabit; yang tsabit Al-Majid (QS. Hud 73). Keluhuran akhlak: jadilah teladan diam-diam.","Al-Maajid is not established; Al-Majid is (QS 11:73). Noble character: be a quiet role model."],
+["الْواحِدُ","Al-Wahid","Yang Maha Esa","The One Unique Singular","tsabit","QS. Az-Zumar 4","Esa dalam zat dan sifat (QS. Az-Zumar 4). Fokus satu tujuan utama; hindari multitasking kacau.","One in essence and attributes (QS 39:4). Focus one main goal; avoid chaotic multitasking."],
+["الأَحَدُ","Al-Ahad","Yang Maha Satu, Tak Berbilang","The Only Absolute One","tsabit","QS. Al-Ikhlas 1","Satu-satunya, tak berbilang (QS. Al-Ikhlas 1). Identitas jelas; tidak plin-plan.","The Only, indivisible (QS 112:1). Clear identity; not indecisive."],
+["الصَّمَدُ","As-Samad","Yang Maha Tempat Bergantung","The Eternal Refuge Master","tsabit","QS. Al-Ikhlas 2","Tempat bergantung segala (QS. Al-Ikhlas 2). Andalkan Dia saat stuck; makhluk hanya perantara.","Refuge of all (QS 112:2). Rely on Him when stuck; creatures are only means."],
+["الْقَادِرُ","Al-Qadir","Yang Maha Kuasa","The Able Capacious","tsabit","QS. Al-An'am 65","Kuasa atas segala (QS. Al-An'am 65). Tantang kemampuan diri dengan bantuan-Nya.","Able over all (QS 6:65). Challenge your abilities with His help."],
+["الْمُقْتَدِرُ","Al-Muqtadir","Yang Maha Berkuasa Mutlak","The Omnipotent Determiner","tsabit","QS. Al-Qamar 55","Berkuasa mutlak (QS. Al-Qamar 55). Tidak ada 'tidak mungkin' bagi-Nya.","Absolutely powerful (QS 54:55). Nothing is impossible for Him."],
+["الْمُقَدِّمُ","Al-Muqaddim","Yang Maha Mendahulukan","The Preplacer Forwarder","populer","QS. As-Sajdah 5 (pengaturan urusan, bukan nama)","Nama ini tidak tsabit; pengaturan urusan sahih (QS. As-Sajdah 5). Dahulukan hak Allah, lalu yang urgent-penting.","Not established as a name; ordering affairs is affirmed (QS 32:5). Put Allah's rights first, then urgent-important."],
+["الْمُؤَخِّرُ","Al-Mu'akhkhir","Yang Maha Mengakhirkan","The Remover Delayer","populer","QS. As-Sajdah 5 (pengaturan urusan, bukan nama)","Nama ini tidak tsabit; mengakhirkan dengan hikmah bagian pengaturan-Nya. Tunda gratifikasi demi manfaat jangka panjang.","Not established as a name; wise delaying is part of His ordering. Delay gratification for long-term benefit."],
+["الأَوَّلُ","Al-Awwal","Yang Maha Awal","The First Primeval","tsabit","QS. Al-Hadid 3","Tanpa permulaan (QS. Al-Hadid 3). Cek akar masalah; mulai dari fundamental.","Without beginning (QS 57:3). Check root causes; start from fundamentals."],
+["الآخِرُ","Al-Akhir","Yang Maha Akhir","The Last Ultimate","tsabit","QS. Al-Hadid 3","Tanpa akhir (QS. Al-Hadid 3). Visi jangka panjang melebihi target kuartal.","Without end (QS 57:3). Long-term vision exceeds quarterly targets."],
+["الظَّاهِرُ","Az-Zahir","Yang Maha Nyata","The Manifest Evident","tsabit","QS. Al-Hadid 3","Nyata lewat tanda-tanda (QS. Al-Hadid 3). Evaluasi output nyata, bukan klaim.","Manifest through signs (QS 57:3). Evaluate real output, not claims."],
+["الْبَاطِنُ","Al-Batin","Yang Maha Mengetahui Batin","The Hidden Inmost Knowing","tsabit","QS. Al-Hadid 3","Mengetahui yang batin (QS. Al-Hadid 3). Introspeksi motif terpendam sebelum bertindak.","Knows the inward (QS 57:3). Introspect buried motives before acting."],
+["الْوَالِي","Al-Wali","Pelindung/Penguasa (bentuk lain Al-Waliyy)","Governor Proprietor (variant of Al-Waliyy)","populer","QS. Al-Baqarah 257 (Al-Waliyy)","Tidak tsabit sebagai nama terpisah; ini bentuk lain Al-Waliyy (QS. Al-Baqarah 257). Patuhi aturan yang baik sambil kritis konstruktif.","Not established as a separate name; a variant of Al-Waliyy (QS 2:257). Obey good rules while staying constructively critical."],
+["الْمُتَعَالِي","Al-Muta'al","Yang Maha Tinggi Derajat","The Exalted Lofty","tsabit","QS. Ar-Ra'd 9; HR. Muslim 1979 (ihsan)","Mahatinggi dari sifat makhluk (QS. Ar-Ra'd 9). Angkat standar kualitas sebagai ihsan (HR. Muslim 1979), bukan pamer.","Exalted above creaturely traits (QS 13:9). Raise quality as ihsan (Muslim 1979), not showing off."],
+["الْبَرُّ","Al-Barr","Yang Maha Baik & Memberi Kebajikan","The Bounteous Kind","tsabit","QS. Ath-Thur 28; QS. Fushshilat 34","Kebaikan melimpah (QS. Ath-Thur 28). Balas keburukan dengan kebaikan (QS. Fushshilat 34).","Abundant kindness (QS 52:28). Repay evil with good (QS 41:34)."],
+["التَّوَّابُ","At-Tawwab","Yang Maha Penerima Tobat","The Acceptor of Repentance","tsabit","QS. Al-Baqarah 128","Penerima tobat berulang (QS. Al-Baqarah 128). Koreksi arah segera; jangan tunda tobat.","Repeatedly accepts repentance (QS 2:128). Correct course immediately; don't delay repentance."],
+["الْمُنْتَقِمُ","Al-Muntaqim","Penuntut Balas (bukan nama tsabit)","The Avenger Retributor (not an established name)","populer","QS. As-Sajdah 22 (perbuatan, bukan nama)","Nama ini tidak tsabit; pembalasan atas kejahatan sahih (QS. As-Sajdah 22). Tanggung jawab penuh atas pilihan buruk.","Not established as a name; retribution on crime is affirmed (QS 32:22). Full accountability for bad choices."],
+["العَفُوُّ","Al-'Afuw","Yang Maha Pemaaf","The Pardoner Effacer","tsabit","QS. An-Nisa 43","Pemaaf yang menghapus jejak dosa (QS. An-Nisa 43). Lepaskan dendam yang menghambat fokus.","Pardoner who erases sin's trace (QS 4:43). Release grudges that block focus."],
+["الرَّءُوفُ","Ar-Rauf","Yang Maha Pengasih Lembut","The Compassionate Tender","tsabit","QS. At-Taubah 117","Pengasih lembut (QS. At-Taubah 117). Empati dalam kepemimpinan adalah buah rahmat-Nya.","Tenderly compassionate (QS 9:117). Empathy in leadership is fruit of His mercy."],
+["مَالِكُ الْمُلْكِ","Malik-ul-Mulk","Yang Memiliki Kerajaan","Owner of Sovereignty","tsabit","QS. Ali Imran 26","Pemilik kerajaan mutlak (QS. Ali Imran 26). Kelola aset titipan dengan bijak.","Absolute Owner of sovereignty (QS 3:26). Manage entrusted assets wisely."],
+["ذُو الْجَلَالِ وَالإِكْرَامِ","Dzul-Jalali wal-Ikram","Yang Memiliki Keagungan dan Kemuliaan","Possessor of Majesty and Honor","tsabit","QS. Ar-Rahman 27,78; HR. Tirmidzi (hasan)","Pemilik keagungan dan kemuliaan (QS. Ar-Rahman 27,78). Perbanyak menyebut nama ini dalam doa (HR. Tirmidzi, hasan).","Possessor of majesty and honor (QS 55:27,78). Frequently invoke this name in du'a (Tirmidhi, hasan)."],
+["الْمُقْسِطُ","Al-Muqsit","Yang Maha Adil Memberi Hak","The Equitable Distributor","populer","QS. An-Nahl 90 (perintah adil, bukan nama)","Nama ini tidak tsabit; perintah berlaku adil sahih (QS. An-Nahl 90). Distribusi adil untuk tim dan keluarga.","Not established as a name; the command to be just is affirmed (QS 16:90). Fair distribution for team and family."],
+["الْجَامِعُ","Al-Jami'","Yang Maha Mengumpulkan","The Gatherer Uniter","musytaq","QS. Ali Imran 9","Pengumpul manusia pada hari janji (QS. Ali Imran 9). Satukan yang tercerai-berai; rekonsiliasi sebelum kerja tim.","Gatherer of mankind on the promised Day (QS 3:9). Unite the fragmented; reconcile before teamwork."],
+["الْغَنِيُّ","Al-Ghani","Yang Maha Kaya, Tak Butuh","The Self-Sufficient Rich","tsabit","QS. Fathir 15","Kaya, tak butuh makhluk (QS. Fathir 15). Kerja bukan untuk validasi eksternal.","Rich, needing no creature (QS 35:15). Work is not for external validation."],
+["الْمُغْنِي","Al-Mughni","Yang Maha Memberi Kekayaan","The Enricher Provider Wealth","populer","QS. Adh-Dhuha 8 (perbuatan, bukan nama)","Nama ini tidak tsabit; Dia yang mencukupkan (QS. Adh-Dhuha 8). Syukur cukup sebelum menambah.","Not established as a name; He enriches (QS 93:8). Gratitude for enough before adding more."],
+["الْمَانِعُ","Al-Mani'","Yang Maha Mencegah & Menahan","The Withholder Preventer","populer","QS. Al-Mulk 21 (penahanan rezeki, bukan nama)","Nama ini tidak tsabit; penahanan dan pemberian di tangan-Nya (QS. Al-Mulk 21). Filter distraksi dan input toksik sebagai penjagaan diri.","Not established as a name; withholding and giving are His (QS 67:21). Filter distractions and toxic inputs as self-guarding."],
+["الضَّارُّ","Ad-Darr","Penimpak Mudarat atas Izin-Nya (bukan nama tsabit)","Bringer of harm by His leave (not an established name)","populer","QS. Yunus 107","Nama Ad-Darr tidak tsabit dan tidak layak dijadikan gelar; mudarat dan manfaat terjadi atas izin-Nya (QS. Yunus 107). Ujian membangun sabar, bukan sekadar 'otot mental'.","Ad-Darr is not established nor fitting as a title; harm and benefit occur by His leave (QS 10:107). Trials build patience, not merely 'mental muscle'."],
+["النَّافِعُ","An-Nafi'","Pemberi Manfaat (bukan nama tsabit)","Giver of benefit (not an established name)","populer","QS. Yunus 107","Nama ini tidak tsabit; manfaat datang dari-Nya (QS. Yunus 107). Ukur dampak positif yang berkelanjutan.","Not established as a name; benefit comes from Him (QS 10:107). Measure sustainable positive impact."],
+["النُّورُ","An-Nur","Yang Maha Cahaya","The Light Illuminator","tsabit","QS. An-Nur 35","Cahaya langit dan bumi (QS. An-Nur 35). Mohon cahaya petunjuk saat visi kabur.","Light of heavens and earth (QS 24:35). Ask for guiding light when vision blurs."],
+["الْهَادِي","Al-Hadi","Yang Maha Pemberi Petunjuk","The Guide Director","musytaq","QS. Al-Hajj 54","Pemberi petunjuk (QS. Al-Hajj 54). Minta hidayah saat kehilangan arah; Dia menuntun yang beriman.","Guide (QS 22:54). Ask hidayah when lost; He leads the believers."],
+["الْبَدِيعُ","Al-Badi'","Yang Maha Pencipta Tanpa Contoh","The Originator Novel Innovator","tsabit","QS. Al-Baqarah 117","Pencipta tanpa contoh (QS. Al-Baqarah 117). Inovasi segar dalam batas syariat.","Originator without precedent (QS 2:117). Fresh innovation within Sharia bounds."],
+["الْبَاقِي","Al-Baqi","Yang Maha Kekal","The Everlasting Permanent","musytaq","QS. Ar-Rahman 26-27; HR. Muslim 1631","Kekal setelah semua fana (QS. Ar-Rahman 26-27). Investasi amal jariyah, bukan quick win (HR. Muslim 1631).","Everlasting after all perishes (QS 55:26-27). Invest in ongoing charity, not quick wins (Muslim 1631)."],
+["الْوَارِثُ","Al-Warith","Yang Maha Mewarisi","The Inheritor Enduring Survivor","musytaq","QS. Al-Hijr 23","Pewaris segala setelah makhluk fana (QS. Al-Hijr 23). Dokumentasikan ilmu untuk generasi berikutnya.","Inheritor of all after creatures perish (QS 15:23). Document knowledge for the next generation."],
+["الرَّشِيدُ","Ar-Rashid","Yang Maha Membimbing Lurus","The Rightly Guided Sage","populer","QS. Al-Baqarah 256 (rushd, bukan nama)","Nama ini tidak tsabit; petunjuk rashad sahih (QS. Al-Baqarah 256). Keputusan berbasis data dan wahyu.","Not established as a name; right guidance is affirmed (QS 2:256). Decisions based on data and revelation."],
+["الصَّبُورُ","As-Sabur","Yang Maha Sabar","The Most Patient Long-suffering","populer","HR. Bukhari 7378 (sifat sabar, bukan nama)","Nama ini tidak tsabit; kesabaran-Nya sahih (HR. Bukhari 7378). Konsistensi mengalahkan intensitas sporadis.","Not established as a name; His patience is affirmed (Bukhari 7378). Consistency beats sporadic intensity."]
+];
+function fromRaw(rows){return rows.map(function(r,i){return {no:i+1,ar:r[0],lat:r[1],id_arti:r[2],en_arti:r[3],status:r[4],dalil:r[5],konteks_id:r[6],konteks_en:r[7]};});}
+var DATA=fromRaw(RAW);
 
-// --- CONFIG & STATE ---
-var LS_DATA='nyala_asma_final_v1', LS_IDX='nyala_asma_idx_final', LS_LANG='nyala_lang';
-var asmaList=[], idx=0, totalCount=0, isLoaded=false;
+var K_IDX='nyala_asma_idx_final',K_AR='nyala_asma_ar_size',K_SEEN='nyala_asma_guide_seen',K_CACHE='nyala_asma_data_v2',K_LANG='nyala_lang',K_MUTE='nyala_mute';
+function $(id){return document.getElementById(id);}
+function lang(){try{return localStorage.getItem(K_LANG)==='en'?'en':'id';}catch(e){return 'id';}}
+function L(a,b){return lang()==='en'?b:a;}
+function muted(){try{return localStorage.getItem(K_MUTE)==='1';}catch(e){return false;}}
+function idxGet(){try{var v=parseInt(localStorage.getItem(K_IDX),10);return (v>=0&&v<DATA.length)?v:0;}catch(e){return 0;}}
+function idxSet(v){try{localStorage.setItem(K_IDX,String(v));}catch(e){}}
+var idx=idxGet(),filter='all',query='',flipped=false;
 
-function getLang(){try{return localStorage.getItem(LS_LANG)==='en'?'en':'id';}catch(e){return 'id';}}
-function saveIdx(){try{localStorage.setItem(LS_IDX,String(idx));}catch(e){}}
-function loadIdx(){try{var i=parseInt(localStorage.getItem(LS_IDX),10);return isNaN(i)?0:i;}catch(e){return 0;}}
+/* cache eksternal jika valid */
+try{
+  var c=JSON.parse(localStorage.getItem(K_CACHE));
+  if(c&&c.list&&c.list.length===99&&c.list[0].status)DATA=c.list;
+}catch(e){}
 
-// --- DATA LOADER ---
-function initData(cb){
-  if(isLoaded&&asmaList.length>0){cb();return;}
-  
-  // 1. Cek Cache LocalStorage (Offline Ready)
+/* ===== suara ===== */
+var AC=null;
+function beep(f,d,g){
+  if(muted())return;
   try{
-    var cached=localStorage.getItem(LS_DATA);
-    if(cached){
-      var parsed=JSON.parse(cached);
-      if(parsed&&parsed.list&&parsed.list.length===99){
-        asmaList=parsed.list;totalCount=99;idx=Math.min(loadIdx(),98);isLoaded=true;
-        cb();return;
-      }
-    }
-  }catch(e){console.warn('[Asma] Cache fail:',e);}
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    var o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime;
+    o.type='sine';o.frequency.value=f;
+    gn.gain.setValueAtTime(0.0001,t);
+    gn.gain.exponentialRampToValueAtTime(g||0.05,t+0.01);
+    gn.gain.exponentialRampToValueAtTime(0.0001,t+(d||0.07));
+    o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+(d||0.07)+0.02);
+  }catch(e){}
+}
+function tick(){beep(520,.05,.045);}
+function flipSnd(){beep(660,.06,.04);setTimeout(function(){beep(880,.07,.035);},70);}
+function chime(){beep(523.25,.16,.06);setTimeout(function(){beep(783.99,.2,.06);},110);}
 
-  // 2. Fetch JSON Server
-  fetch('nyala-asma.json')
-    .then(r=>{if(!r.ok)throw Error('Net');return r.json();})
-    .then(d=>{
-      if(d&&d.list&&d.list.length===99){
-        asmaList=d.list;totalCount=99;idx=Math.min(loadIdx(),98);
-        try{localStorage.setItem(LS_DATA,JSON.stringify({list:asmaList}));}catch(e){}
-        isLoaded=true;cb();
-      }else throw Error('Bad Data');
-    })
-    .catch(err=>{
-      console.error('[Asma] Load Fail:',err.message);
-      document.getElementById('loader').innerHTML='<p style="color:#ff6b6b">Gagal memuat data.<br>Coba refresh.</p>';
-    });
+/* ===== toast & live ===== */
+function toast(m,g){
+  var b=$('toasts');if(!b)return;
+  var t=document.createElement('div');t.className='toast'+(g?' gold':'');t.textContent=m;
+  b.appendChild(t);while(b.children.length>3)b.removeChild(b.firstChild);
+  setTimeout(function(){t.classList.add('go');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},2800);
+}
+function say(m){var l=$('live');if(l)l.textContent=m;}
+function pulse(el){if(!el)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');}
+
+/* ===== badge ===== */
+var COLORS={tsabit:'var(--ok)',musytaq:'var(--info)',populer:'var(--warn)'};
+function badgeLabel(s){
+  if(s==='tsabit')return L('TSABIT','ESTABLISHED');
+  if(s==='musytaq')return L('MUSYTAQ','DERIVED');
+  return L('POPULER','POPULAR ONLY');
+}
+function badgeNote(s){
+  if(s==='tsabit')return L('Disebut langsung dalam Al-Qur’an/Sunnah sahih.','Verbatim in the Qur’an / authentic Sunnah.');
+  if(s==='musytaq')return L('Turunan dari sifat/perbuatan Allah yang sahih.','Derived from an affirmed attribute or action of Allah.');
+  return L('Hanya dalam daftar populer; tidak tsabit sebagai nama.','Popular list only; not established as a name.');
 }
 
-// --- RENDER ENGINE ---
-function renderDeck(){
-  var root=document.getElementById('deckRoot');
-  if(!root||!asmaList.length)return;
-  
-  var card=asmaList[idx];
-  var lang=getLang();
-  var art=lang==='en'?card.en_arti:card.id_arti;
-  var ref=lang==='en'?card.konteks_en:card.konteks_id;
-  var hintText=lang==='en'?'Tap to flip • Swipe L/R':'Tap untuk balik • Geser Kiri/Kanan';
-  
-  root.innerHTML=`
-    <div class="card-info">
-      <div class="card-counter">${card.no} / ${totalCount}</div>
-      <div class="card-subtitle">${lang==='en'?'Interactive Reflection':'Renungan Interaktif'}</div>
-    </div>
-    
-    <div class="card-stage" id="stage">
-      <div class="card-inner" id="inner">
-        <!-- FRONT SIDE -->
-        <div class="face front-face">
-          <div class="arabic-text">${card.ar}</div>
-          <div class="latin-name">${card.lat}</div>
-          <div class="meaning-text">${art}</div>
-        </div>
-        <!-- BACK SIDE -->
-        <div class="face back-face">
-          <div class="reflection-title">${lang==='en'?'Reflection':'Renungan'}</div>
-          <div class="reflection-body">${ref}</div>
-          <div class="swipe-hint">${hintText}</div>
-        </div>
-      </div>
-    </div>
-    
-    <div class="controls-area">
-      <button class="nav-btn" onclick="__nav(-1)" aria-label="Prev">&#8592;</button>
-      <button class="nav-btn" onclick="__flip()" aria-label="Flip" style="font-size:1.2rem;">&#8635;</button>
-      <button class="nav-btn" onclick="__nav(1)" aria-label="Next">&#8594;</button>
-    </div>
-    <div class="progress-track"><div class="progress-fill" style="width:${(card.no/totalCount)*100}%"></div></div>
-  `;
-  
-  bindGestures();
+/* ===== render kartu ===== */
+function render(){
+  var d=DATA[idx];if(!d)return;
+  $('counter').textContent=(idx+1)+' / '+DATA.length;
+  $('fNum').textContent='#'+d.no;
+  var dot=$('fDot');dot.style.color=COLORS[d.status]||COLORS.populer;dot.style.background=COLORS[d.status]||COLORS.populer;
+  dot.title=badgeLabel(d.status)+' — '+badgeNote(d.status);
+  $('fAr').textContent=d.ar;
+  $('fLa').textContent=d.lat;
+  $('fArt').textContent=lang()==='en'?d.en_arti:d.id_arti;
+  $('fHint').textContent=L('Tap untuk renungan · geser untuk nama lain','Tap for reflection · swipe for another name');
+  var bb=$('bBadge');bb.className='badge '+d.status;
+  $('bBadgeTx').textContent=badgeLabel(d.status);
+  $('bDalil').textContent='📖 '+(d.dalil||'—')+' · '+badgeNote(d.status);
+  $('bRen').textContent=lang()==='en'?d.konteks_en:d.konteks_id;
+  $('bHint').textContent=L('Geser kiri/kanan untuk nama berikutnya','Swipe left/right for the next name');
+  $('progBar').style.width=Math.round((idx+1)/DATA.length*100)+'%';
+  $('inner').classList.toggle('flipped',flipped);
+  say(d.lat+' '+(idx+1)+' / '+DATA.length);
 }
+function go(n){
+  idx=(n+DATA.length)%DATA.length;idxSet(idx);flipped=false;tick();render();pulse($('stage'));
+  if(idx===0)chime();
+  renderList();
+}
+function flip(){flipped=!flipped;flipSnd();$('inner').classList.toggle('flipped',flipped);}
 
-// --- GLOBAL FUNCTIONS FOR BUTTONS ---
-window.__nav=function(dir){
-  if(dir>0)idx=(idx+1)%totalCount;
-  else idx=(idx-1+totalCount)%totalCount;
-  saveIdx();
-  renderDeck();
-};
-window.__flip=function(){
-  var el=document.getElementById('inner');
-  if(el)el.classList.toggle('flipped');
-};
-
-// --- GESTURES (SWIPE & CLICK) ---
-function bindGestures(){
-  var stage=document.getElementById('stage');
-  var inner=document.getElementById('inner');
-  if(!stage||!inner)return;
-  
-  // Click/Tap Flip
-  stage.addEventListener('click',function(e){
-    if(e.target.closest('.nav-btn'))return; // Ignore button clicks
-    inner.classList.toggle('flipped');
+/* ===== daftar / drawer ===== */
+function statusOf(d){return d.status||'populer';}
+function renderChips(){
+  var box=$('fChips');box.innerHTML='';
+  var opts=[['all',L('Semua','All')],['tsabit','Tsabit'],['musytaq','Musytaq'],['populer',L('Populer','Popular')]];
+  opts.forEach(function(o){
+    var b=document.createElement('button');b.type='button';b.className='fchip'+(filter===o[0]?' on':'');b.textContent=o[1];
+    b.addEventListener('click',function(){filter=o[0];tick();renderChips();renderList();});
+    box.appendChild(b);
   });
-  
-  // Touch Swipe
-  let startX=0, isDragging=false;
-  stage.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;isDragging=true;},{passive:true});
-  stage.addEventListener('touchend',e=>{
-    if(!isDragging)return;
-    let diff=startX-e.changedTouches[0].clientX;
-    if(Math.abs(diff)>50){ // Threshold 50px
-      if(diff>0) window.__nav(1); // Left swipe -> Next
-      else window.__nav(-1);     // Right swipe -> Prev
-    }
-    isDragging=false;
-  },{passive:true});
+}
+function renderList(){
+  var box=$('dList');if(!box)return;box.innerHTML='';
+  var q=query.toLowerCase();
+  var rows=DATA.filter(function(d){
+    if(filter!=='all'&&statusOf(d)!==filter)return false;
+    if(!q)return true;
+    return (d.lat||'').toLowerCase().indexOf(q)>=0||(d.id_arti||'').toLowerCase().indexOf(q)>=0||(d.en_arti||'').toLowerCase().indexOf(q)>=0||String(d.no)===q;
+  });
+  if(!rows.length){box.innerHTML='<div class="dempty">'+L('Tidak ada yang cocok.','Nothing matches.')+'</div>';return;}
+  rows.forEach(function(d){
+    var b=document.createElement('button');b.type='button';b.className='drow'+(d.no-1===idx?' cur':'');
+    var col=COLORS[statusOf(d)]||COLORS.populer;
+    b.innerHTML='<span class="n">'+d.no+'</span><span class="tx"><span class="la"></span><span class="ar"></span></span><span class="sd" style="color:'+col+';background:'+col+'"></span>';
+    b.querySelector('.la').textContent=d.lat;
+    b.querySelector('.ar').textContent=(lang()==='en'?d.en_arti:d.id_arti);
+    b.title=badgeLabel(statusOf(d))+' — '+badgeNote(statusOf(d));
+    b.addEventListener('click',function(){idx=d.no-1;idxSet(idx);flipped=false;tick();render();renderList();closeDrawer();pulse($('stage'));});
+    box.appendChild(b);
+  });
+}
+function openDrawer(){renderChips();renderList();$('drawer').classList.add('on');$('scrim').classList.add('on');beep(392,.06,.04);setTimeout(function(){$('dSearch').focus();},350);}
+function closeDrawer(){$('drawer').classList.remove('on');$('scrim').classList.remove('on');}
+
+/* ===== panduan ===== */
+function guideHTML(){
+  return '<h5>🃏 '+L('Cara memakai kartu','How to use the cards')+'</h5>'
+  +'<p>'+L('Tap kartu untuk membalik ke renungan; geser kiri/kanan (atau tombol ← →) untuk berpindah nama; tombol ↻ membalik kartu. Posisi terakhir tersimpan otomatis.','Tap the card to flip to its reflection; swipe left/right (or ← → buttons) to move between names; ↻ flips the card. Your last position is saved automatically.')+'</p>'
+  +'<h5>🏷️ '+L('Arti badge verifikasi','What the verification badges mean')+'</h5>'
+  +'<div class="leg">'
+  +'<div class="legrow"><span class="badge tsabit"><span class="bd"></span><span>'+badgeLabel('tsabit')+'</span></span><p>'+L('Nama disebut langsung sebagai nama Allah dalam Al-Qur’an atau hadits sahih. Contoh: As-Samad (QS. Al-Ikhlas 2), Al-Hayy & Al-Qayyum (QS. Al-Baqarah 255).','The name appears verbatim as a name of Allah in the Qur’an or authentic hadith. Examples: As-Samad (QS 112:2), Al-Hayy & Al-Qayyum (QS 2:255).')+'</p></div>'
+  +'<div class="legrow"><span class="badge musytaq"><span class="bd"></span><span>'+badgeLabel('musytaq')+'</span></span><p>'+L('Tidak disebut verbatim, tetapi diturunkan dari sifat/perbuatan Allah yang sahih; ulama membolehkan penyebutan turunan ini. Contoh: Al-Baqi (QS. Ar-Rahman 27), Al-Warith (QS. Al-Hijr 23).','Not verbatim, but derived from an affirmed attribute or action of Allah; scholars permit such derived names. Examples: Al-Baqi (QS 55:27), Al-Warith (QS 15:23).')+'</p></div>'
+  +'<div class="legrow"><span class="badge populer"><span class="bd"></span><span>'+badgeLabel('populer')+'</span></span><p>'+L('Hanya ada dalam daftar 99 nama populer (riwayat Tirmidzi yang rincian daftarnya dinilai ulama sebagai sisipan perawi). Maknanya bisa benar sebagai sifat, tetapi tidak dipakai sebagai nama resmi dalam doa. Contoh: Ad-Darr, As-Sabur.','Present only in the popular 99-name list (the Tirmidhi enumeration whose name list scholars regard as a narrator’s insertion). The meaning may be true as an attribute, but it is not used as an official name in du’a. Examples: Ad-Darr, As-Sabur.')+'</p></div>'
+  +'</div>'
+  +'<h5>📖 '+L('Dalil & renungan','Evidence & reflection')+'</h5>'
+  +'<p>'+L('Baris dalil di sisi belakang menunjukkan rujukan ayat/hadits untuk nama atau sifat tersebut. Renungan adalah tulisan asli aplikasi berbasis dalil tersebut, bukan kutipan hadits.','The evidence line on the back cites the verse/hadith for that name or attribute. Reflections are original app writing grounded in that evidence, not hadith quotations.')+'</p>'
+  +'<h5>🧰 '+L('Alat di atas kartu','Tools above the card')+'</h5>'
+  +'<p>'+L('Daftar 99 membuka indeks dengan pencarian & filter status; A− / A+ mengubah ukuran teks Arab; Acak melompat ke nama acak; Salin menyalin nama, arti, status, dalil, dan renungan kartu saat ini.','List 99 opens an index with search & status filter; A− / A+ change Arabic text size; Random jumps to a random name; Copy copies the current card’s name, meaning, status, evidence, and reflection.')+'</p>'
+  +'<h5>💾 '+L('Privat & offline','Private & offline')+'</h5>'
+  +'<p>'+L('Semua data tertanam di halaman ini dan posisi tersimpan di HP-mu; tetap jalan tanpa internet. Suara ketukan halus bisa dimatikan lewat 🔔 di atas.','All data is embedded in this page and positions stay on your phone; it works offline. Subtle tap sounds can be muted via 🔔 above.')+'</p>';
+}
+function openGuide(){$('gBody').innerHTML=guideHTML();$('gTitle').textContent='✨ '+L('Panduan Asmaul Husna','Asmaul Husna Guide');$('gOk').textContent=L('Mengerti, mulai 🌱','Got it, let us start 🌱');$('guide').classList.add('on');$('gOk').focus();}
+function closeGuide(){$('guide').classList.remove('on');try{localStorage.setItem(K_SEEN,'1');}catch(e){}}
+
+/* ===== salin ===== */
+function copyCard(){
+  var d=DATA[idx];
+  var txt=d.ar+'\n'+d.lat+' — '+(lang()==='en'?d.en_arti:d.id_arti)+'\n'
+    +'['+badgeLabel(d.status)+'] '+badgeNote(d.status)+'\n'
+    +'📖 '+d.dalil+'\n'
+    +(lang()==='en'?d.konteks_en:d.konteks_id)+'\n'
+    +'https://muslimahwfh.id/nyala/asma.html';
+  function ok(){chime();toast(L('Kartu disalin! Tempel di jurnal atau chat.','Card copied! Paste into your journal or chat.')+' 📋',true);}
+  function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(e){toast(txt);}document.body.removeChild(ta);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fb);else fb();
 }
 
-// --- LANGUAGE LISTENER ---
-window.addEventListener('storage',function(e){
-  if(e.key===LS_LANG){renderDeck();}
-});
+/* ===== ukuran arab ===== */
+function arGet(){try{var v=parseFloat(localStorage.getItem(K_AR));return (v>=1.6&&v<=3.6)?v:2.6;}catch(e){return 2.6;}}
+function arSet(v){v=Math.min(3.6,Math.max(1.6,Math.round(v*10)/10));try{localStorage.setItem(K_AR,String(v));}catch(e){}document.documentElement.style.setProperty('--ar-size',v+'rem');$('arVal').textContent=v.toFixed(1);}
 
-// --- INIT ---
-initData(renderDeck);
+/* ===== statis & bahasa ===== */
+function paintStatic(){
+  $('ttl').textContent=L('ASMAUL HUSNA','THE 99 NAMES');
+  $('bk').textContent='← NYALA';
+  $('subttl').textContent=L('Renungan Interaktif · 99 Nama','Interactive Reflection · 99 Names');
+  $('tList').textContent=L('Daftar 99','List 99');
+  $('tRand').textContent=L('Acak','Random');
+  $('tCopy').textContent=L('Salin','Copy');
+  $('dTitle').textContent='📜 '+L('Daftar 99 Nama','List of 99 Names');
+  $('dSearch').placeholder=L('Cari nama / arti / nomor…','Search name / meaning / number…');
+  $('langSel').value=lang();
+  $('muteBtn').textContent=muted()?'🔕':'';
+  $('muteBtn').setAttribute('aria-pressed',muted()?'true':'false');
+  $('muteBtn').title=muted()?L('Suara mati — tap untuk nyalakan','Sound off — tap to enable'):L('Suara nyala — tap untuk matikan','Sound on — tap to mute');
+  render();renderChips();renderList();
+}
 
+/* ===== gestures ===== */
+var sx=0,sy=0,drag=false,moved=false;
+function down(x,y){sx=x;sy=y;drag=true;moved=false;}
+function move(x,y){if(!drag)return;if(Math.abs(x-sx)>10||Math.abs(y-sy)>10)moved=true;}
+function up(x,y){
+  if(!drag)return;drag=false;
+  var dx=x-sx,dy=y-sy;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){go(idx+(dx<0?1:-1));return;}
+  if(!moved)flip();
+}
+function bind(){
+  var st=$('stage');
+  st.addEventListener('touchstart',function(e){down(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+  st.addEventListener('touchmove',function(e){move(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+  st.addEventListener('touchend',function(e){up(e.changedTouches[0].clientX,e.changedTouches[0].clientY);},{passive:true});
+  st.addEventListener('mousedown',function(e){down(e.clientX,e.clientY);});
+  window.addEventListener('mousemove',function(e){move(e.clientX,e.clientY);});
+  window.addEventListener('mouseup',function(e){up(e.clientX,e.clientY);});
+  st.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});
+  document.addEventListener('keydown',function(e){
+    if($('guide').classList.contains('on')){if(e.key==='Escape')closeGuide();return;}
+    if($('drawer').classList.contains('on')){if(e.key==='Escape')closeDrawer();return;}
+    var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'))return;
+    if(e.key==='ArrowRight')go(idx+1);
+    else if(e.key==='ArrowLeft')go(idx-1);
+    else if(e.key===' '){e.preventDefault();flip();}
+  });
+  $('prevBtn').addEventListener('click',function(){go(idx-1);});
+  $('nextBtn').addEventListener('click',function(){go(idx+1);});
+  $('flipBtn').addEventListener('click',flip);
+  $('listBtn').addEventListener('click',openDrawer);
+  $('dClose').addEventListener('click',closeDrawer);
+  $('scrim').addEventListener('click',closeDrawer);
+  $('dSearch').addEventListener('input',function(){query=this.value.trim();renderList();});
+  $('randBtn').addEventListener('click',function(){var n=idx;while(n===idx&&DATA.length>1)n=Math.floor(Math.random()*DATA.length);go(n);toast(L('Nama acak: ','Random name: ')+DATA[idx].lat,'🎲');});
+  $('copyBtn').addEventListener('click',copyCard);
+  $('arMinus').addEventListener('click',function(){arSet(arGet()-0.2);tick();});
+  $('arPlus').addEventListener('click',function(){arSet(arGet()+0.2);tick();});
+  $('helpBtn').addEventListener('click',openGuide);
+  $('gClose').addEventListener('click',closeGuide);
+  $('gOk').addEventListener('click',closeGuide);
+  $('guide').addEventListener('click',function(e){if(e.target===$('guide'))closeGuide();});
+  $('muteBtn').addEventListener('click',function(){
+    var m=!muted();try{localStorage.setItem(K_MUTE,m?'1':'0');}catch(e){}
+    paintStatic();if(!m)beep(660,.08,.05);
+    toast(m?L('🔕 Suara dimatikan.','🔕 Sound muted.'):L('🔔 Suara dinyalakan.','🔔 Sound on.'));
+  });
+  $('langSel').addEventListener('change',function(){try{localStorage.setItem(K_LANG,this.value);}catch(e){}paintStatic();});
+  window.addEventListener('storage',function(e){if(e.key===K_LANG||e.key===K_MUTE)paintStatic();});
+}
+
+/* ===== refresh eksternal diam-diam (opsional) ===== */
+function tryRefresh(){
+  if(!window.fetch)return;
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var to=setTimeout(function(){if(ctl)ctl.abort();},2500);
+  fetch('nyala-asma.json',{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+    clearTimeout(to);
+    if(j&&j.list&&j.list.length===99&&j.list[0].status){
+      DATA=j.list;try{localStorage.setItem(K_CACHE,JSON.stringify({list:DATA}));}catch(e){}
+      idx=Math.min(idx,DATA.length-1);render();renderList();
+    }
+  }).catch(function(){clearTimeout(to);});
+}
+
+function init(){
+  arSet(arGet());
+  paintStatic();
+  bind();
+  tryRefresh();
+  var seen=false;try{seen=localStorage.getItem(K_SEEN)==='1';}catch(e){}
+  if(!seen)setTimeout(openGuide,800);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 </body>
