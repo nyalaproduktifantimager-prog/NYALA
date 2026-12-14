@@ -1,15 +1,17 @@
-/* nyala-focus-notif.js v3 — Notifikasi media gaya Android untuk Timer Fokus NYALA.
-   - Kartu media gelap ongoing (hitungan hidup, tombol ⏸ & ✕) via Media Session + hum fokus pelan.
-   - Saat habis: kartu berubah "Timer Expired" dengan pencacah -MM:SS sampai ditekan ✕,
-     plus alert terang "Time's up", alarm WAV loop, dan getar.
-   - Timer tetap jalan saat pindah tab / layar mati (sesi media aktif).
+/* nyala-focus-notif.js v4 — Kartu media gelap Android untuk Timer Fokus NYALA.
+   - Ambience AUDIBLE (brown noise lembut) sebagai jantung Media Session =>
+     kartu media gelap ongoing dengan judul hitung mundur + tombol ⏸/✕ (seperti foto).
+   - Selesai => kartu "Timer Expired" dengan pencacah -MM:SS sampai ditekan ✕,
+     plus alert terang "Time's up", alarm WAV loop, getar.
+   - Hum OFF / play gagal => fallback notifikasi SW berhitung dengan aksi ⏸/✕.
+   - Timer tetap akurat saat pindah tab / layar mati (sesi media aktif).
    - Privacy: hanya membaca DOM timer; key sendiri nyala_fn_*; tidak menyentuh nyala_v1. */
 (function(){
 'use strict';
 if(window.__nyalaFocusNotif)return;window.__nyalaFocusNotif=true;
 if(window.top!==window)return;
 
-var LANG_KEY='nyala_lang',HUM_KEY='nyala_fn_hum',TAG_DONE='nyala-focus-done';
+var LANG_KEY='nyala_lang',HUM_KEY='nyala_fn_hum',TAG_LIVE='nyala-focus-live',TAG_DONE='nyala-focus-done';
 var ABS_ICON=(function(){try{return new URL('icon.png',location.href).href;}catch(e){return 'icon.png';}})();
 function lang(){try{return localStorage.getItem(LANG_KEY)==='en'?'en':'id';}catch(e){return 'id';}}
 function L(a,b){return lang()==='en'?b:a;}
@@ -31,13 +33,16 @@ function wavBlob(f,rate){
   for(var i=0;i<n;i++){var s=Math.max(-1,Math.min(1,f[i]));v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true);}
   return new Blob([buf],{type:'audio/wav'});
 }
-function ambienceUrl(){ /* brown noise sangat pelan, 2 detik, loop */
-  var rate=22050,n=rate*2,f=new Float32Array(n),last=0;
+function ambienceUrl(){ /* brown noise lembut ~ -18 dB, 4 detik, loop mulus */
+  var rate=22050,n=rate*4,f=new Float32Array(n),last=0;
   for(var i=0;i<n;i++){
     var white=Math.random()*2-1;
     last=(last+0.02*white)/1.02;
-    f[i]=last*3.5*0.03; /* ~ -30 dB */
+    var lfo=0.85+0.15*Math.sin(2*Math.PI*0.25*i/rate);
+    f[i]=last*3.5*0.14*lfo;
   }
+  var fade=rate/2;
+  for(var k=0;k<fade;k++){var g=k/fade;f[k]*=g;f[n-1-k]*=g;}
   return URL.createObjectURL(wavBlob(f,rate));
 }
 function alarmUrl(){
@@ -53,14 +58,14 @@ function alarmUrl(){
   beep(1.06,1.34,1046,0.9);beep(1.40,1.74,1568,0.95);
   return URL.createObjectURL(wavBlob(f,rate));
 }
-var amb=new Audio();amb.loop=true;amb.preload='auto';amb.src=ambienceUrl();amb.volume=0.6;amb.setAttribute('playsinline','');
+var amb=new Audio();amb.loop=true;amb.preload='auto';amb.src=ambienceUrl();amb.volume=1;amb.muted=false;amb.setAttribute('playsinline','');
 var alarm=new Audio();alarm.preload='auto';alarm.src=alarmUrl();alarm.setAttribute('playsinline','');
-var alarmTimer=0,vibTimer=0;
+var alarmTimer=0,vibTimer=0,ambLive=false,humFailed=false;
 
 /* ---------- state ---------- */
-var myState='idle',lastSec=-1,stable=0,expiredAt=0,origTitle=document.title;
+var myState='idle',lastSec=-1,stable=0,expiredAt=0,origTitle=document.title,notifTick=0;
 
-/* ---------- Media Session = kartu media gelap ---------- */
+/* ---------- Media Session (kartu media gelap) ---------- */
 function metaNow(){
   if(myState==='running')return {t:fmt(lastSec>0?lastSec:0),a:L('Fokus NYALA · ','NYALA Focus · ')+modeLabel(),al:'NYALA'};
   if(myState==='paused')return {t:'⏸ '+fmt(lastSec>0?lastSec:0),a:L('Fokus NYALA · ','NYALA Focus · ')+modeLabel(),al:'NYALA'};
@@ -74,13 +79,13 @@ function pushMeta(){
   if(!('mediaSession' in navigator))return;
   var m=metaNow();
   try{
-    if(m){
+    if(m&&(ambLive||myState==='done'||myState==='paused')){
       navigator.mediaSession.metadata=new MediaMetadata({
         title:m.t,artist:m.a,album:m.al,
         artwork:[{src:ABS_ICON,sizes:'512x512',type:'image/png'}]
       });
-      navigator.mediaSession.playbackState=(myState==='paused')?'paused':'playing';
-    }else{
+      navigator.mediaSession.playbackState=(myState==='paused'&&!ambLive)?'paused':'playing';
+    }else if(!m){
       navigator.mediaSession.playbackState='none';
     }
   }catch(e){}
@@ -91,7 +96,7 @@ function bindHandlers(){
     var H=navigator.mediaSession.setActionHandler.bind(navigator.mediaSession);
     H('play',function(){
       if(myState==='paused'){var b=$('startBtn');if(b)b.click();}
-      if(humOn()){var p=amb.play();if(p&&p.catch)p.catch(function(){});}
+      if(humOn()&&!humFailed){var p=amb.play();if(p&&p.catch)p.catch(function(){});}
     });
     H('pause',function(){
       if(myState==='running'){var b=$('startBtn');if(b)b.click();}
@@ -102,14 +107,49 @@ function bindHandlers(){
     });
   }catch(e){}
 }
-function syncAmb(){
-  if(!humOn()){try{amb.pause();}catch(e){}return;}
-  if(myState==='running'||myState==='done'){var p=amb.play();if(p&&p.catch)p.catch(function(){});}
-  else if(myState==='paused'){try{amb.pause();}catch(e){}}
-  else{try{amb.pause();}catch(e){}}
+function startAmb(){
+  if(!humOn()||humFailed)return;
+  var p=amb.play();
+  if(p&&p.catch)p.catch(function(){humFailed=true;useFallback(true);});
+}
+function stopAmb(){try{amb.pause();}catch(e){}ambLive=false;}
+amb.addEventListener('playing',function(){ambLive=true;pushMeta();});
+amb.addEventListener('pause',function(){ambLive=false;});
+amb.addEventListener('error',function(){humFailed=true;useFallback(true);});
+
+/* ---------- fallback: notifikasi SW berhitung (saat hum OFF/gagal) ---------- */
+function fallbackActive(){return (!humOn()||humFailed)&&(myState==='running'||myState==='paused');}
+function useFallback(announce){
+  if(announce&&humFailed)toastOnce(L('ℹ️ Hum tidak bisa diputar; notifikasi hitung mundur dipakai.','ℹ️ Hum cannot play; countdown notification used instead.'));
+  if(fallbackActive())pushLive();else closeLive();
+}
+function pushLive(){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  var sec=lastSec>0?lastSec:0;
+  var title=(myState==='running'?'⏳ ':'⏸ ')+fmt(sec)+' · '+L('Fokus NYALA','NYALA Focus');
+  var body=L('Mode '+modeLabel()+' · '+(myState==='running'?'sedang berjalan':'dijeda')+'. Tap untuk kembali ke NYALA.','Mode '+modeLabel()+' · '+(myState==='running'?'running':'paused')+'. Tap to return to NYALA.');
+  var actions=[{action:'pause',title:myState==='running'?L('⏸ Jeda','⏸ Pause'):L('▶ Lanjut','▶ Resume')},{action:'stop',title:L('✕ Batal','✕ Cancel')}];
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(function(reg){
+      return reg.showNotification(title,{tag:TAG_LIVE,body:body,icon:ABS_ICON,badge:ABS_ICON,silent:true,data:{kind:'focus'},actions:actions});
+    }).catch(function(){});
+  }
+}
+function closeLive(){
+  if(navigator.serviceWorker&&navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(function(reg){return reg.getNotifications({tag:TAG_LIVE});})
+      .then(function(l){l.forEach(function(n){n.close();});}).catch(function(){});
+  }
+}
+var toasted=false;
+function toastOnce(m){
+  if(toasted)return;toasted=true;
+  var b=$('toasts');if(!b)return;
+  var t=document.createElement('div');t.className='toast';t.textContent=m;
+  b.appendChild(t);setTimeout(function(){t.classList.add('go');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},3200);
 }
 
-/* ---------- alarm & alert ---------- */
+/* ---------- alarm & alert selesai ---------- */
 function ringAlarm(){
   try{alarm.currentTime=0;alarm.loop=true;}catch(e){}
   var p=alarm.play();if(p&&p.catch)p.catch(function(){});
@@ -146,20 +186,31 @@ function closeDone(){
 }
 
 /* ---------- transisi ---------- */
-function enterRunning(sec){myState='running';stable=0;lastSec=sec;syncAmb();pushMeta();document.title='⏳ '+fmt(sec)+' · NYALA';}
-function enterPaused(sec){myState='paused';lastSec=sec;syncAmb();pushMeta();document.title='⏸ '+fmt(sec)+' · NYALA';}
+function enterRunning(sec){
+  myState='running';stable=0;lastSec=sec;
+  startAmb();pushMeta();
+  if(fallbackActive())pushLive();else closeLive();
+  document.title='⏳ '+fmt(sec)+' · NYALA';
+}
+function enterPaused(sec){
+  myState='paused';lastSec=sec;
+  if(humOn()&&!humFailed){/* amb tetap hidup agar kartu media bertahan */}else{stopAmb();}
+  pushMeta();
+  if(fallbackActive())pushLive();
+  document.title='⏸ '+fmt(sec)+' · NYALA';
+}
 function enterIdle(){
   myState='idle';stable=0;lastSec=-1;expiredAt=0;
-  stopAlarm();syncAmb();closeDone();pushMeta();
+  stopAlarm();stopAmb();closeLive();closeDone();pushMeta();
   document.title=origTitle;
 }
 function complete(){
   myState='done';expiredAt=Date.now();
-  syncAmb();pushMeta();alertDone();ringAlarm();
+  closeLive();pushMeta();alertDone();ringAlarm();
   document.title=origTitle;
 }
 
-/* ---------- tombol hum di kartu fokus ---------- */
+/* ---------- tombol hum ---------- */
 function injectHumToggle(){
   if($('fnHum'))return;
   var row=document.querySelector('.timer-btns');
@@ -167,8 +218,16 @@ function injectHumToggle(){
   var b=document.createElement('button');
   b.id='fnHum';b.type='button';b.className='btn ghost small';
   row.appendChild(b);
-  function paint(){b.textContent=humOn()?L('🎧 Hum fokus: ON','🎧 Focus hum: ON'):L('🔇 Hum fokus: OFF','🔇 Focus hum: OFF');b.title=L('Hum pelan menjaga kartu media tetap hidup di shade','A quiet hum keeps the media card alive in the shade');}
-  b.addEventListener('click',function(){setHum(!humOn());paint();syncAmb();});
+  function paint(){
+    b.textContent=humOn()?L('🎧 Hum fokus: ON','🎧 Focus hum: ON'):L('🔇 Hum fokus: OFF','🔇 Focus hum: OFF');
+    b.title=L('Ambience lembut menjaga kartu media gelap tetap hidup di shade','Gentle ambience keeps the dark media card alive in the shade');
+  }
+  b.addEventListener('click',function(){
+    setHum(!humOn());paint();
+    if(humOn()){humFailed=false;startAmb();closeLive();}
+    else{stopAmb();useFallback(false);}
+    pushMeta();
+  });
   paint();
 }
 
@@ -176,12 +235,13 @@ function injectHumToggle(){
 function watch(){
   var txt=$('timeText');
   var sec=txt?parseSec(txt.textContent):-1;
-  if(myState==='done'){pushMeta();return;} /* pencacah expired jalan terus */
+  if(myState==='done'){pushMeta();return;}
   if(sec<0)return;
   if(myState==='running'){
     if(sec===0){complete();return;}
-    if(sec===lastSec){stable++;if(stable>=4)enterPaused(sec);}
-    else{stable=0;lastSec=sec;pushMeta();document.title='⏳ '+fmt(sec)+' · NYALA';}
+    if(sec===lastSec){stable++;if(stable>=4){enterPaused(sec);}}
+    else{stable=0;lastSec=sec;pushMeta();document.title='⏳ '+fmt(sec)+' · NYALA';
+      if(fallbackActive()&&(++notifTick%25===0))pushLive();}
   }else if(myState==='paused'){
     if(sec===0){complete();return;}
     if(lastSec>=0&&sec<lastSec)enterRunning(sec);
@@ -200,7 +260,7 @@ function hook(){
     b.addEventListener('click',function(){
       if(myState==='done'){stopAlarm();closeDone();}
       if('Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission();}catch(e){}}
-      if(humOn()){var p=amb.play();if(p&&p.catch)p.catch(function(){});} /* prime dalam gestur */
+      startAmb(); /* prime dalam gestur klik */
       setTimeout(watch,120);
     },true);
   });
@@ -210,13 +270,13 @@ function hook(){
     navigator.serviceWorker.addEventListener('message',function(e){
       var d=e.data||{};
       if(d.type!=='NOTIF_ACTION')return;
-      if(d.tag===TAG_DONE){stopAlarm();closeDone();}
+      if(d.tag===TAG_DONE){stopAlarm();closeDone();return;}
+      if(d.tag===TAG_LIVE){
+        if(d.action==='pause'){var b=$('startBtn');if(b)b.click();}
+        else if(d.action==='stop'){var rr=$('resetTimerBtn');if(rr)rr.click();}
+      }
     });
   }
-  document.addEventListener('click',function(e){
-    var n=e.target&&e.target.closest?e.target.closest('.notification, notification'):null;
-    if(n)stopAlarm();
-  },true);
 }
 
 function init(){
@@ -224,7 +284,7 @@ function init(){
   hook();
   injectHumToggle();
   setInterval(watch,600);
-  setInterval(function(){if(myState==='done')pushMeta();},1000); /* pencacah -MM:SS */
+  setInterval(function(){if(myState==='done')pushMeta();},1000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)watch();});
   window.addEventListener('pagehide',function(){enterIdle();});
 }
