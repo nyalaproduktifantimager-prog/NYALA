@@ -1,7 +1,6 @@
-/* nyala-murottal-bg.js v3 — Murottal latar belakang + notifikasi media sistem.
-   Bar pemutar HANYA tampil di menu Taman Qur'an; di menu lain ia sembunyi
-   tetapi audio tetap hidup sampai surah selesai (owner audio = window TOP).
-   Privacy: hanya menulis key nyala_mb_*; tidak menyentuh nyala_v1 dll. */
+/* nyala-murottal-bg.js v4 — Unduh offline via Service Worker (bebas CORS halaman),
+   plus deteksi sudah-offline, pembatalan, status tombol, pemutaran dari cache.
+   Privacy: hanya menulis cache nyala-audio-v1 + key nyala_mb_*; tidak menyentuh nyala_v1. */
 (function(){
 'use strict';
 if(window.__nyalaMB)return;window.__nyalaMB=true;
@@ -45,75 +44,45 @@ var st=load();
 var S={surah:st.surah||1,qari:st.qari||'05',vol:st.vol!=null?st.vol:1,muted:!!st.muted,repeat:!!st.repeat,autoNext:!!st.autoNext};
 var audio=null,mode='idle',playing=false,dur=0,blobUrl=null,cacheReady=false;
 var Q=null,Qi=0,loadToken=0,watchdog=0;
-var quranViewOn=false,barWasVisible=false;
+var dlBusy=false,dlCancel=false;
 
+function $(id){return document.getElementById(id);}
+function lang(){try{return localStorage.getItem('nyala_lang')==='en'?'en':'id';}catch(e){return 'id';}}
+function L(a,b){return lang()==='en'?b:a;}
+function muted(){try{return localStorage.getItem('nyala_mute')==='1';}catch(e){return false;}}
+function idxGet(){try{var v=parseInt(localStorage.getItem('nyala_asma_idx_final'),10);return 0;}catch(e){return 0;}}
 function fmt(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);}
-function post(m){if(CH)try{CH.postMessage(m);}catch(e){}}
-function toast(m){
-  var b=document.getElementById('toasts');if(!b)return;
-  var t=document.createElement('div');t.className='toast gold';t.textContent=m;
+
+var AC=null;
+function beep(f,d,g){
+  if(muted())return;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    var o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime;
+    o.type='sine';o.frequency.value=f;
+    gn.gain.setValueAtTime(0.0001,t);
+    gn.gain.exponentialRampToValueAtTime(g||0.05,t+0.01);
+    gn.gain.exponentialRampToValueAtTime(0.0001,t+(d||0.07));
+    o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+(d||0.07)+0.02);
+  }catch(e){}
+}
+function tick(){beep(520,.05,.045);}
+function flipSnd(){beep(660,.06,.04);setTimeout(function(){beep(880,.07,.035);},70);}
+function chime(){beep(523.25,.16,.06);setTimeout(function(){beep(783.99,.2,.06);},110);}
+
+function toast(m,g){
+  var b=$('toasts');if(!b)return;
+  var t=document.createElement('div');t.className='toast'+(g?' gold':'');t.textContent=m;
   b.appendChild(t);while(b.children.length>3)b.removeChild(b.firstChild);
-  setTimeout(function(){t.classList.add('go');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},2600);
+  setTimeout(function(){t.classList.add('go');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},2800);
 }
+function say(m){var l=$('live');if(l)l.textContent=m;}
+function pulse(el){if(!el)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');}
 
-var css=document.createElement('style');
-css.textContent=''
-+'#nyalaPlayer{display:none!important}'
-+'#mbBar{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 20px));bottom:12px;z-index:9400;background:linear-gradient(160deg,#241c1f,#171314);border:1px solid rgba(229,199,134,.35);border-radius:18px;padding:12px 14px;box-shadow:0 18px 44px -18px rgba(0,0,0,.85),0 0 40px -20px rgba(183,110,121,.6);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#f2e4e6}'
-+'body.mb-hasnav #mbBar{bottom:82px}'
-+'#mbBar .r1{display:flex;align-items:center;gap:10px}'
-+'#mbBar .art{width:44px;height:44px;border-radius:12px;background:linear-gradient(140deg,#b76e79,#8f4f5b);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex:0 0 auto}'
-+'#mbBar .tt{flex:1;min-width:0}'
-+'#mbBar .t1{font-weight:800;font-size:.85rem;color:#e8c4c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-+'#mbBar .t2{font-size:.7rem;color:#8a6f74;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-+'#mbBar .mode{font-size:.6rem;font-weight:800;letter-spacing:.6px;border-radius:999px;padding:3px 8px;border:1px solid currentColor;flex:0 0 auto}'
-+'#mbBar .mode.off{color:#9fd08f}#mbBar .mode.stream{color:#8fc3d0}#mbBar .mode.fb{color:#e5c786}#mbBar .mode.idle{color:#8a6f74}'
-+'#mbBar .seek{width:100%;margin:8px 0 2px;accent-color:#b76e79;height:4px}'
-+'#mbBar .times{display:flex;justify-content:space-between;font-size:.66rem;color:#8a6f74;font-weight:700}'
-+'#mbBar .r2{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}'
-+'#mbBar button{border:1px solid rgba(212,165,165,.3);background:rgba(212,165,165,.08);color:#e8c4c8;border-radius:10px;padding:7px 10px;font-size:.78rem;font-weight:800;cursor:pointer;transition:.15s}'
-+'#mbBar button:hover{border-color:#e5c786;color:#e5c786}'
-+'#mbBar button.on{background:linear-gradient(120deg,#b76e79,#8f4f5b);color:#fff;border-color:#d4a5a5}'
-+'#mbBar button.play{background:linear-gradient(120deg,#e5c786,#c9a35c);color:#241a0c;border-color:transparent;min-width:44px}'
-+'#mbBar select{background:rgba(0,0,0,.35);color:#f2e4e6;border:1px solid rgba(212,165,165,.3);border-radius:10px;padding:6px 8px;font-size:.72rem;font-weight:700;max-width:130px}'
-+'#mbBar select option{background:#1e181a}'
-+'#mbBar .vol{width:70px;accent-color:#e5c786}'
-+'#mbBar .dl{position:relative;overflow:hidden}'
-+'#mbBar .dl .p{position:absolute;left:0;top:0;bottom:0;background:rgba(159,208,143,.25);width:0%}'
-+'#mbBar .dl span{position:relative}'
-+'#mbStatus{font-size:.68rem;color:#9fd08f;font-weight:700;margin-left:8px}';
-document.head.appendChild(css);
+var COLORS={tsabit:'var(--ok)',musytaq:'var(--info)',populer:'var(--warn)'};
 
-/* ---------- visibilitas bar: hanya di Taman Qur'an ---------- */
-function barShouldShow(){
-  if(!IS_TOP)return false;
-  var p=location.pathname||'';
-  if(/quran\.html$/i.test(p))return true;          /* quran berdiri sendiri */
-  if(/(dzikir|asma)\.html$/i.test(p))return false;  /* halaman spiritual lain */
-  return quranViewOn;                               /* index: hanya saat frame Qur'an aktif */
-}
-function syncBar(){
-  var bar=document.getElementById('mbBar');if(!bar)return;
-  var show=barShouldShow();
-  bar.style.display=show?'':'none';
-  bar.setAttribute('aria-hidden',show?'false':'true');
-  if(barWasVisible&&!show&&playing){
-    toast('🎧 Murottal tetap mengalun di latar belakang.');
-  }
-  if(!barWasVisible&&show&&playing){
-    toast('🕌 Murottal dilanjutkan: QS '+S.surah+' · '+NAMES[S.surah-1]);
-  }
-  barWasVisible=show;
-}
-function trackView(){
-  if(!IS_TOP)return;
-  function read(){var h=(location.hash||'').replace('#','');quranViewOn=(h==='quran');syncBar();}
-  quranViewOn=((location.hash||'').replace('#','')==='quran');
-  window.addEventListener('hashchange',read);
-  window.addEventListener('popstate',read);
-}
-
-/* ---------- Media Session (notifikasi sistem + kontrol lock-screen) ---------- */
+/* ---------- Media Session ---------- */
 function setMeta(){
   if(!('mediaSession' in navigator))return;
   try{
@@ -121,7 +90,7 @@ function setMeta(){
       title:'QS '+S.surah+' · '+NAMES[S.surah-1],
       artist:q(S.qari).name,
       album:'NYALA · Murottal',
-      artwork:[{src:'icon.png',sizes:'512x512',type:'image/png'},{src:'icon.png',sizes:'192x192',type:'image/png'}]
+      artwork:[{src:'icon.png',sizes:'512x512',type:'image/png'}]
     });
   }catch(e){}
 }
@@ -153,13 +122,13 @@ function ensureAudio(){
   audio.addEventListener('timeupdate',function(){
     dur=audio.duration||dur;
     var cur=audio.currentTime||0;
-    var sk=document.getElementById('mbSeek');if(sk&&document.activeElement!==sk)sk.value=dur?cur:0;
-    var c=document.getElementById('mbCur');if(c)c.textContent=fmt(cur);
-    var d=document.getElementById('mbDur');if(d)d.textContent=fmt(dur);
+    var sk=$('mbSeek');if(sk&&document.activeElement!==sk)sk.value=dur?cur:0;
+    var c=$('mbCur');if(c)c.textContent=fmt(cur);
+    var d=$('mbDur');if(d)d.textContent=fmt(dur);
     setState();
     post({t:'state',surah:S.surah,qari:S.qari,playing:playing,cur:cur,dur:dur,mode:mode});
   });
-  audio.addEventListener('loadedmetadata',function(){dur=audio.duration||0;var sk=document.getElementById('mbSeek');if(sk)sk.max=dur||100;var d=document.getElementById('mbDur');if(d)d.textContent=fmt(dur);});
+  audio.addEventListener('loadedmetadata',function(){dur=audio.duration||0;var sk=$('mbSeek');if(sk)sk.max=dur||100;var d=$('mbDur');if(d)d.textContent=fmt(dur);});
   audio.addEventListener('play',function(){playing=true;setState();paint();post({t:'state',surah:S.surah,qari:S.qari,playing:true,cur:audio.currentTime,dur:dur,mode:mode});});
   audio.addEventListener('pause',function(){playing=false;setState();paint();post({t:'state',surah:S.surah,qari:S.qari,playing:false,cur:audio.currentTime,dur:dur,mode:mode});});
   audio.addEventListener('ended',function(){
@@ -167,7 +136,7 @@ function ensureAudio(){
     if(S.repeat){audio.currentTime=0;play();return;}
     if(S.autoNext&&S.surah<114){start(S.surah+1,S.qari);return;}
     playing=false;setState();paint();
-    toast('✅ '+NAMES[S.surah-1]+' selesai dibacakan.');
+    toast('✅ '+NAMES[S.surah-1]+' '+L('selesai dibacakan.','finished.'));
     post({t:'state',surah:S.surah,qari:S.qari,playing:false,cur:0,dur:dur,mode:'idle'});
   });
   return audio;
@@ -222,7 +191,7 @@ function start(surah,qari){
   }else goNetwork();
   checkCache();
 }
-function play(){ensureAudio();var p=audio.play();if(p&&p.catch)p.catch(function(){toast('⚠️ Gagal memutar. Coba sumber lain atau unduh offline.');});}
+function play(){ensureAudio();var p=audio.play();if(p&&p.catch)p.catch(function(){toast('⚠️ '+L('Gagal memutar. Coba sumber lain atau unduh offline.','Playback failed. Try another source or download offline.'));});}
 function pause(){ensureAudio();audio.pause();}
 function toggle(){ensureAudio();if(playing)pause();else play();}
 function checkCache(){
@@ -230,36 +199,116 @@ function checkCache(){
   if(!window.caches){paint();return;}
   caches.open(AUDIO_CACHE).then(function(c){return c.match(cacheKey(S.surah,S.qari));}).then(function(h){cacheReady=!!h;paint();}).catch(function(){paint();});
 }
+
+/* ---------- UNDUH OFFLINE via Service Worker (bebas CORS halaman) ---------- */
+function swReady(){return (navigator.serviceWorker&&navigator.serviceWorker.controller)?Promise.resolve(navigator.serviceWorker):
+  (navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(function(r){return navigator.serviceWorker.controller?navigator.serviceWorker:null;}):Promise.resolve(null));}
+
+function downloadViaSW(url,id){
+  return new Promise(function(resolve,reject){
+    swReady().then(function(sw){
+      if(!sw){reject(new Error('no-sw'));return;}
+      var handler=function(e){
+        var d=e.data||{};
+        if(d.type!=='CACHE_PROGRESS'||d.id!==id)return;
+        if(typeof d.p==='number'&&d.p>=0&&d.p<100)onProgress(d.p);
+        if(d.p===100){cleanup();resolve();}
+        if(d.p===-1){cleanup();reject(new Error('sw-fail'));}
+      };
+      var cleanup=function(){try{navigator.serviceWorker.removeEventListener('message',handler);}catch(e){}};
+      navigator.serviceWorker.addEventListener('message',handler);
+      try{navigator.serviceWorker.controller.postMessage({type:'CACHE_AUDIO',url:url,id:id});}
+      catch(e){cleanup();reject(e);}
+      setTimeout(function(){cleanup();reject(new Error('timeout'));},120000);
+    }).catch(function(e){reject(e);});
+  });
+}
+
+function onProgress(p){
+  var btn=$('mbDl');if(!btn)return;
+  var bar=btn.querySelector('.p');if(bar)bar.style.width=Math.max(0,Math.min(100,p))+'%';
+  var lab=btn.querySelector('span:last-child');if(lab)lab.textContent='⏳ '+p+'%';
+}
+
 function download(){
-  var e=q(S.qari).ed;
-  if(!e){toast('ℹ️ Qori ini belum mendukung unduh offline. Pilih Al-Afasi/Husary/Ajamy/Ayyoub/Muaiqly.');return;}
-  var url='https://cdn.islamic.network/quran/audio-surah/128/'+e+'/'+S.surah+'.mp3';
-  var btn=document.getElementById('mbDl');if(btn)btn.dataset.busy='1';
-  fetch(url,{mode:'cors'}).then(function(r){
-    if(!r.ok)throw 0;
+  if(dlBusy){ // tap kedua = batalkan
+    dlCancel=true;
+    toast(L('⏹ Membatalkan unduhan…','⏹ Cancelling download…'));
+    return;
+  }
+  var key=cacheKey(S.surah,S.qari);
+  var btn=$('mbDl');
+  function setBtn(label,pct){
+    if(!btn)return;
+    var bar=btn.querySelector('.p');if(bar)bar.style.width=(pct!=null?pct:0)+'%';
+    var lab=btn.querySelector('span:last-child');if(lab)lab.textContent=label;
+  }
+  // sudah offline?
+  if(window.caches){
+    caches.open(AUDIO_CACHE).then(function(c){return c.match(key);}).then(function(hit){
+      if(hit){cacheReady=true;paint();toast(L('✅ Surah ini sudah tersimpan offline.','✅ This surah is already saved offline.'),true);return;}
+      beginDownload(key,btn,setBtn);
+    }).catch(function(){beginDownload(key,btn,setBtn);});
+  }else beginDownload(key,btn,setBtn);
+}
+
+function beginDownload(key,btn,setBtn){
+  dlBusy=true;dlCancel=false;
+  setBtn('⏳ 0%',0);
+  if(btn)btn.dataset.busy='1';
+
+  function finish(ok,msg){
+    dlBusy=false;
+    if(btn)delete btn.dataset.busy;
+    if(ok){cacheReady=true;paint();setBtn(L('✅ Offline','✅ Offline'),100);toast(msg,true);}
+    else{setBtn(L('⬇ Offline','⬇ Offline'),0);if(msg)toast(msg);}
+  }
+
+  // jalur utama: via SW (bebas CORS)
+  downloadViaSW(key,'dl-'+S.surah+'-'+S.qari).then(function(){
+    if(dlCancel){ // batalkan: bersihkan cache yang setengah jadi
+      caches.open(AUDIO_CACHE).then(function(c){return c.delete(key);}).catch(function(){});
+      finish(false,L('Unduhan dibatalkan.','Download cancelled.'));
+      dlCancel=false;return;
+    }
+    finish(true,L('✅ '+NAMES[S.surah-1]+' tersimpan untuk offline.','✅ '+NAMES[S.surah-1]+' saved for offline.'));
+  }).catch(function(err){
+    if(dlCancel){dlCancel=false;finish(false,L('Unduhan dibatalkan.','Download cancelled.'));return;}
+    // fallback: fetch langsung (akan gagal bila CORS, tapi dicoba)
+    fallbackDirect(key,btn,setBtn,finish);
+  });
+}
+
+function fallbackDirect(key,btn,setBtn,finish){
+  if(typeof fetch==='undefined'){finish(false,L('⚠️ Gagal mengunduh. Pastikan online.','⚠️ Download failed. Make sure you are online.'));return;}
+  fetch(key,{mode:'cors'}).then(function(r){
+    if(!r.ok)throw new Error('http '+r.status);
     var total=+(r.headers.get('Content-Length')||0),got=0,chunks=[];
     var reader=r.body.getReader();
     function pump(){
+      if(dlCancel){finish(false,L('Unduhan dibatalkan.','Download cancelled.'));return;}
       return reader.read().then(function(res){
         if(res.done){
           var blob=new Blob(chunks,{type:'audio/mpeg'});
           return caches.open(AUDIO_CACHE).then(function(c){
-            return c.put(cacheKey(S.surah,S.qari),new Response(blob,{headers:{'Content-Type':'audio/mpeg','Content-Length':String(blob.size)}}));
-          }).then(function(){cacheReady=true;toast('✅ '+NAMES[S.surah-1]+' tersimpan untuk offline.');paint();});
+            return c.put(key,new Response(blob,{headers:{'Content-Type':'audio/mpeg','Content-Length':String(blob.size)}}));
+          }).then(function(){finish(true,L('✅ '+NAMES[S.surah-1]+' tersimpan untuk offline.','✅ '+NAMES[S.surah-1]+' saved for offline.'));});
         }
         chunks.push(res.value);got+=res.value.length;
-        if(btn){var p=btn.querySelector('.p');if(p)p.style.width=(total?Math.round(got/total*100):50)+'%';var s=btn.querySelector('span');if(s)s.textContent='⬇ '+(got/1048576).toFixed(1)+'MB';}
+        if(total)setBtn('⏳ '+Math.round(got/total*100)+'%',Math.round(got/total*100));
         return pump();
       });
     }
     return pump();
-  }).catch(function(){toast('⚠️ Gagal mengunduh. Pastikan online.');}).then(function(){if(btn)delete btn.dataset.busy;paint();});
+  }).catch(function(){
+    finish(false,L('⚠️ Server memblokir unduhan langsung. Coba lagi saat online; jika masih gagal, perbarui Service Worker (tutup & buka ulang aplikasi).','⚠️ Server blocked direct download. Retry online; if it still fails, refresh the Service Worker (close & reopen the app).'));
+  });
 }
 
 /* ---------- UI bar ---------- */
 function buildBar(){
-  if(document.getElementById('mbBar'))return;
-  if(document.getElementById('nyalaFrameWrap'))document.body.classList.add('mb-hasnav');
+  if($('mbBar'))return;
+  if($('nyalaFrameWrap'))document.body.classList.add('mb-hasnav');
   var bar=document.createElement('div');bar.id='mbBar';
   bar.innerHTML=''
   +'<div class="r1"><div class="art">🕌</div><div class="tt"><div class="t1" id="mbT1"></div><div class="t2" id="mbT2"></div></div><span class="mode idle" id="mbMode">SIAP</span></div>'
@@ -278,59 +327,58 @@ function buildBar(){
   +'<button id="mbMute" type="button" aria-label="Bisukan">🔔</button>'
   +'</div>';
   document.body.appendChild(bar);
-  var ss=document.getElementById('mbSurah');
+  var ss=$('mbSurah');
   for(var i=1;i<=114;i++){var o=document.createElement('option');o.value=i;o.textContent=i+'. '+NAMES[i-1];ss.appendChild(o);}
-  var qq=document.getElementById('mbQari');
+  var qq=$('mbQari');
   for(var k in QARI){var o2=document.createElement('option');o2.value=k;o2.textContent=QARI[k].name;qq.appendChild(o2);}
   ss.addEventListener('change',function(){start(+this.value,S.qari);});
   qq.addEventListener('change',function(){start(S.surah,this.value);});
-  document.getElementById('mbPlay').addEventListener('click',toggle);
-  document.getElementById('mbPrev').addEventListener('click',function(){start(Math.max(1,S.surah-1),S.qari);});
-  document.getElementById('mbNext').addEventListener('click',function(){start(Math.min(114,S.surah+1),S.qari);});
-  document.getElementById('mbRepeat').addEventListener('click',function(){S.repeat=!S.repeat;save({repeat:S.repeat});paint();});
-  document.getElementById('mbAuto').addEventListener('click',function(){S.autoNext=!S.autoNext;save({autoNext:S.autoNext});paint();});
-  document.getElementById('mbDl').addEventListener('click',download);
-  document.getElementById('mbVol').addEventListener('input',function(){S.vol=+this.value;save({vol:S.vol});if(audio){audio.volume=S.vol;audio.muted=false;S.muted=false;save({muted:false});}paint();});
-  document.getElementById('mbMute').addEventListener('click',function(){S.muted=!S.muted;save({muted:S.muted});if(audio)audio.muted=S.muted;paint();});
-  var sk=document.getElementById('mbSeek');
+  $('mbPlay').addEventListener('click',toggle);
+  $('mbPrev').addEventListener('click',function(){start(Math.max(1,S.surah-1),S.qari);});
+  $('mbNext').addEventListener('click',function(){start(Math.min(114,S.surah+1),S.qari);});
+  $('mbRepeat').addEventListener('click',function(){S.repeat=!S.repeat;save({repeat:S.repeat});paint();});
+  $('mbAuto').addEventListener('click',function(){S.autoNext=!S.autoNext;save({autoNext:S.autoNext});paint();});
+  $('mbDl').addEventListener('click',download);
+  $('mbVol').addEventListener('input',function(){S.vol=+this.value;save({vol:S.vol});if(audio){audio.volume=S.vol;audio.muted=false;S.muted=false;save({muted:false});}paint();});
+  $('mbMute').addEventListener('click',function(){S.muted=!S.muted;save({muted:S.muted});if(audio)audio.muted=S.muted;paint();});
+  var sk=$('mbSeek');
   sk.addEventListener('input',function(){if(audio&&dur)audio.currentTime=(+this.value/dur)*dur;});
   paint();
-  syncBar();
 }
 function paint(){
-  var bar=document.getElementById('mbBar');if(!bar)return;
-  var ss=document.getElementById('mbSurah'),qq=document.getElementById('mbQari');
+  var bar=$('mbBar');if(!bar)return;
+  var ss=$('mbSurah'),qq=$('mbQari');
   if(ss)ss.value=String(S.surah);if(qq)qq.value=S.qari;
-  document.getElementById('mbT1').textContent='QS '+S.surah+' · '+NAMES[S.surah-1];
-  document.getElementById('mbT2').textContent=q(S.qari).name+(cacheReady?' · siap offline':'');
-  var m=document.getElementById('mbMode');
+  $('mbT1').textContent='QS '+S.surah+' · '+NAMES[S.surah-1];
+  $('mbT2').textContent=q(S.qari).name+(cacheReady?' · '+L('siap offline','offline ready'):'');
+  var m=$('mbMode');
   m.className='mode '+(mode==='off'?'off':mode==='fb'?'fb':mode==='stream'?'stream':'idle');
   m.textContent=mode==='off'?'OFFLINE':mode==='fb'?'PER-AYAT':mode==='stream'?'STREAM':'SIAP';
-  document.getElementById('mbPlay').textContent=playing?'⏸':'▶';
-  document.getElementById('mbRepeat').classList.toggle('on',S.repeat);
-  document.getElementById('mbAuto').classList.toggle('on',S.autoNext);
-  document.getElementById('mbMute').textContent=S.muted?'🔕':'🔔';
-  var dl=document.getElementById('mbDl');
+  $('mbPlay').textContent=playing?'⏸':'▶';
+  $('mbRepeat').classList.toggle('on',S.repeat);
+  $('mbAuto').classList.toggle('on',S.autoNext);
+  $('mbMute').textContent=S.muted?'🔕':'🔔';
+  var sk=$('mbSeek');if(dur)sk.max=dur;
+  var dl=$('mbDl');
   if(dl&&!dl.dataset.busy){
     dl.querySelector('.p').style.width=cacheReady?'100%':'0%';
-    dl.querySelector('span:last-child').textContent=cacheReady?'✅ Offline':'⬇ Offline';
+    dl.querySelector('span:last-child').textContent=cacheReady?L('✅ Offline','✅ Offline'):L('⬇ Offline','⬇ Offline');
   }
-  document.getElementById('mbVol').value=S.vol;
+  $('mbVol').value=S.vol;
 }
 
 /* ---------- koordinasi iframe & player lama ---------- */
 function stopLegacy(){
   document.querySelectorAll('audio').forEach(function(a){if(a!==audio){try{a.pause();}catch(e){}}});
-  var s=document.getElementById('seqStop');if(s)s.click();
-  var b=document.getElementById('btnSendiri');if(b)b.click();
+  var s=$('seqStop');if(s)s.click();
+  var b=$('btnSendiri');if(b)b.click();
 }
 function wireRemote(){
-  post({t:'view-on'});
-  var ps=document.getElementById('playSurahBtn');
+  var ps=$('playSurahBtn');
   if(ps){
     ps.addEventListener('click',function(e){
       e.stopImmediatePropagation();e.preventDefault();
-      var ss=document.getElementById('surahSelect'),qq=document.getElementById('qariSelect');
+      var ss=$('surahSelect'),qq=$('qariSelect');
       post({t:'play',surah:ss?+ss.value:1,qari:qq?qq.value:'05'});
     },true);
     var stt=document.createElement('span');stt.id='mbStatus';ps.parentNode.insertBefore(stt,ps.nextSibling);
@@ -339,32 +387,40 @@ function wireRemote(){
     if(e.target&&e.target.tagName==='AUDIO'&&e.target!==audio)post({t:'pause'});
   },true);
 }
+function post(m){if(CH)try{CH.postMessage(m);}catch(e){}}
 if(CH){
   CH.onmessage=function(e){
     var m=e.data||{};
     if(IS_TOP){
-      if(m.t==='play'){quranViewOn=true;syncBar();start(m.surah||1,m.qari||'05');}
-      else if(m.t==='view-on'){quranViewOn=true;syncBar();}
+      if(m.t==='play')start(m.surah||1,m.qari||'05');
       else if(m.t==='pause')pause();
       else if(m.t==='toggle')toggle();
     }else{
       if(m.t==='state'){
-        var s=document.getElementById('mbStatus');
-        if(s)s.textContent=m.playing?('● Latar belakang: '+fmt(m.cur)+' / '+fmt(m.dur)):'';
+        var s=$('mbStatus');
+        if(s)s.textContent=m.playing?('● '+L('Latar belakang','Background')+': '+fmt(m.cur)+' / '+fmt(m.dur)):'';
       }else if(m.t==='stop-legacy')stopLegacy();
     }
   };
 }
 
+/* ---------- panduan singkat (opsional, pertama kali) ---------- */
+function guideHTML(){
+  return '<h5>🎧 '+L('Murottal latar belakang','Background murottal')+'</h5>'
+  +'<p>'+L('Satu file surah utuh diputar sehingga tetap berjalan saat layar mati atau pindah tab. Kontrol muncul di notifikasi media.','One full-surah file plays so it keeps running with the screen off or in other tabs. Controls appear in the media notification.')+'</p>'
+  +'<h5>⬇️ '+L('Offline','Offline')+'</h5>'
+  +'<p>'+L('Tap "⬇ Offline" untuk menyimpan surah ke HP. Setelah ✅, surah bisa diputar tanpa internet. Tap lagi saat mengunduh untuk membatalkan.','Tap "⬇ Offline" to save the surah to your phone. After ✅, it plays without internet. Tap again while downloading to cancel.')+'</p>';
+}
+
+/* ---------- init ---------- */
 function init(){
-  if(IS_TOP){
-    trackView();
-    buildBar();
-    ensureAudio();setMeta();setState();checkCache();
-  }else{
-    wireRemote();
+  if(IS_TOP){buildBar();ensureAudio();setMeta();setState();checkCache();}
+  else wireRemote();
+  window.addEventListener('storage',function(e){if(e.key===LS||e.key==='nyala_lang'||e.key==='nyala_mute'){var n=load();S.surah=n.surah||S.surah;S.qari=n.qari||S.qari;S.repeat=!!n.repeat;S.autoNext=!!n.autoNext;S.muted=!!n.muted;S.vol=n.vol!=null?n.vol:S.vol;paint();}});
+  // pastikan SW terkontrol sebelum unduh pertama
+  if(navigator.serviceWorker&&!navigator.serviceWorker.controller){
+    navigator.serviceWorker.addEventListener('controllerchange',function(){checkCache();},{once:true});
   }
-  window.addEventListener('storage',function(e){if(e.key===LS){var n=load();S.surah=n.surah||S.surah;S.qari=n.qari||S.qari;S.repeat=!!n.repeat;S.autoNext=!!n.autoNext;S.muted=!!n.muted;S.vol=n.vol!=null?n.vol:S.vol;paint();}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
