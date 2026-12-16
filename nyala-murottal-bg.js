@@ -1,6 +1,5 @@
-/* nyala-murottal-bg.js v7 — PEMUTAR KEMBALI TERLIHAT (stylesheet dipulihkan + gaya
-   kritis inline agar bar tidak mungkin tertutup overlay iframe), unduh offline tetap
-   via SW v129 (cors -> opaque). Bar, kartu media, notifikasi, fallback per-ayat utuh.
+/* nyala-murottal-bg.js v8 — Bar pemutar HANYA di Menu Qur'an; audio tetap hidup di
+   menu lain (kontrol via kartu media/notifikasi). Unduh offline via SW v129 tetap.
    Privacy: cache nyala-audio-v1 + key nyala_mb_*; tidak menyentuh nyala_v1. */
 (function(){
 'use strict';
@@ -46,6 +45,7 @@ var S={surah:st.surah||1,qari:st.qari||'05',vol:st.vol!=null?st.vol:1,muted:!!st
 var audio=null,mode='idle',playing=false,dur=0,blobUrl=null,cacheReady=false;
 var Q=null,Qi=0,loadToken=0,watchdog=0;
 var dlBusy=false,dlCancel=false;
+var barVisible=null;
 
 function $(id){try{return document.getElementById(id);}catch(e){return null;}}
 function lang(){try{return localStorage.getItem('nyala_lang')==='en'?'en':'id';}catch(e){return 'id';}}
@@ -54,7 +54,25 @@ function muted(){try{return localStorage.getItem('nyala_mute')==='1';}catch(e){r
 function fmt(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);}
 function post(m){if(CH)try{CH.postMessage(m);}catch(e){}}
 
-/* ---------- STYLESET PEMUTAR (DIPULIHKAN di v7) ---------- */
+/* ---------- VISIBILITAS: bar hanya untuk Menu Qur'an ---------- */
+function viewPage(){
+  try{
+    var wrap=$('nyalaFrameWrap');
+    if(!wrap)return /quran\.html$/i.test(location.pathname)?'quran':'other';
+    return ((location.hash||'').replace('#',''))||'none';
+  }catch(e){return 'none';}
+}
+function syncBarVisibility(){
+  var bar=$('mbBar');if(!bar)return;
+  var show=(viewPage()==='quran');
+  if(barVisible===show)return;
+  var was=barVisible;barVisible=show;
+  bar.style.display=show?'block':'none';
+  if(was===true&&!show&&playing)toast(L('🎧 Murottal tetap mengalun di latar belakang.','🎧 Murottal keeps playing in the background.'));
+  if(was===false&&show&&playing)toast(L('🕌 Murottal dilanjutkan: QS '+S.surah+' · '+NAMES[S.surah-1],'🕌 Murottal resumed: QS '+S.surah+' · '+NAMES[S.surah-1]));
+}
+
+/* ---------- STYLESET PEMUTAR ---------- */
 function injectCSS(){
   try{
     if($('mbStyle'))return;
@@ -104,7 +122,6 @@ function beep(f,d,g){
     o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+(d||0.07)+0.02);
   }catch(e){}
 }
-function tick(){beep(520,.05,.045);}
 function chime(){beep(523.25,.16,.06);setTimeout(function(){beep(783.99,.2,.06);},110);}
 
 function toast(m,g){
@@ -115,7 +132,6 @@ function toast(m,g){
     setTimeout(function(){try{t.classList.add('go');}catch(e){}setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},2800);
   }catch(e){}
 }
-function pulse(el){if(!el)return;try{el.classList.remove('mb-pulse');void el.offsetWidth;el.classList.add('mb-pulse');}catch(e){}}
 
 /* ---------- Media Session ---------- */
 function setMeta(){
@@ -165,7 +181,7 @@ function ensureAudio(){
       post({t:'state',surah:S.surah,qari:S.qari,playing:playing,cur:cur,dur:dur,mode:mode});
     });
     audio.addEventListener('loadedmetadata',function(){dur=audio.duration||0;var sk=$('mbSeek');if(sk)sk.max=dur||100;var d=$('mbDur');if(d)d.textContent=fmt(dur);});
-    audio.addEventListener('play',function(){playing=true;setState();paint();post({t:'state',surah:S.surah,qari:S.qari,playing:true,cur:audio.currentTime,dur:dur,mode:mode});});
+    audio.addEventListener('play',function(){playing=true;setState();paint();syncBarVisibility();post({t:'state',surah:S.surah,qari:S.qari,playing:true,cur:audio.currentTime,dur:dur,mode:mode});});
     audio.addEventListener('pause',function(){playing=false;setState();paint();post({t:'state',surah:S.surah,qari:S.qari,playing:false,cur:audio.currentTime,dur:dur,mode:mode});});
     audio.addEventListener('ended',function(){
       if(mode==='fb'){Qi++;playItem();return;}
@@ -227,6 +243,7 @@ function start(surah,qari){
     }).catch(goNetwork);
   }else goNetwork();
   checkCache();
+  syncBarVisibility();
 }
 function play(){if(!ensureAudio())return;var p=audio.play();if(p&&p.catch)p.catch(function(){toast('⚠️ '+L('Gagal memutar. Coba sumber lain atau unduh offline.','Playback failed. Try another source or download offline.'));});}
 function pause(){if(audio)try{audio.pause();}catch(e){}}
@@ -336,14 +353,13 @@ function fallbackDirect(key,btn,finish){
   });
 }
 
-/* ---------- UI bar (isi sama persis dengan yang harus tetap ada) ---------- */
+/* ---------- UI bar ---------- */
 function buildBar(){
   if($('mbBar'))return;
   try{
     var hasNav=!!$('nyalaFrameWrap');
     if(hasNav)document.body.classList.add('mb-hasnav');
     var bar=document.createElement('div');bar.id='mbBar';
-    /* gaya kritis inline: bar TIDAK BISA lagi menjadi tak terlihat walau CSS gagal */
     bar.style.position='fixed';
     bar.style.left='50%';
     bar.style.transform='translateX(-50%)';
@@ -391,6 +407,7 @@ function buildBar(){
     var sk=$('mbSeek');if(sk)sk.addEventListener('input',function(){if(audio&&dur)audio.currentTime=(+this.value/dur)*dur;});
   }catch(e){}
   paint();
+  syncBarVisibility();
 }
 function paint(){
   try{
@@ -447,7 +464,7 @@ if(CH){
   CH.onmessage=function(e){
     var m=e.data||{};
     if(IS_TOP){
-      if(m.t==='play')start(m.surah||1,m.qari||'05');
+      if(m.t==='play'){start(m.surah||1,m.qari||'05');syncBarVisibility();}
       else if(m.t==='pause')pause();
       else if(m.t==='toggle')toggle();
     }else{
@@ -461,9 +478,15 @@ if(CH){
 
 function init(){
   try{
-    injectCSS();               /* v7: stylesheet pemutar DIPULIHKAN, sebelum bar dibuat */
-    if(IS_TOP){buildBar();ensureAudio();setMeta();setState();checkCache();}
-    else{wireRemote();}
+    injectCSS();
+    if(IS_TOP){
+      buildBar();ensureAudio();setMeta();setState();checkCache();
+      window.addEventListener('hashchange',function(){syncBarVisibility();});
+      window.addEventListener('popstate',function(){syncBarVisibility();});
+      setInterval(function(){try{syncBarVisibility();}catch(e){}},1000);
+    }else{
+      wireRemote();
+    }
     window.addEventListener('storage',function(e){
       if(e.key===LS||e.key==='nyala_lang'||e.key==='nyala_mute'){
         var n=load();S.surah=n.surah||S.surah;S.qari=n.qari||S.qari;S.repeat=!!n.repeat;S.autoNext=!!n.autoNext;S.muted=!!n.muted;S.vol=n.vol!=null?n.vol:S.vol;paint();
