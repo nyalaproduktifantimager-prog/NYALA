@@ -1,6 +1,7 @@
-/* sw.js v128 — shell offline + cache audio murottal dengan Range (206)
-   + handler CACHE_AUDIO lintas-origin via SW (menghindari blokir CORS halaman). */
-var VERSION="nyala-v128";
+/* sw.js v129 — shell offline + cache audio dengan Range(206) + CACHE_AUDIO tahan-CORS.
+   Unduhan mencoba cors dulu (bisa seek); bila ditolak server, jatuh ke no-cors opaque
+   (tidak bisa diblokir CORS) dan tetap tersimpan + bisa diputar offline. */
+var VERSION="nyala-v129";
 var AUDIO_CACHE="nyala-audio-v1";
 var SHELL=["./","./index.html","./app.js","./styles.css","./nyala-announce.js","./announce.json","./changelog.json"];
 
@@ -21,34 +22,35 @@ self.addEventListener("message",function(e){
     self.registration.showNotification(d.title||"NYALA",{body:d.body||"",icon:"icon.png",badge:"icon.png",tag:d.tag||"nyala"});
   }
   if(d.type==="CACHE_AUDIO"){
-    var url=d.url, id=d.id||url, client=e.source;
+    var url=d.url,id=d.id||url,client=e.source;
     function post(p){try{if(client&&client.postMessage)client.postMessage({type:"CACHE_PROGRESS",id:id,p:p});}catch(err){}}
     e.waitUntil((async function(){
       try{
-        var existing=await caches.open(AUDIO_CACHE).then(function(c){return c.match(url);});
+        var c=await caches.open(AUDIO_CACHE);
+        var existing=await c.match(url);
         if(existing){post(100);return;}
-        var res=await fetch(url,{cache:"no-store"}); // SW fetch: tidak diblokir CORS halaman
-        if(!res||!res.ok)throw new Error("HTTP "+(res&&res.status));
-        var total=parseInt(res.headers.get("Content-Length")||"0",10)||0;
-        var reader=res.body&&res.body.getReader?res.body.getReader():null;
-        var chunks=[], got=0;
-        if(reader){
-          for(;;){
-            var step=await reader.read();
-            if(step.done)break;
-            chunks.push(step.value); got+=step.value.length;
-            if(total)post(Math.min(99,Math.round(got/total*100)));
+        var res=null;
+        try{res=await fetch(url,{cache:"no-store"});}catch(err){res=null;}
+        if(res&&res.ok&&res.type==="cors"){
+          var total=parseInt(res.headers.get("Content-Length")||"0",10)||0;
+          var reader=(res.body&&res.body.getReader)?res.body.getReader():null;
+          if(reader){
+            var chunks=[],got=0;
+            for(;;){var st=await reader.read();if(st.done)break;chunks.push(st.value);got+=st.value.length;if(total)post(Math.min(99,Math.round(got/total*100)));}
+            var blob=new Blob(chunks,{type:res.headers.get("Content-Type")||"audio/mpeg"});
+            await c.put(url,new Response(blob,{headers:{"Content-Type":blob.type,"Content-Length":String(blob.size),"Accept-Ranges":"bytes"}}));
+          }else{
+            var buf=await res.arrayBuffer();
+            await c.put(url,new Response(buf,{headers:{"Content-Type":res.headers.get("Content-Type")||"audio/mpeg","Accept-Ranges":"bytes"}}));
           }
-          var blob=new Blob(chunks,{type:res.headers.get("Content-Type")||"audio/mpeg"});
-          await caches.open(AUDIO_CACHE).then(function(c){return c.put(url,new Response(blob,{headers:{'Content-Type':blob.type,'Content-Length':String(blob.size)}}));});
-        }else{
-          var buf=await res.arrayBuffer();
-          await caches.open(AUDIO_CACHE).then(function(c){return c.put(url,new Response(buf,{headers:{'Content-Type':res.headers.get("Content-Type")||"audio/mpeg"}}));});
+          post(100);return;
         }
+        /* CORS ditolak / non-cors: opaque no-cors => selalu diizinkan browser */
+        var op=await fetch(url,{mode:"no-cors",cache:"no-store"});
+        if(!op||op.type!=="opaque")throw new Error("opaque-fail");
+        await c.put(url,op);
         post(100);
-      }catch(err){
-        post(-1);
-      }
+      }catch(err){post(-1);}
     })());
   }
 });
@@ -84,12 +86,15 @@ function serveAudio(req){
   var key=req.url.split("#")[0];
   return caches.open(AUDIO_CACHE).then(function(cache){
     return cache.match(key).then(function(cached){
-      if(cached)return deliverCached(cached,req);
-      return fetch(key,{mode:"cors"}).then(function(netRes){
+      if(cached){
+        if(cached.type==="opaque")return cached; /* opaque: sajikan utuh, media tetap putar */
+        return deliverCached(cached,req);
+      }
+      return fetch(key).then(function(netRes){
         if(!netRes||!netRes.ok)return netRes;
-        var copy=netRes.clone();cache.put(key,copy).catch(function(){});
-        return deliverCached(netRes,req);
-      }).catch(function(){return cache.match(key).then(function(h){return h?deliverCached(h,req):new Response("",{status:503,statusText:"Offline"});});});
+        if(netRes.type==="cors"){var copy=netRes.clone();cache.put(key,copy).catch(function(){});}
+        return netRes;
+      }).catch(function(){return new Response("",{status:503,statusText:"Offline"});});
     });
   });
 }
