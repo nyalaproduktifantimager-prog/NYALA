@@ -827,11 +827,30 @@ html.lite .reveal{transition:opacity .25s ease !important;}
   window.addEventListener('storage',function(e){if(e.key==='nyala_lang')paintContrib();});
 })();
 </script>
-  <!-- ... script lain ... -->
-<script src="nyala-journal.js?v=2" defer></script>
-
+    <!-- ... script lain ... -->
 <!-- TAMBAHKAN BARIS INI -->
 <script src="nyala-announce.js" defer></script>
 <script src="nyala-murottal-bg.js" defer></script>
+<script>
+/* Jaring pengaman: buang kartu kembar identik bila suatu modul tak sengaja double-inject */
+(function(){
+  'use strict';
+  function sig(el){try{return (el.textContent||'').replace(/\s+/g,' ').trim().slice(0,60);}catch(e){return '';}}
+  function dedupe(){
+    try{
+      var seen={},cs=document.querySelectorAll('main .card, body > .card, #laporan .card');
+      for(var i=0;i<cs.length;i++){
+        var s=sig(cs[i]);
+        if(!s)continue;
+        if(seen[s]){cs[i].remove();}
+        else seen[s]=1;
+      }
+    }catch(e){}
+  }
+  function run(){dedupe();setTimeout(dedupe,800);setTimeout(dedupe,2500);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+  window.addEventListener('load',dedupe);
+})();
+</script>
 </body>
 </html>
