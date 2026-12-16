@@ -1,9 +1,22 @@
-/* sw.js v129 — shell offline + cache audio dengan Range(206) + CACHE_AUDIO tahan-CORS.
-   Unduhan mencoba cors dulu (bisa seek); bila ditolak server, jatuh ke no-cors opaque
-   (tidak bisa diblokir CORS) dan tetap tersimpan + bisa diputar offline. */
-var VERSION="nyala-v129";
+/* sw.js v130 — SHELL diperluas ke seluruh halaman/modul/JSON inti sehingga NYALA
+   berfungsi offline setelah sekali kunjungan online. Logika fetch/Range/CACHE_AUDIO
+   sama persis v129. */
+var VERSION="nyala-v130";
 var AUDIO_CACHE="nyala-audio-v1";
-var SHELL=["./","./index.html","./app.js","./styles.css","./nyala-announce.js","./announce.json","./changelog.json"];
+var SHELL=[
+"./","./index.html","./app.js","./styles.css",
+"./quran.html","./dzikir.html","./asma.html","./privacy.html",
+"./manifest.webmanifest","./icon.png","./logo-wfh.svg","./logo-wfh.png",
+"./nyala-i18n.js","./nyala-nav.js","./nyala-reminders.js","./nyala-empathy.js",
+"./nyala-battery.js","./nyala-monthly.js","./nyala-badge.js","./nyala-feedback.js",
+"./nyala-journal.js","./nyala-local-stats.js","./nyala-dzikir-report.js",
+"./nyala-announce.js","./nyala-murottal-bg.js","./nyala-focus-notif.js",
+"./nyala-splash-fast.js","./nyala-hafalan.js","./nyala-hafalan-ayat.js",
+"./nyala-verses-en.js","./nyala-en-content.js","./nyala-content-en.js",
+"./nyala-asma-deck.js","./nyala-asma.json",
+"./quran-uthmani.json","./id.indonesian.json","./en.pickthall.json",
+"./announce.json","./changelog.json"
+];
 
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){
@@ -45,7 +58,6 @@ self.addEventListener("message",function(e){
           }
           post(100);return;
         }
-        /* CORS ditolak / non-cors: opaque no-cors => selalu diizinkan browser */
         var op=await fetch(url,{mode:"no-cors",cache:"no-store"});
         if(!op||op.type!=="opaque")throw new Error("opaque-fail");
         await c.put(url,op);
@@ -87,7 +99,7 @@ function serveAudio(req){
   return caches.open(AUDIO_CACHE).then(function(cache){
     return cache.match(key).then(function(cached){
       if(cached){
-        if(cached.type==="opaque")return cached; /* opaque: sajikan utuh, media tetap putar */
+        if(cached.type==="opaque")return cached;
         return deliverCached(cached,req);
       }
       return fetch(key).then(function(netRes){
