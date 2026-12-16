@@ -1,6 +1,7 @@
-/* nyala-murottal-bg.js v6 — unduh offline tahan-CORS via SW (cors -> opaque fallback),
-   pemutaran entri cache opaque, probe SW 6 detik, pesan kegagalan yang actionable.
-   Bar pemutar & seluruh fitur v5 TIDAK diubah. Privacy: cache nyala-audio-v1 + key nyala_mb_*. */
+/* nyala-murottal-bg.js v7 — PEMUTAR KEMBALI TERLIHAT (stylesheet dipulihkan + gaya
+   kritis inline agar bar tidak mungkin tertutup overlay iframe), unduh offline tetap
+   via SW v129 (cors -> opaque). Bar, kartu media, notifikasi, fallback per-ayat utuh.
+   Privacy: cache nyala-audio-v1 + key nyala_mb_*; tidak menyentuh nyala_v1. */
 (function(){
 'use strict';
 if(window.__nyalaMB)return;window.__nyalaMB=true;
@@ -53,6 +54,42 @@ function muted(){try{return localStorage.getItem('nyala_mute')==='1';}catch(e){r
 function fmt(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);}
 function post(m){if(CH)try{CH.postMessage(m);}catch(e){}}
 
+/* ---------- STYLESET PEMUTAR (DIPULIHKAN di v7) ---------- */
+function injectCSS(){
+  try{
+    if($('mbStyle'))return;
+    var css=document.createElement('style');css.id='mbStyle';
+    css.textContent=''
+    +'#nyalaPlayer{display:none!important}'
+    +'#mbBar{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 20px));bottom:12px;z-index:9400;background:linear-gradient(160deg,#241c1f,#171314);border:1px solid rgba(229,199,134,.35);border-radius:18px;padding:12px 14px;box-shadow:0 18px 44px -18px rgba(0,0,0,.85),0 0 40px -20px rgba(183,110,121,.6);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#f2e4e6;display:block}'
+    +'body.mb-hasnav #mbBar{bottom:82px}'
+    +'#mbBar .r1{display:flex;align-items:center;gap:10px}'
+    +'#mbBar .art{width:44px;height:44px;border-radius:12px;background:linear-gradient(140deg,#b76e79,#8f4f5b);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex:0 0 auto}'
+    +'#mbBar .tt{flex:1;min-width:0}'
+    +'#mbBar .t1{font-weight:800;font-size:.85rem;color:#e8c4c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    +'#mbBar .t2{font-size:.7rem;color:#8a6f74;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    +'#mbBar .mode{font-size:.6rem;font-weight:800;letter-spacing:.6px;border-radius:999px;padding:3px 8px;border:1px solid currentColor;flex:0 0 auto}'
+    +'#mbBar .mode.off{color:#9fd08f}#mbBar .mode.stream{color:#8fc3d0}#mbBar .mode.fb{color:#e5c786}#mbBar .mode.idle{color:#8a6f74}'
+    +'#mbBar .seek{width:100%;margin:8px 0 2px;accent-color:#b76e79;height:4px}'
+    +'#mbBar .times{display:flex;justify-content:space-between;font-size:.66rem;color:#8a6f74;font-weight:700}'
+    +'#mbBar .r2{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}'
+    +'#mbBar button{border:1px solid rgba(212,165,165,.3);background:rgba(212,165,165,.08);color:#e8c4c8;border-radius:10px;padding:7px 10px;font-size:.78rem;font-weight:800;cursor:pointer;transition:.15s}'
+    +'#mbBar button:hover{border-color:#e5c786;color:#e5c786}'
+    +'#mbBar button.on{background:linear-gradient(120deg,#b76e79,#8f4f5b);color:#fff;border-color:#d4a5a5}'
+    +'#mbBar button.play{background:linear-gradient(120deg,#e5c786,#c9a35c);color:#241a0c;border-color:transparent;min-width:44px}'
+    +'#mbBar select{background:rgba(0,0,0,.35);color:#f2e4e6;border:1px solid rgba(212,165,165,.3);border-radius:10px;padding:6px 8px;font-size:.72rem;font-weight:700;max-width:130px}'
+    +'#mbBar select option{background:#1e181a}'
+    +'#mbBar .vol{width:70px;accent-color:#e5c786}'
+    +'#mbBar .dl{position:relative;overflow:hidden}'
+    +'#mbBar .dl .p{position:absolute;left:0;top:0;bottom:0;background:rgba(159,208,143,.25);width:0%}'
+    +'#mbBar .dl span{position:relative}'
+    +'#mbStatus{display:block;margin-top:8px;font-size:.72rem;color:#9fd08f;font-weight:700}'
+    +'.mb-pulse{animation:mbPl .4s ease}'
+    +'@keyframes mbPl{0%{transform:translateX(-50%) scale(1)}35%{transform:translateX(-50%) scale(1.03)}100%{transform:translateX(-50%) scale(1)}}';
+    (document.head||document.documentElement).appendChild(css);
+  }catch(e){}
+}
+
 var AC=null;
 function beep(f,d,g){
   if(muted())return;
@@ -78,7 +115,7 @@ function toast(m,g){
     setTimeout(function(){try{t.classList.add('go');}catch(e){}setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},2800);
   }catch(e){}
 }
-function pulse(el){if(!el)return;try{el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');}catch(e){}}
+function pulse(el){if(!el)return;try{el.classList.remove('mb-pulse');void el.offsetWidth;el.classList.add('mb-pulse');}catch(e){}}
 
 /* ---------- Media Session ---------- */
 function setMeta(){
@@ -109,7 +146,7 @@ function setState(){
   }catch(e){}
 }
 
-/* ---------- mesin pemutar (mendukung entri cache opaque) ---------- */
+/* ---------- mesin pemutar ---------- */
 function ensureAudio(){
   if(audio)return audio;
   try{
@@ -178,20 +215,14 @@ function start(surah,qari){
   function playFromSrc(src,isOffline){
     mode=isOffline?'off':'stream';
     try{audio.src=src;}catch(e){goNetwork();return;}
-    if(isOffline){Q=null;}
-    else{Q=[{urls:fullSources(surah,qari)}];Qi=0;}
+    Q=isOffline?null:[{urls:fullSources(surah,qari)}];Qi=0;
     var p=audio.play();if(p&&p.catch)p.catch(function(){if(!isOffline)playItem();});
     paint();setState();post({t:'stop-legacy'});
   }
   if(window.caches){
     caches.open(AUDIO_CACHE).then(function(c){return c.match(key);}).then(function(hit){
-      if(hit&&hit.type==='opaque'&&navigator.serviceWorker&&navigator.serviceWorker.controller){
-        playFromSrc(key,true);return;               /* SW menyajikan dari cache */
-      }
-      if(hit){
-        hit.blob().then(function(b){blobUrl=URL.createObjectURL(b);playFromSrc(blobUrl,true);}).catch(goNetwork);
-        return;
-      }
+      if(hit&&hit.type==='opaque'&&navigator.serviceWorker&&navigator.serviceWorker.controller){playFromSrc(key,true);return;}
+      if(hit){hit.blob().then(function(b){blobUrl=URL.createObjectURL(b);playFromSrc(blobUrl,true);}).catch(goNetwork);return;}
       goNetwork();
     }).catch(goNetwork);
   }else goNetwork();
@@ -206,20 +237,18 @@ function checkCache(){
   caches.open(AUDIO_CACHE).then(function(c){return c.match(cacheKey(S.surah,S.qari));}).then(function(h){cacheReady=!!h;paint();}).catch(function(){paint();});
 }
 
-/* ---------- UNDUH OFFLINE: SW (cors -> opaque), probe 6 dtk, fallback langsung ---------- */
+/* ---------- UNDUH OFFLINE via SW (cors -> opaque) ---------- */
 function downloadViaSW(url,id,onFirstProgress){
   return new Promise(function(resolve,reject){
     if(!navigator.serviceWorker||!navigator.serviceWorker.controller){reject(new Error('no-sw'));return;}
     var gotProgress=false,settled=false;
     var timer=setTimeout(function(){if(!settled){settled=true;cleanup();reject(new Error('timeout'));}},180000);
-    var probe=setTimeout(function(){
-      if(!gotProgress&&!settled){settled=true;cleanup();reject(new Error('sw-old'));}
-    },6000);
+    var probe=setTimeout(function(){if(!gotProgress&&!settled){settled=true;cleanup();reject(new Error('sw-old'));}},6000);
     var handler=function(e){
       var d=e.data||{};
       if(d.type!=='CACHE_PROGRESS'||d.id!==id)return;
       gotProgress=true;clearTimeout(probe);
-      if(typeof d.p==='number'&&d.p>=0&&d.p<100){onFirstProgress(d.p);}
+      if(typeof d.p==='number'&&d.p>=0&&d.p<100)onFirstProgress(d.p);
       if(d.p===100&&!settled){settled=true;cleanup();resolve();}
       if(d.p===-1&&!settled){settled=true;cleanup();reject(new Error('sw-fail'));}
     };
@@ -274,7 +303,6 @@ function beginDownload(key,btn){
   }).catch(function(err){
     if(dlCancel){finish(false,L('Unduhan dibatalkan.','Download cancelled.'));return;}
     if(String(err&&err.message)==='sw-old'){
-      /* SW di halaman ini versi lama: paksa update, lalu minta buka ulang sekali */
       try{navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update();});}catch(e){}
       finish(false,L('⚠️ Service Worker pemunduh belum aktif di tab ini. Tutup semua tab NYALA, buka sekali lagi, lalu tap ⬇ Offline.','⚠️ The downloader Service Worker is not active in this tab. Close all NYALA tabs, reopen once, then tap ⬇ Offline.'));
       return;
@@ -308,12 +336,27 @@ function fallbackDirect(key,btn,finish){
   });
 }
 
-/* ---------- UI bar (identik v5 — pemutar TIDAK dihilangkan) ---------- */
+/* ---------- UI bar (isi sama persis dengan yang harus tetap ada) ---------- */
 function buildBar(){
   if($('mbBar'))return;
   try{
-    if($('nyalaFrameWrap'))document.body.classList.add('mb-hasnav');
+    var hasNav=!!$('nyalaFrameWrap');
+    if(hasNav)document.body.classList.add('mb-hasnav');
     var bar=document.createElement('div');bar.id='mbBar';
+    /* gaya kritis inline: bar TIDAK BISA lagi menjadi tak terlihat walau CSS gagal */
+    bar.style.position='fixed';
+    bar.style.left='50%';
+    bar.style.transform='translateX(-50%)';
+    bar.style.bottom=hasNav?'82px':'12px';
+    bar.style.zIndex='9400';
+    bar.style.width='min(560px,calc(100% - 20px))';
+    bar.style.background='linear-gradient(160deg,#241c1f,#171314)';
+    bar.style.border='1px solid rgba(229,199,134,.35)';
+    bar.style.borderRadius='18px';
+    bar.style.padding='12px 14px';
+    bar.style.color='#f2e4e6';
+    bar.style.display='block';
+    bar.style.boxShadow='0 18px 44px -18px rgba(0,0,0,.85)';
     bar.innerHTML=''
     +'<div class="r1"><div class="art">🕌</div><div class="tt"><div class="t1" id="mbT1"></div><div class="t2" id="mbT2"></div></div><span class="mode idle" id="mbMode">SIAP</span></div>'
     +'<input class="seek" id="mbSeek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Posisi">'
@@ -392,7 +435,6 @@ function wireRemote(){
       },true);
       if(!$('mbStatus')){
         var stt=document.createElement('span');stt.id='mbStatus';
-        stt.style.cssText='display:block;margin-top:8px;font-size:.72rem;color:#9fd08f;font-weight:700;';
         ps.parentNode.insertBefore(stt,ps.nextSibling);
       }
     }
@@ -419,6 +461,7 @@ if(CH){
 
 function init(){
   try{
+    injectCSS();               /* v7: stylesheet pemutar DIPULIHKAN, sebelum bar dibuat */
     if(IS_TOP){buildBar();ensureAudio();setMeta();setState();checkCache();}
     else{wireRemote();}
     window.addEventListener('storage',function(e){
