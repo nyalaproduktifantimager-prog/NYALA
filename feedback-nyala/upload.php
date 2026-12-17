@@ -38,4 +38,6 @@ if (@file_put_contents($file, json_encode($payload, JSON_UNESCAPED_UNICODE | JSO
   echo json_encode(array('error'=>'write_failed'));
   exit;
 }
+@include_once dirname(__DIR__).'/devping_lib.php';
+if(function_exists('devping_notify')) devping_notify('feedback');
 echo json_encode(array('status'=>'ok'));
