@@ -8,7 +8,11 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="styles.css?v=22" as="style">
+<link rel="preload" href="icon.png" as="image">
+<link rel="preload" href="app.js" as="script">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap"></noscript>
 <link rel="stylesheet" href="styles.css?v=22">
 <link rel="manifest" href="manifest.webmanifest?v=9">
 <meta name="theme-color" content="#0e0c0d">
@@ -831,6 +835,8 @@ html.lite .reveal{transition:opacity .25s ease !important;}
 <!-- TAMBAHKAN BARIS INI -->
 <script src="nyala-announce.js" defer></script>
 <script src="nyala-murottal-bg.js" defer></script>
+<script src="nyala-splash-fast.js" defer></script>
+<script src="nyala-devping.js" defer></script>
 <script>
 /* Jaring pengaman: buang kartu kembar identik bila suatu modul tak sengaja double-inject */
 (function(){
@@ -853,4 +859,8 @@ html.lite .reveal{transition:opacity .25s ease !important;}
 })();
 </script>
 </body>
+  <body>
+<script src="nyala-splash-fast.js" async></script>
+<script>
+(function(){try{
 </html>
