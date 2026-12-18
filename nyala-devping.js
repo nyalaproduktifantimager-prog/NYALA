@@ -1,14 +1,14 @@
-// nyala-devping.js v4 — Notifikasi developer, tersinkron dengan devping_lib.php.
-// TOPIK TUNGGAL: 'nyala-devping-mwf-7k2q9x' (sama persis dengan PHP di server).
-// Sumber kebenaran: intersepsi POST ke /analytics-nyala/ (upload.php feedback & collect stats),
-// diverifikasi status==='ok' dari respons JSON. Cadangan: klik tombol UI bila tidak ada POST.
-// PRIVASI: ping hanya menyertai aksi kirim user; isi = kutipan pesan yang memang ditujukan ke developer.
+// nyala-devping.js v5 — Notifikasi developer + DIAGNOSTIK BAWAAN.
+// Topik kanonik: nyala-devping-mwf-7k2q9x (bisa dioverride via localStorage
+// key 'nyala_devping_topic' tanpa redeploy). Buka aplikasi dengan #devping
+// untuk menjalankan uji rantai lengkap dan melihat hasilnya di layar.
 (function(){
 'use strict';
 if(window.__nyalaDevPing)return;window.__nyalaDevPing=true;
 
-var NTFY_TOPIC='nyala-devping-mwf-7k2q9x';   // HARUS sama dengan devping_lib.php
-var WEB3FORMS_KEY='';                        // opsional: cadangan email
+var TOPIC_OVERRIDE=(function(){try{return localStorage.getItem('nyala_devping_topic')||'';}catch(e){return '';}})();
+var NTFY_TOPIC=TOPIC_OVERRIDE||'nyala-devping-mwf-7k2q9x';
+var WEB3FORMS_KEY='';
 var VIEW_FB='https://muslimahwfh.id/analytics-nyala/feedback-nyala/view.php';
 var VIEW_DASH='https://muslimahwfh.id/analytics-nyala/dashboard.php';
 var QUEUE_KEY='nyala_devping_queue';
@@ -56,8 +56,7 @@ function ping(kind,extra){
     var meta='lang='+lang()+' | '+now()+' | '+(navigator.onLine?'online':'offline');
     var p;
     if(kind==='feedback'){
-      var ex=extra||{};
-      var lines=[];
+      var ex=extra||{},lines=[];
       if(ex.typeLabel)lines.push('Jenis: '+ex.typeLabel);
       if(ex.excerpt)lines.push('"'+ex.excerpt+'"');
       lines.push('Kontak balasan: '+(ex.hasContact?'ada':'anonim'));
@@ -90,11 +89,11 @@ function parseBody(bodyStr){
 function netPing(url,bodyStr){
   var kind=/feedback/i.test(url)?'feedback':'stats';
   lastNet[kind]=Date.now();
-  var extra=parseBody(bodyStr);extra.source='network';extra.url=String(url).slice(0,120);
+  var extra=parseBody(bodyStr);extra.source='network';
   ping(kind,extra);
 }
 
-/* ---------- sadap jaringan: sumber kebenaran ---------- */
+/* ---------- sadap jaringan ---------- */
 function patchNetwork(){
   try{
     if(window.fetch&&!window.fetch.__dp){
@@ -143,7 +142,7 @@ function patchNetwork(){
   }catch(e){}
 }
 
-/* ---------- cadangan UI (bila share stats tanpa POST, mis. clipboard/WA) ---------- */
+/* ---------- cadangan UI ---------- */
 function attachUI(){
   try{
     var bs=document.getElementById('btnShareStats');
@@ -154,7 +153,7 @@ function attachUI(){
     if(fs&&!fs.__dpBound){fs.__dpBound=1;fs.addEventListener('click',safe(function(){
       var ta=document.getElementById('fbMsg');
       var msg=ta?String(ta.value||'').trim():'';
-      if(!msg||!navigator.onLine)return; // offline => tunggu flush nyata, jangan ping prematur
+      if(!msg||!navigator.onLine)return;
       setTimeout(function(){if(Date.now()-(lastNet.feedback||0)>6000)ping('feedback',{source:'ui',excerpt:msg.slice(0,200)});},4000);
     }),true);}
     var fr=document.getElementById('fbResend');
@@ -164,13 +163,35 @@ function attachUI(){
   }catch(e){}
 }
 
-function test(){
-  var p={title:'[NYALA] TEST devping',tags:'test_tube',
-    body:'Jika notifikasi ini muncul, kanal berfungsi.\n--\n'+now(),actionUrl:VIEW_DASH,actionLabel:'Buka Dashboard'};
-  deliver(p).then(function(){log('test OK');}).catch(function(e){log('test GAGAL:',e.message);});
+/* ---------- DIAGNOSTIK: uji setiap mata rantai, tampilkan di layar ---------- */
+function showDiag(lines,ok){
+  try{
+    var old=document.getElementById('dpDiag');if(old)old.remove();
+    var d=document.createElement('div');d.id='dpDiag';
+    d.style.cssText='position:fixed;inset:12px;z-index:9999;background:#171314;color:#f2e4e6;border:1px solid '+(ok?'#9fd08f':'#e5c786')+';border-radius:16px;padding:16px;font:600 .78rem/1.6 monospace;overflow:auto;white-space:pre-wrap;';
+    d.textContent='DIAG DEVPIP v5\n----------------\n'+lines.join('\n')+'\n----------------\n'+(ok?'✅ Ping TERKIRIM ke ntfy. Bila HP tetap sunyi => masalah SUBSCRIBE di HP (langkah 2 panduan).':'⚠️ Ping GAGAL terkirim => lihat baris "kirim ntfy" di atas.');
+    var b=document.createElement('button');b.textContent='Tutup';
+    b.style.cssText='display:block;margin-top:12px;border:none;border-radius:10px;padding:9px 16px;background:#b76e79;color:#fff;font-weight:800;cursor:pointer;';
+    b.onclick=function(){d.remove();};
+    d.appendChild(b);
+    document.body.appendChild(d);
+  }catch(e){}
+  log('diag',lines);
 }
+function diag(){
+  var out=[];
+  out.push('topik        : '+NTFY_TOPIC);
+  out.push('online       : '+navigator.onLine);
+  out.push('fetch patch  : '+!!(window.fetch&&window.fetch.__dp));
+  out.push('antrean      : '+queue().length);
+  out.push('script       : nyala-devping.js v5');
+  return sendViaNtfy({title:'[NYALA] DIAG '+now().slice(11,19),tags:'test_tube',body:out.join('\n')})
+    .then(function(){out.push('kirim ntfy   : OK (HTTP 200)');showDiag(out,true);return true;})
+    .catch(function(e){out.push('kirim ntfy   : GAGAL ('+e.message+')');showDiag(out,false);return false;});
+}
+function test(){return diag();}
 function status(){return {topic:NTFY_TOPIC,mail:!!WEB3FORMS_KEY,queued:queue().length,online:navigator.onLine};}
-window.NYALA_DEVPING={ping:ping,flush:flush,test:test,status:status};
+window.NYALA_DEVPING={ping:ping,flush:flush,test:test,diag:diag,status:status};
 
 function init(){
   patchNetwork();
@@ -180,6 +201,7 @@ function init(){
   document.addEventListener('visibilitychange',safe(function(){if(!document.hidden)flush();}));
   setInterval(safe(function(){if(queue().length&&navigator.onLine)flush();}),60000);
   flush();
+  if(location.hash==='#devping')setTimeout(diag,800);
   log('siap. status:',status());
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safe(init));else safe(init)();
