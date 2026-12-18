@@ -1,6 +1,6 @@
-// nyala-devreply.js v1 - "Kotak Developer" di aplikasi user.
-// Menangkap ticket (ts) saat user kirim Suara Kawan, lalu menarik balasan personal
-// dan siaran progres/perbaruan dari devreply.php; menampilkan kartu + notifikasi sistem.
+// nyala-devreply.js v3 - "Kotak Developer" per-user + siaran info developer.
+// Balasan personal hanya untuk ticket yang pernah dikirim perangkat ini.
+// Siaran (ticket '*', kind 'announce') sampai ke semua user sebagai info/pemberitahuan.
 (function(){
 'use strict';
 if(window.__nyalaDevReply)return;window.__nyalaDevReply=true;
@@ -18,9 +18,8 @@ var read=readJSON(K_READ,{});
 var items=readJSON(K_ITEMS,[]);
 function addTicket(ts){
   var t=String(ts);
-  if(tickets.indexOf(t)<0){tickets.push(t);if(tickets.length>60)tickets=tickets.slice(-60);writeJSON(K_TICK,tickets);}
+  if(tickets.indexOf(t)<0){tickets.push(t);if(tickets.length>80)tickets=tickets.slice(-80);writeJSON(K_TICK,tickets);}
 }
-/* tangkap ts dari payload feedback yang sukses terkirim */
 function patchNetwork(){
   try{
     if(window.fetch&&!window.fetch.__dr){
@@ -69,7 +68,11 @@ function patchNetwork(){
     }
   }catch(e5){}
 }
-function kindLabel(k){return k==='reply'?L('Balasan developer','Developer reply'):(k==='progress'?L('Progres perbaikan','Fix progress'):L('Perbaruan','Update'));}
+function isAnnounce(e){return e&&e.ticket==='*'&&e.kind==='announce';}
+function kindLabel(k){
+  if(k==='announce')return L('Info developer','Developer announcement');
+  return k==='reply'?L('Balasan developer','Developer reply'):(k==='progress'?L('Progres perbaikan','Fix progress'):L('Perbaruan','Update'));
+}
 function statusLabel(s){
   var m={open:L('Diterima','Received'),investigating:L('Diselidiki','Investigating'),'in-progress':L('Diperbaiki','In progress'),fixed:L('Selesai diperbaiki','Fixed'),released:L('Sudah dirilis','Released')};
   return m[s]||s||'';
@@ -80,7 +83,7 @@ function toast(m){
     setTimeout(function(){t.classList.add('go');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},4200);}catch(e){}
 }
 function notifyUser(e){
-  toast(L('Pesan baru dari developer: ','New message from developer: ')+(e.title||''));
+  toast(isAnnounce(e)?L('Pemberitahuan developer: ','Developer announcement: '):L('Balasan developer untuk pesanmu: ','Developer reply to your message: ')+(e.title||''));
   try{
     if(navigator.serviceWorker&&navigator.serviceWorker.ready&&('Notification' in window)&&Notification.permission==='granted'){
       navigator.serviceWorker.ready.then(function(reg){
@@ -102,15 +105,16 @@ function render(){
   list.innerHTML='';
   if(!items.length){
     var em=document.createElement('div');em.className='dr-empty';
-    em.textContent=L('Belum ada balasan. Kirim masukan lewat Suara Kawan - balasan developer akan muncul di sini.','No replies yet. Send feedback via Friend\'s Voice - developer replies will appear here.');
+    em.textContent=L('Belum ada balasan atau info. Balasan developer untuk pesan yang KAMU kirim dan pemberitahuan umum akan muncul di sini.','No replies or announcements yet. Developer replies to messages YOU sent and general announcements will appear here.');
     list.appendChild(em);return;
   }
   items.slice().sort(function(a,b){return b.ts-a.ts;}).slice(0,40).forEach(function(e){
-    var d=document.createElement('div');d.className='dr-item'+(read[e.id]?'':' unread');
+    var ann=isAnnounce(e);
+    var d=document.createElement('div');d.className='dr-item'+(read[e.id]?'':' unread')+(ann?' announce':'');
     var top=document.createElement('div');top.className='dr-top';
     var tm=document.createElement('span');tm.className='dr-time';tm.textContent=new Date(e.ts).toLocaleString(lang()==='en'?'en-US':'id-ID');
     var tg=document.createElement('span');tg.className='dr-tag '+e.kind;tg.textContent=kindLabel(e.kind);
-    var st=document.createElement('span');st.className='dr-tag st';st.textContent=statusLabel(e.status);
+    var st=document.createElement('span');st.className='dr-tag st';st.textContent=ann?L('Untuk semua user','For all users'):statusLabel(e.status);
     top.appendChild(tm);top.appendChild(tg);top.appendChild(st);
     var h=document.createElement('h4');h.textContent=e.title||'(tanpa judul)';
     var pre=document.createElement('pre');pre.textContent=e.body||'';
@@ -132,17 +136,18 @@ function mount(){
     +'<h3 style="font-size:.98rem;font-weight:800;margin:0;color:#e5c786">'+L('Kotak Developer','Developer Inbox')+'</h3>'
     +'<span id="drBadge" style="display:none;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:99px;background:#b76e79;color:#fff;font-size:.7rem;font-weight:800;padding:0 7px"></span>'
     +'</div>'
-    +'<p style="font-size:.78rem;color:#caa0a6;margin:0 0 12px">'+L('Balasan personal dan catatan progres/perbaruan dari developer muncul di sini.','Personal replies and progress/update notes from the developer appear here.')+'</p>'
+    +'<p style="font-size:.78rem;color:#caa0a6;margin:0 0 12px">'+L('Balasan untuk pesan yang KAMU kirim (hanya di perangkatmu) plus info/pemberitahuan umum dari developer.','Replies to messages YOU sent (only on your device) plus general info/announcements from the developer.')+'</p>'
     +'<div id="drList" style="display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto"></div>';
   foot.parentNode.insertBefore(card,foot);
   var st=document.createElement('style');
   st.textContent='#drList .dr-empty{padding:22px;text-align:center;color:#8a6f74;font-size:.78rem;border:1px dashed rgba(212,165,165,.3);border-radius:12px}'
     +'#drList .dr-item{border:1px solid rgba(212,165,165,.26);border-radius:12px;padding:12px 14px;background:rgba(0,0,0,.2)}'
     +'#drList .dr-item.unread{border-color:rgba(229,199,134,.55);box-shadow:inset 3px 0 0 #e5c786}'
+    +'#drList .dr-item.announce{border-color:rgba(229,199,134,.4);background:rgba(229,199,134,.05)}'
     +'#drList .dr-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}'
     +'#drList .dr-time{font-size:.64rem;color:#8a6f74;font-weight:700}'
     +'#drList .dr-tag{font-size:.58rem;font-weight:800;padding:2px 8px;border-radius:99px;border:1px solid currentColor}'
-    +'#drList .dr-tag.reply{color:#d4a5a5}#drList .dr-tag.progress{color:#8fc3d0}#drList .dr-tag.update{color:#e5c786}#drList .dr-tag.st{color:#9fd09f}'
+    +'#drList .dr-tag.reply{color:#d4a5a5}#drList .dr-tag.progress{color:#8fc3d0}#drList .dr-tag.update{color:#e5c786}#drList .dr-tag.announce{color:#e5c786}#drList .dr-tag.st{color:#9fd09f}'
     +'#drList h4{font-size:.84rem;font-weight:800;color:#f2e4e6}'
     +'#drList pre{font:600 .7rem/1.5 ui-monospace,Menlo,Consolas,monospace;color:#caa0a6;white-space:pre-wrap;word-break:break-word;margin-top:5px}'
     +'#drList .dr-acts{margin-top:8px}'
@@ -158,6 +163,9 @@ function poll(){
     if(!j||j.status!=='ok')return;
     var fresh=[];
     (j.items||[]).forEach(function(e){
+      if(!e)return;
+      var ann=isAnnounce(e);
+      if(!ann&&tickets.indexOf(String(e.ticket))<0)return;
       var exists=items.some(function(x){return x.id===e.id;});
       if(!exists){items.push(e);fresh.push(e);}
     });
