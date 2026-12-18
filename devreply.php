@@ -1,7 +1,6 @@
 <?php
 // devreply.php v5 - UNGGAH MENIMPA di root repo (sejajar index.html).
 // Kanal balasan personal (ticket=ts) + siaran announce + inbox feedback mandiri.
-// v5: tombstone hapus/pulihkan feedback (fbdelete/fbundelete) agar inbox view.php bisa CRUD aman.
 header('Content-Type: application/json');
 define('DEV_TOKEN', 'nyala-dev-2026-ganti-ini'); // samakan dengan token di konsol
 $base = __DIR__ . '/../analytics-nyala';
