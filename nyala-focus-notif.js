@@ -1,8 +1,8 @@
-// nyala-focus-notif.js v18 - UNGGAH MENIMPA file ini di folder /nyala/ hosting.
-// Perbaikan v18: bunyi selesai sesi = "confetti bell" lembut tapi JELAS (puncak 0.95,
-// fade-in 0.05 dtk, volume elemen 1), dan hum hutan otomatis BERHENTI saat sesi selesai
-// supaya tidak menutupi bunyi selesai. Semua fitur v16 tetap: pill Hum di kartu Fokus,
-// kartu media berdetak, notifikasi hitung mundur, notifikasi selesai + Stop Alarm 3 tempat.
+// nyala-focus-notif.js VERSION 18
+// v18: bunyi selesai = confetti-bell lembut tapi JELAS (puncak 0.95, fade-in 0.05 dtk,
+// volume 1), hum hutan berhenti saat sesi selesai agar tidak menutupi bell, bell selalu
+// berbunyi (suara konfeti app.js tetap berdampingan). Fitur v16 lain tetap utuh.
+// Privacy: hanya membaca DOM timer; key sendiri nyala_fn_*; tidak menyentuh nyala_v1.
 (function(){
 'use strict';
 if(window.__nyalaFocusNotif)return;window.__nyalaFocusNotif=true;
@@ -39,7 +39,7 @@ function toastOnce(m){
     b.appendChild(t);setTimeout(function(){try{t.classList.add('go');}catch(e){}setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},4200);}catch(e){}
 }
 
-/* ---------- WAV ---------- */
+// ---------- WAV ----------
 function wavBlob(f,rate){
   var n=f.length,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   function ws(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
@@ -50,7 +50,7 @@ function wavBlob(f,rate){
   for(var i=0;i<n;i++){var s=Math.max(-1,Math.min(1,f[i]));v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true);}
   return new Blob([buf],{type:'audio/wav'});
 }
-/* v18: confetti-bell - timbre sine lembut, level jelas, fade-in sangat pendek */
+// v18: confetti-bell - timbre sine lembut, level jelas, fade-in sangat pendek
 function alarmUrl(){
   var rate=22050,dur=2.8,n=Math.floor(rate*dur),f=new Float32Array(n);
   function bell(t0,hz,amp,dec){
@@ -88,19 +88,7 @@ function alarmUrl(){
   return URL.createObjectURL(wavBlob(f,rate));
 }
 
-/* ---------- deteksi perayaan bawaan app.js ---------- */
-function detectCelebration(){
-  try{
-    var c=qs('canvas.confetti, .confetti, [class*="confetti"], [id*="confetti"]');
-    if(c&&c.offsetParent!==null)return true;
-    var toasts=document.querySelectorAll('.toast, [class*="toast"]');
-    for(var i=0;i<toasts.length;i++){var tx=(toasts[i].textContent||'');
-      if(/beres|selesai|XP|tomat/i.test(tx))return true;}
-  }catch(e){}
-  return false;
-}
-
-/* ---------- resolusi file hum ---------- */
+// ---------- resolusi file hum (background) ----------
 var humResolved=null,humCached=false;
 window.NYALA_HUM_STATUS={resolved:null,tried:[]};
 function applySrc(){var u=window.NYALA_HUM_STATUS.resolved||getSaved()||HUM_DEFAULT;if(amb.getAttribute('src')!==u)amb.src=u;}
@@ -122,26 +110,16 @@ function probeHum(cb){
     fromNetwork(function(u2){humResolved=u2;window.NYALA_HUM_STATUS.resolved=u2;if(u2)setSaved(u2);if(cb)cb(u2);});});
 }
 
-/* ---------- elemen audio ---------- */
+// ---------- elemen audio ----------
 var amb=new Audio();amb.loop=true;amb.preload='auto';amb.volume=0;amb.setAttribute('playsinline','');
 var alarm=new Audio();alarm.preload='auto';alarm.src=alarmUrl();alarm.volume=1;alarm.setAttribute('playsinline','');
 var ambLive=false,audioFailed=false,fadeTimer=0,alarmTimer=0,vibTimer=0;
 function cacheHumOnce(){try{if(humCached||!humResolved||!window.caches)return;humCached=true;
   fetch(humResolved).then(function(r){return r.ok?r.blob():null;}).then(function(b){if(!b)return;
     return caches.open(CACHE).then(function(c){return c.put(humResolved,new Response(b,{headers:{'Content-Type':'audio/mpeg'}}));});}).catch(function(){});}catch(e){}}
-function armAmb(cb){
-  probeHum(function(url){
-    if(!url){audioFailed=true;paintHum();
-      toastOnce(L('! File hum belum terjangkau. Tap Hum untuk coba lagi.','! Hum file unreachable. Tap Hum to retry.'));
-      if(cb)cb(false);return;}
-    audioFailed=false;
-    if(amb.getAttribute('src')!==url)amb.src=url;
-    paintHum();if(cb)cb(true);
-  });
-}
 amb.addEventListener('canplay',safe(cacheHumOnce),{once:true});
 amb.addEventListener('error',safe(function(){audioFailed=true;paintHum();humResolved=null;
-  probeHum(function(u){if(u){setSaved(u);applySrc();}else toastOnce(L('! File hum belum terjangkau.','! Hum file unreachable.'));});}));
+  probeHum(function(u){if(u){setSaved(u);applySrc();}else toastOnce(L('! File hum belum terjangkau. Tap Hum untuk coba lagi.','! Hum file unreachable. Tap Hum to retry.'));});}));
 amb.addEventListener('playing',safe(function(){ambLive=true;audioFailed=false;paintHum();
   clearInterval(fadeTimer);var t0=Date.now();
   fadeTimer=setInterval(function(){var g=Math.min(1,(Date.now()-t0)/2500);amb.volume=0.5*g;if(g>=1)clearInterval(fadeTimer);},80);
@@ -154,12 +132,12 @@ function playAmbSync(){if(!humOn())return;applySrc();setMetaSync(currentSecForMe
     probeHum(function(u){if(u){setSaved(u);applySrc();}pushLiveForce();});});}
 function stopAmb(){try{amb.pause();}catch(e){}ambLive=false;clearInterval(fadeTimer);}
 
-/* ---------- state ---------- */
+// ---------- state ----------
 var myState='idle',lastSec=-1,stable=0,deadline=0,expiredAt=0,origTitle=document.title;
 var lastMetaKey='',lastPushSec=-1,keepTimer=0;
 function currentSecForMeta(){var txt=$('timeText');var sec=txt?parseSec(txt.textContent):-1;return sec>0?sec:(lastSec>0?lastSec:0);}
 
-/* ---------- Media Session ---------- */
+// ---------- Media Session ----------
 function metaNow(){
   if(myState==='running')return {t:fmt(lastSec>0?lastSec:currentSecForMeta()),a:'NYALA - Fokus '+cleanMode(),al:'muslimahwfh.id'};
   if(myState==='paused')return {t:'|| '+fmt(lastSec>0?lastSec:currentSecForMeta()),a:'NYALA - Fokus dijeda',al:'muslimahwfh.id'};
@@ -185,7 +163,7 @@ function bindHandlers(){if(!('mediaSession' in navigator))return;try{
   H('pause',function(){if(myState==='running'){var b=$('startBtn');if(b)b.click();}stopAmb();});
   H('stop',function(){stopAlarm();closeDone();var r=$('resetTimerBtn');if(r)r.click();});}catch(e){}}
 
-/* ---------- banner stop alarm ---------- */
+// ---------- banner stop alarm ----------
 function showAlarmBar(){try{if($('fnAlarmBar'))return;var d=document.createElement('div');d.id='fnAlarmBar';
   d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:9500;display:flex;gap:10px;align-items:center;background:linear-gradient(120deg,#b76e79,#9c5a66);color:#fff;border-radius:999px;padding:10px 16px;box-shadow:0 10px 26px rgba(0,0,0,.5);font:700 .82rem "Plus Jakarta Sans",sans-serif;';
   d.innerHTML='<span>'+L('Sesi fokus selesai','Focus session complete')+'</span><button type="button" style="border:none;background:#fff;color:#9c5a66;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;">'+L('Stop Alarm','Stop Alarm')+'</button>';
@@ -193,7 +171,7 @@ function showAlarmBar(){try{if($('fnAlarmBar'))return;var d=document.createEleme
   document.body.appendChild(d);}catch(e){}}
 function hideAlarmBar(){var d=$('fnAlarmBar');if(d)d.remove();}
 
-/* ---------- HUM pill di kartu Fokus ---------- */
+// ---------- HUM BARIS DI DALAM KARTU (self-healing, ASCII SVG) ----------
 var HUM_ROW_ID='fnHumRow',HUM_BTN_ID='fnHum';
 var SVG_HP='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg>';
 var SVG_WARN='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><line x1="12" y1="10" x2="12" y2="14"/><line x1="12" y1="17" x2="12" y2="17.01"/></svg>';
@@ -254,12 +232,12 @@ var healQueued=false;
 function healHum(){try{
   cleanupOldHum();
   var row=$(HUM_ROW_ID),btn=$(HUM_BTN_ID);
-  if(!row||row.parentElement!==(qs('#fokus .focus-side')||qs('.focus-side'))||!btn)mountHum();
+  if(!row||row.parentElement!== (qs('#fokus .focus-side')||qs('.focus-side')) || !btn)mountHum();
   else paintHum();
 }catch(e){}}
 function queueHeal(){if(healQueued)return;healQueued=true;setTimeout(function(){healQueued=false;healHum();},0);}
 
-/* ---------- notifikasi ---------- */
+// ---------- notifikasi ----------
 function fallbackActive(){return !ambLive&&(myState==='running'||myState==='paused');}
 function pushLiveForce(){lastPushSec=-1;pushLive();}
 function pushLive(){try{if(!fallbackActive())return;
@@ -284,10 +262,9 @@ function alertDone(){closeDone();setTimeout(safe(function(){
 }),80);}
 function closeDone(){try{if(navigator.serviceWorker&&navigator.serviceWorker.ready)
   navigator.serviceWorker.ready.then(function(reg){return reg.getNotifications({tag:TAG_DONE});}).then(function(l){l.forEach(function(n){n.close();});}).catch(function(){});}catch(e){}}
-function ringAlarm(){
+function ringAlarmBackup(){
   try{alarm.currentTime=0;alarm.loop=true;alarm.volume=1;}catch(e){}
-  pushMeta(true);
-  var p=alarm.play();if(p&&p.catch)p.catch(function(){});
+  pushMeta(true);var p=alarm.play();if(p&&p.catch)p.catch(function(){});
   clearTimeout(alarmTimer);alarmTimer=setTimeout(safe(stopAlarm),60000);
   try{if(navigator.vibrate){navigator.vibrate([250,180,250]);clearInterval(vibTimer);
     vibTimer=setInterval(function(){try{if(navigator.vibrate)navigator.vibrate([250,180,250]);}catch(e){}},4200);
@@ -298,11 +275,10 @@ function stopAlarm(){clearTimeout(alarmTimer);clearInterval(vibTimer);
   try{if(navigator.vibrate)navigator.vibrate(0);}catch(e){}
   alarm.loop=false;try{alarm.pause();}catch(e){}hideAlarmBar();pushMeta(true);}
 
-/* ---------- transisi ---------- */
+// ---------- transisi ----------
 function quietFrames(){try{var f=$('nyalaFrame'),d=f&&f.contentDocument;
   if(d)d.querySelectorAll('audio').forEach(function(a){try{a.pause();}catch(e){}});}catch(e){}}
 function enterRunning(sec){myState='running';stable=0;lastSec=sec;deadline=Date.now()+sec*1000;quietFrames();
-  if(humOn())playAmbSync();
   pushMeta(true);if(fallbackActive())pushLiveForce();else closeLive();document.title='Fokus '+fmt(sec)+' - NYALA';}
 function enterPaused(sec){myState='paused';lastSec=sec;deadline=0;pushMeta(true);
   if(fallbackActive())pushLiveForce();document.title='|| '+fmt(sec)+' - NYALA';}
@@ -311,18 +287,18 @@ function enterIdle(clearDone){myState='idle';stable=0;lastSec=-1;deadline=0;expi
 function complete(){
   if(myState==='done')return;
   myState='done';expiredAt=Date.now();deadline=0;
-  stopAmb(); /* v18: hum berhenti agar confetti-bell terdengar jelas */
+  stopAmb(); /* v18: hum berhenti supaya confetti-bell terdengar jelas */
   closeLive();pushMeta(true);alertDone();
   setTimeout(safe(function(){
     if(myState!=='done')return;
-    if(!detectCelebration())ringAlarm();else showAlarmBar();
+    ringAlarmBackup(); /* v18: bell selalu berbunyi; konfeti app.js tetap berdampingan */
   }),180);
   document.title=origTitle;
   clearTimeout(keepTimer);
   keepTimer=setTimeout(safe(function(){if(myState==='done'){stopAmb();stopAlarm();pushMeta(true);}}),90000);
 }
 
-/* ---------- pengamat ---------- */
+// ---------- pengamat ----------
 var watchSafe=safe(function(){
   var txt=$('timeText');var sec=txt?parseSec(txt.textContent):-1;
   if(myState==='done'){pushMeta();return;}
@@ -343,7 +319,7 @@ setInterval(watchSafe,500);
 setInterval(safe(function(){if(myState==='running'&&deadline&&Date.now()>=deadline-150)complete();}),1000);
 setInterval(safe(healHum),1500);
 
-/* ---------- hook & SW ---------- */
+// ---------- hook & SW ----------
 function hook(){
   ['startBtn','adhanBtn','qaGas'].forEach(function(id){var b=$(id);if(!b)return;
     b.addEventListener('click',safe(function(){
@@ -367,7 +343,7 @@ function init(){
   document.addEventListener('visibilitychange',safe(function(){if(!document.hidden)watchSafe();}));
   window.addEventListener('pagehide',safe(function(){enterIdle(false);}));
   probeHum(function(){paintHum();});
-  try{console.log('[NYALA] focus-notif v18 loaded');}catch(e){}
+  try{console.log('[NYALA] focus-notif VERSION 18 loaded');}catch(e){}
 }
 try{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safe(init));else safe(init)();}
 catch(e){setTimeout(safe(init),1000);}
