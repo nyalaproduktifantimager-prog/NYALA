@@ -1,13 +1,19 @@
-// nyala-devping.js v7 — kanal DEVELOPER-ONLY via relay same-origin.
-// Perbaikan v6: SyntaxError pada diag() dihapus; seluruh ternary diaudit.
-// Klien hanya POST ke devping_relay.php; server yang menghubungi ntfy.
-// Tidak ada toast/UI apa pun untuk user; keluaran hanya console + kartu DIAG (#devping).
+// nyala-devping.js v9 - kanal developer-only via relay same-origin.
+// Relay dicoba berurutan di beberapa lokasi (root /nyala/ dulu, lalu /analytics-nyala/).
+// Tidak ada fetch langsung ke ntfy dari klien (diblokir di perangkat ini).
+// ASCII-only agar kebal korupsi encoding/spasi. Tanpa UI/toast untuk user.
 (function(){
 'use strict';
 if(window.__nyalaDevPing)return;window.__nyalaDevPing=true;
-var RELAY_REL='../analytics-nyala/devping_relay.php';
-var RELAY_ABS='https://muslimahwfh.id/analytics-nyala/devping_relay.php';
+var RELAYS=[
+  'devping_relay.php',
+  '../analytics-nyala/devping_relay.php',
+  'https://muslimahwfh.id/nyala/devping_relay.php',
+  'https://muslimahwfh.id/analytics-nyala/devping_relay.php'
+];
 var QUEUE_KEY='nyala_devping_queue';
+var VIEW_FB='https://muslimahwfh.id/analytics-nyala/feedback-nyala/view.php';
+var VIEW_DASH='https://muslimahwfh.id/analytics-nyala/dashboard.php';
 var TYPES={id:['Masukan','Pertanyaan','Laporan Bug','Apresiasi'],en:['Suggestion','Question','Bug Report','Appreciation']};
 var lastPing={},lastNet={feedback:0,stats:0};
 
@@ -18,12 +24,21 @@ function log(){try{console.log.apply(console,['[NYALA][devping]'].concat([].slic
 function queue(){try{return JSON.parse(localStorage.getItem(QUEUE_KEY))||[];}catch(e){return [];}}
 function saveQueue(q){try{localStorage.setItem(QUEUE_KEY,JSON.stringify(q.slice(-20)));}catch(e){}}
 
-function postJson(url,p){
+function postRelay(url,p){
   return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)})
     .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();});
 }
 function sendRelay(p){
-  return postJson(REL_REL,p).catch(function(){return postJson(REL_ABS,p);});
+  var i=0;
+  function next(){
+    if(i>=RELAYS.length)return Promise.reject(new Error('no-relay'));
+    var u=RELAYS[i++];
+    return postRelay(u,p).then(function(j){
+      if(j&&j.status==='ok'){return {via:u,j:j};}
+      return next();
+    }).catch(function(){return next();});
+  }
+  return next();
 }
 function flush(){
   var q=queue();if(!q.length)return;
@@ -36,13 +51,21 @@ function ping(kind,extra){
     var t=Date.now();
     if(lastPing[kind]&&t-lastPing[kind]<5000)return;
     lastPing[kind]=t;
-    var p={kind:kind,meta:now()};
-    if(extra&&extra.typeLabel)p.typeLabel=extra.typeLabel;
-    if(extra&&extra.excerpt)p.excerpt=extra.excerpt;
-    if(extra&&typeof extra.hasContact==='boolean')p.hasContact=extra.hasContact;
-    log('ping',kind,(extra&&extra.source)||'');
+    var ex=extra||{};
+    var lines=[];
+    if(ex.typeLabel)lines.push('Jenis: '+ex.typeLabel);
+    if(ex.excerpt)lines.push('"'+ex.excerpt+'"');
+    lines.push('Buka: '+((kind==='feedback')?VIEW_FB:VIEW_DASH));
+    lines.push('-- lang='+lang()+' | '+now());
+    var p={
+      kind:kind,
+      title:(kind==='feedback')?'[NYALA] Suara Kawan baru':'[NYALA] Statistik anonim masuk',
+      body:lines.join('\n')
+    };
+    log('ping',kind,ex.source||'');
     if(!navigator.onLine){var q=queue();q.push(p);saveQueue(q);return;}
-    sendRelay(p).then(function(j){log('relay ok',j);}).catch(function(e){log('relay gagal',e.message);var q2=queue();q2.push(p);saveQueue(q2);});
+    sendRelay(p).then(function(v){log('terkirim via',v.via,'ntfy:',v.j.ntfy);})
+      .catch(function(e){log('relay gagal semua',e.message);var q2=queue();q2.push(p);saveQueue(q2);});
   }catch(e){log('ping error',e);}
 }
 function parseBody(s){
@@ -133,9 +156,7 @@ function showDiag(lines,ok){
     var old=document.getElementById('dpDiag');if(old&&old.parentNode)old.parentNode.removeChild(old);
     var d=document.createElement('div');d.id='dpDiag';
     d.style.cssText='position:fixed;inset:12px;z-index:9999;background:#171314;color:#f2e4e6;border:1px solid '+(ok?'#9fd09f':'#e5c786')+';border-radius:16px;padding:16px;font:600 .78rem/1.6 monospace;overflow:auto;white-space:pre-wrap;';
-    var txt='DIAG DEVPIP v7 (relay server)\n----------------\n'+lines.join('\n')+'\n----------------\n';
-    txt+=ok?'Relay menerima ping. ntfy:true = server berhasil meneruskan ke HP developer.':'Relay tidak terjangkau / menolak; periksa devping_relay.php di hosting.';
-    d.textContent=txt;
+    d.textContent='DIAG DEVPIP v9\n----------------\n'+lines.join('\n')+'\n----------------\n'+(ok?'Relay hidup dan meneruskan. HP developer seharusnya bergetar.':'Tidak ada relay yang menjawab; lihat baris di atas.');
     var b=document.createElement('button');b.type='button';b.textContent='Tutup';
     b.style.cssText='display:block;margin-top:12px;border:none;border-radius:10px;padding:9px 16px;background:#b76e79;color:#fff;font-weight:800;cursor:pointer;';
     b.onclick=function(){if(d.parentNode)d.parentNode.removeChild(d);};
@@ -146,23 +167,22 @@ function showDiag(lines,ok){
 }
 function diag(){
   var out=[];
-  out.push('relay   : '+RELAY_REL);
   out.push('online  : '+navigator.onLine);
   out.push('patch   : '+!!(window.fetch&&window.fetch.__dp));
   out.push('antrean : '+queue().length);
-  out.push('script  : nyala-devping.js v7');
-  return sendRelay({kind:'test',meta:now()}).then(function(j){
-    out.push('status  : '+((j&&j.status)?j.status:'?'));
-    out.push('ntfy    : '+((j&&j.ntfy)?'true (server meneruskan)':'false'));
-    showDiag(out,!!(j&&j.status==='ok'));
-    return !!(j&&j.status==='ok');
+  out.push('script  : nyala-devping.js v9');
+  return sendRelay({kind:'test',title:'[NYALA] DIAG v9',body:'uji relay '+now()}).then(function(v){
+    out.push('relay   : '+v.via);
+    out.push('ntfy    : '+(v.j&&v.j.ntfy?'true (server meneruskan)':'false (server gagal ke ntfy)'));
+    showDiag(out,!!(v.j&&v.j.ntfy));
+    return !!(v.j&&v.j.ntfy);
   }).catch(function(e){
-    out.push('status  : GAGAL ('+e.message+')');
+    out.push('relay   : GAGAL ('+e.message+')');
     showDiag(out,false);
     return false;
   });
 }
-function status(){return {relay:RELAY_REL,queued:queue().length,online:navigator.onLine};}
+function status(){return {relays:RELAYS,queued:queue().length,online:navigator.onLine};}
 window.NYALA_DEVPING={ping:ping,flush:flush,diag:diag,test:diag,status:status};
 
 function init(){
@@ -174,7 +194,7 @@ function init(){
   setInterval(safe(function(){if(queue().length&&navigator.onLine)flush();}),60000);
   flush();
   if(location.hash==='#devping')setTimeout(safe(diag),800);
-  log('siap (relay mode). status:',status());
+  log('siap v9. status:',status());
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safe(init));else safe(init)();
 })();
