@@ -1,6 +1,7 @@
-// nyala-devping.js v6 — kanal DEVELOPER-ONLY: klien hanya POST same-origin ke
-// devping_relay.php; server yang menghubungi ntfy. Topik tidak ada di kode klien.
-// Tidak ada notifikasi/toast apa pun ke user; semua keluaran hanya console + kartu DIAG (#devping).
+// nyala-devping.js v7 — kanal DEVELOPER-ONLY via relay same-origin.
+// Perbaikan v6: SyntaxError pada diag() dihapus; seluruh ternary diaudit.
+// Klien hanya POST ke devping_relay.php; server yang menghubungi ntfy.
+// Tidak ada toast/UI apa pun untuk user; keluaran hanya console + kartu DIAG (#devping).
 (function(){
 'use strict';
 if(window.__nyalaDevPing)return;window.__nyalaDevPing=true;
@@ -78,7 +79,9 @@ function patchNetwork(){
               if(!r||!r.ok)return;
               if(/feedback[\w\-\/\.]*upload/i.test(url)){
                 r.clone().json().then(function(j){if(j&&j.status==='ok')netPing(url,body);}).catch(function(){netPing(url,body);});
-              }else netPing(url,body);
+              }else{
+                netPing(url,body);
+              }
             }).catch(function(){});
           }
         }catch(e){}
@@ -96,38 +99,48 @@ function patchNetwork(){
         try{
           if(/\/analytics-nyala\//i.test(x.__dpU||'')&&/^post$/i.test(x.__dpM||'')&&!/devping_relay/i.test(x.__dpU||'')){
             x.addEventListener('load',function(){
-              if(x.status>=200&&x.status<300){
-                var ok=true;
-                try{if(/feedback[\w\-\/\.]*upload/i.test(x.__dpU)){var j=JSON.parse(x.responseText||'{}');ok=(j.status==='ok');}}catch(e){}
-                if(ok)netPing(x.__dpU,typeof body==='string'?body:'');
-              }
+              try{
+                if(x.status>=200&&x.status<300){
+                  var ok=true;
+                  if(/feedback[\w\-\/\.]*upload/i.test(x.__dpU||'')){
+                    try{var j=JSON.parse(x.responseText||'{}');ok=(j.status==='ok');}catch(e2){ok=true;}
+                  }
+                  if(ok)netPing(x.__dpU,typeof body==='string'?body:'');
+                }
+              }catch(e3){}
             });
           }
-        }catch(e){}
+        }catch(e4){}
         return os.apply(this,arguments);
       };
       XMLHttpRequest.prototype.open.__dp=1;
     }
-  }catch(e){}
+  }catch(e5){}
 }
 function attachUI(){
   try{
     var bs=document.getElementById('btnShareStats');
-    if(bs&&!bs.__dpBound){bs.__dpBound=1;bs.addEventListener('click',safe(function(){
-      setTimeout(function(){if(Date.now()-(lastNet.stats||0)>6000)ping('stats',{source:'ui'});},4000);
-    }),true);}
+    if(bs&&!bs.__dpBound){
+      bs.__dpBound=1;
+      bs.addEventListener('click',safe(function(){
+        setTimeout(function(){if(Date.now()-(lastNet.stats||0)>6000)ping('stats',{source:'ui'});},4000);
+      }),true);
+    }
   }catch(e){}
 }
 function showDiag(lines,ok){
   try{
-    var old=document.getElementById('dpDiag');if(old)old.remove();
+    var old=document.getElementById('dpDiag');if(old&&old.parentNode)old.parentNode.removeChild(old);
     var d=document.createElement('div');d.id='dpDiag';
     d.style.cssText='position:fixed;inset:12px;z-index:9999;background:#171314;color:#f2e4e6;border:1px solid '+(ok?'#9fd09f':'#e5c786')+';border-radius:16px;padding:16px;font:600 .78rem/1.6 monospace;overflow:auto;white-space:pre-wrap;';
-    d.textContent='DIAG DEVPIP v6 (relay server)\n----------------\n'+lines.join('\n')+'\n----------------\n'+(ok?'✅ Relay menerima ping. Bila ntfy:true maka HP developer sudah/not akan bergetar; bila ntfy:false cek devping_lib.php di server.':'⚠️ Relay tidak terjangkau => cek devping_relay.php di hosting.');
-    var b=document.createElement('button');b.textContent='Tutup';
+    var txt='DIAG DEVPIP v7 (relay server)\n----------------\n'+lines.join('\n')+'\n----------------\n';
+    txt+=ok?'Relay menerima ping. ntfy:true = server berhasil meneruskan ke HP developer.':'Relay tidak terjangkau / menolak; periksa devping_relay.php di hosting.';
+    d.textContent=txt;
+    var b=document.createElement('button');b.type='button';b.textContent='Tutup';
     b.style.cssText='display:block;margin-top:12px;border:none;border-radius:10px;padding:9px 16px;background:#b76e79;color:#fff;font-weight:800;cursor:pointer;';
-    b.onclick=function(){d.remove();};
-    d.appendChild(b);document.body.appendChild(d);
+    b.onclick=function(){if(d.parentNode)d.parentNode.removeChild(d);};
+    d.appendChild(b);
+    document.body.appendChild(d);
   }catch(e){}
   log('diag',lines);
 }
@@ -137,15 +150,16 @@ function diag(){
   out.push('online  : '+navigator.onLine);
   out.push('patch   : '+!!(window.fetch&&window.fetch.__dp));
   out.push('antrean : '+queue().length);
-  out.push('script  : nyala-devping.js v6');
+  out.push('script  : nyala-devping.js v7');
   return sendRelay({kind:'test',meta:now()}).then(function(j){
-    out.push('relay   : '+(j&&j.status?j.status:'?'));
-    out.push('ntfy    : '+(j&&j.ntfy?'true (server mengirim)','true (server mengirim)':'false'));
-    var ok=!!(j&&j.status==='ok');
-    showDiag(out,ok);return ok;
+    out.push('status  : '+((j&&j.status)?j.status:'?'));
+    out.push('ntfy    : '+((j&&j.ntfy)?'true (server meneruskan)':'false'));
+    showDiag(out,!!(j&&j.status==='ok'));
+    return !!(j&&j.status==='ok');
   }).catch(function(e){
-    out.push('relay   : GAGAL ('+e.message+')');
-    showDiag(out,false);return false;
+    out.push('status  : GAGAL ('+e.message+')');
+    showDiag(out,false);
+    return false;
   });
 }
 function status(){return {relay:RELAY_REL,queued:queue().length,online:navigator.onLine};}
@@ -159,7 +173,7 @@ function init(){
   document.addEventListener('visibilitychange',safe(function(){if(!document.hidden)flush();}));
   setInterval(safe(function(){if(queue().length&&navigator.onLine)flush();}),60000);
   flush();
-  if(location.hash==='#devping')setTimeout(diag,800);
+  if(location.hash==='#devping')setTimeout(safe(diag),800);
   log('siap (relay mode). status:',status());
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safe(init));else safe(init)();
