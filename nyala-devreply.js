@@ -1,6 +1,7 @@
-// nyala-devreply.js v3 - "Kotak Developer" per-user + siaran info developer.
-// Balasan personal hanya untuk ticket yang pernah dikirim perangkat ini.
-// Siaran (ticket '*', kind 'announce') sampai ke semua user sebagai info/pemberitahuan.
+// nyala-devreply.js v4 - UNGGAH MENIMPA di root repo; index.html memuatnya.
+// v4: saat feedback sukses, perangkat MENDAFTARKAN ticket-nya ke devreply.php (action=register)
+// sehingga inbox admin terisi tanpa bergantung format penyimpanan upload.php.
+// Pull balasan personal (ticket milik perangkat ini) + siaran announce; render Kotak Developer.
 (function(){
 'use strict';
 if(window.__nyalaDevReply)return;window.__nyalaDevReply=true;
@@ -20,6 +21,16 @@ function addTicket(ts){
   var t=String(ts);
   if(tickets.indexOf(t)<0){tickets.push(t);if(tickets.length>80)tickets=tickets.slice(-80);writeJSON(K_TICK,tickets);}
 }
+function registerTicket(payload){
+  try{
+    addTicket(payload.ts);
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      action:'register',ts:String(payload.ts),type:payload.type||0,
+      excerpt:String(payload.message||'').slice(0,240),contact:String(payload.contact||'').slice(0,100),
+      lang:payload.lang||lang(),version:payload.version||''
+    })}).catch(function(){});
+  }catch(e){}
+}
 function patchNetwork(){
   try{
     if(window.fetch&&!window.fetch.__dr){
@@ -34,7 +45,7 @@ function patchNetwork(){
             p.then(function(r){
               if(!r||!r.ok)return;
               r.clone().json().then(function(j){
-                if(j&&j.status==='ok'){try{var b=JSON.parse(body);if(b&&b.ts)addTicket(b.ts);}catch(e){}}
+                if(j&&j.status==='ok'){try{var b=JSON.parse(body);if(b&&b.ts)registerTicket(b);}catch(e){}}
               }).catch(function(){});
             }).catch(function(){});
           }
@@ -56,7 +67,7 @@ function patchNetwork(){
               try{
                 if(x.status>=200&&x.status<300){
                   var ok=true;try{var j=JSON.parse(x.responseText||'{}');ok=(j.status==='ok');}catch(e2){}
-                  if(ok&&typeof body==='string'){var b=JSON.parse(body);if(b&&b.ts)addTicket(b.ts);}
+                  if(ok&&typeof body==='string'){var b=JSON.parse(body);if(b&&b.ts)registerTicket(b);}
                 }
               }catch(e3){}
             });
