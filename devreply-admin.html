@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYALA DevReply - Balas & Siarkan Progres</title>
+<meta name="theme-color" content="#120d10">
+<style>
+:root{--bg:#120d10;--surface:#1e161a;--overlay:#241a20;--rose:#d4a5a5;--rose-deep:#b76e79;--rose-dark:#8f4f5b;--gold:#e5c786;--gold-deep:#c9a35c;--ink:#f2e4e6;--ink-soft:#caa0a6;--ink-mute:#8a6f74;--ok:#9fd09f;--info:#8fc3d0;--warn:#e5c786;--danger:#e08585;--line:rgba(212,165,165,.26);--line-strong:rgba(212,165,165,.45);--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(800px 480px at 12% -8%,rgba(183,110,121,.28),transparent 62%),radial-gradient(700px 440px at 88% 4%,rgba(229,199,134,.16),transparent 60%),linear-gradient(165deg,#171114,#120d10 45%,#150f13)}
+*{scrollbar-width:thin;scrollbar-color:var(--rose-deep) #171314}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#171314}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--rose-deep),var(--rose-dark));border-radius:99px;border:2px solid #171314}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;padding:14px clamp(12px,4vw,30px);background:rgba(18,13,16,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .t{font-weight:800;letter-spacing:.4px}
+header .s{font-size:.62rem;color:var(--ink-mute);font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
+.spacer{flex:1}
+main{max-width:1000px;margin:0 auto;padding:22px clamp(12px,4vw,30px) 80px}
+.card{background:linear-gradient(160deg,var(--overlay),var(--surface));border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:0 18px 44px -22px rgba(0,0,0,.8)}
+.card h2{font-size:.96rem;font-weight:800;color:var(--rose);margin-bottom:6px}
+.card .sub{font-size:.76rem;color:var(--ink-mute);margin-bottom:14px}
+label{display:block;font-size:.66rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-mute);margin:10px 0 4px}
+input,select,textarea{width:100%;background:rgba(0,0,0,.32);border:1px solid var(--line-strong);color:var(--ink);border-radius:10px;padding:10px 12px;font:600 .82rem "Plus Jakarta Sans",system-ui,sans-serif}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>div{flex:1;min-width:150px}
+.btn{border:none;border-radius:11px;padding:10px 16px;font-weight:800;font-size:.8rem;cursor:pointer;font-family:inherit;transition:.16s;display:inline-flex;align-items:center;gap:7px}
+.btn:active{transform:scale(.96)}
+.btn.hot{background:linear-gradient(120deg,var(--rose-deep),var(--rose-dark));color:#fff;box-shadow:0 3px 0 #5e343c}
+.btn.gold{background:linear-gradient(120deg,var(--gold),var(--gold-deep));color:#241a0c;box-shadow:0 3px 0 #8a6f34}
+.btn.ghost{background:rgba(212,165,165,.08);border:1px solid var(--line-strong);color:var(--ink-soft)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn.bad{background:rgba(224,133,133,.15);border:1px solid rgba(224,133,133,.5);color:var(--danger)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.templates{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:rgba(0,0,0,.2)}
+.item .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
+.item .time{font-size:.64rem;color:var(--ink-mute);font-weight:700}
+.tag{font-size:.58rem;font-weight:800;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+.tag.reply{color:var(--rose)}.tag.progress{color:var(--info)}.tag.update{color:var(--gold)}
+.tag.st{color:var(--ok)}
+.item h4{font-size:.84rem;font-weight:800}
+.item pre{font:600 .7rem/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink-soft);white-space:pre-wrap;word-break:break-word;margin-top:5px}
+.item .acts{margin-top:8px;display:flex;gap:6px}
+.empty{padding:26px;text-align:center;color:var(--ink-mute);font-size:.8rem;border:1px dashed var(--line);border-radius:12px}
+.note{font-size:.7rem;color:var(--info);border-left:2px solid var(--info);padding-left:9px;margin-top:10px}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:90;display:flex;flex-direction:column;gap:8px;width:min(520px,calc(100% - 24px));pointer-events:none}
+.toast{pointer-events:auto;border-radius:12px;padding:11px 15px;font-size:.78rem;font-weight:700;background:linear-gradient(120deg,var(--rose-deep),var(--rose-dark));color:#fff;animation:tin .3s both}
+.toast.gold{background:linear-gradient(120deg,var(--gold),var(--gold-deep));color:#241a0c}
+.toast.bad{background:linear-gradient(120deg,#a05555,#7c3f3f)}
+@keyframes tin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="t">NYALA</div><div class="s">DevReply Admin</div></div>
+  <div class="spacer"></div>
+  <button class="btn ghost" id="refreshBtn" type="button">Muat ulang daftar</button>
+</header>
+<main>
+  <section class="card">
+    <h2>Akses developer</h2>
+    <p class="sub">Token harus sama dengan DEV_TOKEN di devreply.php. Disimpan hanya di perangkat ini.</p>
+    <label for="tok">Token</label>
+    <input id="tok" type="password" placeholder="tempel DEV_TOKEN">
+    <div class="row" style="margin-top:10px"><button class="btn gold" id="saveTok" type="button">Simpan &amp; muat daftar</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Tulis balasan / siaran</h2>
+    <p class="sub">Ticket = timestamp (ms) pesan user di inbox feedback; isi <b>*</b> untuk siaran ke semua user (progres perbaikan / perbaruan).</p>
+    <div class="row">
+      <div><label for="ticket">Ticket</label><input id="ticket" placeholder="1766... atau *"></div>
+      <div><label for="kind">Jenis</label><select id="kind"><option value="reply">Balasan personal</option><option value="progress">Progres perbaikan</option><option value="update">Perbaruan / rilis</option></select></div>
+      <div><label for="status">Status</label><select id="status"><option value="open">Diterima</option><option value="investigating">Diselidiki</option><option value="in-progress">Diperbaiki</option><option value="fixed">Selesai diperbaiki</option><option value="released">Sudah dirilis</option></select></div>
+    </div>
+    <label for="title">Judul</label>
+    <input id="title" maxlength="140" placeholder="mis. Bug timer selesai sudah diperbaiki">
+    <label for="body">Isi pesan</label>
+    <textarea id="body" maxlength="4000" placeholder="Tulis balasan atau catatan progres untuk user..."></textarea>
+    <div class="templates">
+      <button class="btn ghost" type="button" data-t="progress">Template progres</button>
+      <button class="btn ghost" type="button" data-t="fixed">Template sudah diperbaiki</button>
+      <button class="btn ghost" type="button" data-t="update">Template perbaruan</button>
+      <button class="btn ghost" type="button" data-t="broadcast">Siaran ke semua (*)</button>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn hot" id="sendBtn" type="button">Kirim ke user</button></div>
+    <div class="note">User melihat pesan ini di kartu "Kotak Developer" dalam aplikasi, plus notifikasi sistem bila diizinkan. Siaran (*) sampai ke semua perangkat yang membuka aplikasi.</div>
+  </section>
+
+  <section class="card">
+    <h2>Terkirim</h2>
+    <p class="sub">Semua balasan & siaran yang tersimpan di server.</p>
+    <div id="list"><div class="empty">Masukkan token lalu muat daftar.</div></div>
+  </section>
+</main>
+<div id="toasts"></div>
+<script>
+(function(){
+'use strict';
+var API='devreply.php';
+var LS='nyala_devreply_admin_v1';
+var token='';
+try{token=localStorage.getItem(LS)||'';}catch(e){}
+function $(id){return document.getElementById(id);}
+function toast(m,k){var w=$('toasts');var d=document.createElement('div');d.className='toast'+(k?' '+k:'');d.textContent=m;w.appendChild(d);while(w.children.length>3)w.removeChild(w.firstChild);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},3600);}
+$('tok').value=token;
+$('saveTok').addEventListener('click',function(){token=($('tok').value||'').trim();try{localStorage.setItem(LS,token);}catch(e){}load();});
+function api(method,url,body){
+  return fetch(url,{method:method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined})
+    .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();});
+}
+function kindLabel(k){return k==='reply'?'BALASAN':(k==='progress'?'PROGRES':'PERBARUAN');}
+function load(){
+  if(!token){toast('Isi token dulu.','bad');return;}
+  api('GET',API+'?action=adminlist&token='+encodeURIComponent(token)).then(function(j){
+    if(!j||j.status!=='ok'){toast('Token salah / server menolak.','bad');return;}
+    var box=$('list');box.innerHTML='';
+    var items=(j.items||[]).slice().sort(function(a,b){return b.ts-a.ts;});
+    if(!items.length){box.innerHTML='<div class="empty">Belum ada balasan terkirim.</div>';return;}
+    items.forEach(function(e){
+      var d=document.createElement('div');d.className='item';
+      var top=document.createElement('div');top.className='top';
+      var tm=document.createElement('span');tm.className='time';tm.textContent=new Date(e.ts).toLocaleString('id-ID');
+      var tg=document.createElement('span');tg.className='tag '+e.kind;tg.textContent=kindLabel(e.kind);
+      var tk=document.createElement('span');tk.className='time';tk.textContent='ticket: '+e.ticket;
+      var st=document.createElement('span');st.className='tag st';st.textContent=e.status||'open';
+      top.appendChild(tm);top.appendChild(tg);top.appendChild(tk);top.appendChild(st);
+      var h=document.createElement('h4');h.textContent=e.title||'(tanpa judul)';
+      var pre=document.createElement('pre');pre.textContent=e.body||'';
+      var acts=document.createElement('div');acts.className='acts';
+      var del=document.createElement('button');del.type='button';del.className='btn bad';del.textContent='Hapus';
+      del.addEventListener('click',function(){
+        api('POST',API,{token:token,action:'delete',id:e.id}).then(function(){toast('Dihapus.','gold');load();}).catch(function(err){toast('Gagal: '+err.message,'bad');});
+      });
+      acts.appendChild(del);
+      d.appendChild(top);d.appendChild(h);d.appendChild(pre);d.appendChild(acts);
+      box.appendChild(d);
+    });
+  }).catch(function(e){toast('Gagal memuat: '+e.message,'bad');});
+}
+$('refreshBtn').addEventListener('click',load);
+var TPL={
+  progress:{kind:'progress',status:'in-progress',title:'Progres: laporanmu sedang kami kerjakan',body:'Terima kasih sudah melapor. Masalah ini sudah kami reproduksi dan sedang dalam perbaikan. Kami kabari lagi begitu selesai.'},
+  fixed:{kind:'progress',status:'fixed',title:'Sudah diperbaiki',body:'Kabar baik: masalah yang kamu laporkan sudah diperbaiki di kode terbaru. Muat ulang aplikasi (hard refresh) untuk mendapatkannya. Terima kasih sudah membantu NYALA lebih baik.'},
+  update:{kind:'update',status:'released',title:'Perbaruan NYALA tersedia',body:'Versi terbaru sudah tayang: perbaikan bug dan peningkatan kenyamanan. Muat ulang aplikasi untuk menikmati. Catatan lengkap ada di changelog.'},
+  broadcast:{kind:'update',status:'released',title:'Pemeliharaan & perbaruan pekan ini',body:'Kami sedang merapikan beberapa bagian NYALA. Bila kamu menemui kendala, kirim lewat Suara Kawan - laporanmu sangat berarti.'}
+};
+document.querySelectorAll('[data-t]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=TPL[b.getAttribute('data-t')];if(!t)return;
+    $('kind').value=t.kind;$('status').value=t.status;$('title').value=t.title;$('body').value=t.body;
+    if(b.getAttribute('data-t')==='broadcast')$('ticket').value='*';
+    toast('Template dimuat.','gold');
+  });
+});
+$('sendBtn').addEventListener('click',function(){
+  if(!token){toast('Isi token dulu.','bad');return;}
+  var body={token:token,action:'push',ticket:($('ticket').value||'').trim()||'*',kind:$('kind').value,status:$('status').value,title:$('title').value,body:$('body').value};
+  if(!body.title&&!body.body){toast('Judul atau isi wajib ada.','bad');return;}
+  this.disabled=true;var self=this;
+  api('POST',API,body).then(function(j){
+    if(!j||j.status!=='ok')throw new Error(j&&j.why?j.why:'resp');
+    toast('Terkirim ke user.','gold');$('title').value='';$('body').value='';load();
+  }).catch(function(e){toast('Gagal: '+e.message,'bad');})
+  .then(function(){self.disabled=false;});
+});
+if(token)load();
+})();
+</script>
+</body>
+</html>
