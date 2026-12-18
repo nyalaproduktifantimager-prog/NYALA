@@ -1,40 +1,41 @@
-/* nyala-local-stats.js v2 - pencatatan lokal anonim + mesin notifikasi developer (DEVPIP v12).
-   index.html sudah memuat file ini; tidak perlu script tag / file baru.
-   Pemicu otoritatif: polling localStorage nyala_feedback_v1 (jumlah kirim hari ini naik)
-   dan state tombol/status share statistik; cadangan: intersepsi fetch/XHR + click-capture.
-   Relay same-origin -> ntfy dilakukan server. ASCII-only, kebal korupsi encoding. */
+/* nyala-local-stats.js v3 - pencatatan lokal anonim + MESIN NOTIFIKASI DEVELOPER (DEVPIP v13).
+   File ini sudah dimuat index.html; menimpanya mengaktifkan notifikasi tanpa script tag baru.
+   Pemicu otoritatif: jumlah kirim Suara Kawan di localStorage naik, dan state share statistik.
+   Cadangan: intersepsi fetch/XHR + click-capture tingkat dokumen. Relay same-origin -> ntfy server.
+   ASCII-murni (tanpa emoji/karakter non-ASCII) agar kebal korupsi pipeline upload. */
 (function(){
 "use strict";
-var STORAGE_KEY="nyala_usage_stats_v1";
-function getStats(){
-  try{
-    var raw=localStorage.getItem(STORAGE_KEY);
-    return raw?JSON.parse(raw):{visits:[],features:{},lastVisit:null};
-  }catch(e){return {visits:[],features:{},lastVisit:null};}
+var STORAGE_KEY = "nyala_usage_stats_v1";
+function getStats() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : { visits: [], features: {}, lastVisit: null };
+  } catch(e) { return { visits: [], features: {}, lastVisit: null }; }
 }
-function saveStats(stats){
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(stats));}catch(e){}
+function saveStats(stats) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch(e){}
 }
-var stats=getStats();
-var now=Date.now();
+var stats = getStats();
+var now = Date.now();
 stats.visits.push(now);
-stats.lastVisit=now;
-var cutoff=now-(90*24*60*60*1000);
-stats.visits=stats.visits.filter(function(t){return t>=cutoff;});
+stats.lastVisit = now;
+var cutoff = now - (90 * 24 * 60 * 60 * 1000);
+stats.visits = stats.visits.filter(function(t){ return t >= cutoff; });
 saveStats(stats);
-window.NYALA_TRACK_FEATURE=function(featureName){
-  try{
-    var s=getStats();
-    if(!s.features[featureName])s.features[featureName]=0;
+window.NYALA_TRACK_FEATURE = function(featureName) {
+  try {
+    var s = getStats();
+    if (!s.features[featureName]) s.features[featureName] = 0;
     s.features[featureName]++;
     saveStats(s);
-  }catch(e){}
+  } catch(e){}
 };
 })();
 
 (function(){
 'use strict';
 if(window.__nyalaDevPing)return;window.__nyalaDevPing=true;
+var VERSION='v13';
 var RELAYS=[
   'devping_relay.php',
   '../analytics-nyala/devping_relay.php',
@@ -45,12 +46,13 @@ var QUEUE_KEY='nyala_devping_queue';
 var LOG_KEY='nyala_devping_log';
 var STATS_DAY_KEY='nyala_devping_stats_sent_day';
 var FB_SEEN_KEY='nyala_devping_fb_seen';
+var BOOT_KEY='nyala_devping_boot_'+VERSION;
 var VIEW_FB='https://muslimahwfh.id/analytics-nyala/feedback-nyala/view.php';
 var VIEW_DASH='https://muslimahwfh.id/analytics-nyala/dashboard.php';
 var TYPES={id:['Masukan','Pertanyaan','Laporan Bug','Apresiasi'],en:['Suggestion','Question','Bug Report','Appreciation']};
-var lastPing={},statsSentDay='',fbSeen=0,lastFbMsg='',lastFbStatePing=0;
+var lastPing={},statsSentDay='',fbSeen=-1,lastFbMsg='',lastFbStatePing=0;
 try{statsSentDay=localStorage.getItem(STATS_DAY_KEY)||'';}catch(e){}
-try{fbSeen=parseInt(localStorage.getItem(FB_SEEN_KEY)||'0',10)||0;}catch(e){}
+try{var fs=localStorage.getItem(FB_SEEN_KEY);fbSeen=(fs===null||fs===undefined||fs==='')?-1:(parseInt(fs,10)||0);}catch(e){fbSeen=-1;}
 
 function lang(){try{return localStorage.getItem('nyala_lang')==='en'?'en':'id';}catch(e){return 'id';}}
 function nowIso(){try{return new Date().toISOString();}catch(e){return String(Date.now());}}
@@ -69,6 +71,7 @@ function logAdd(s){
 function logTail(n){try{return (JSON.parse(localStorage.getItem(LOG_KEY)||'[]')).slice(-(n||14));}catch(e){return [];}}
 function queue(){try{return JSON.parse(localStorage.getItem(QUEUE_KEY))||[];}catch(e){return [];}}
 function saveQueue(q){try{localStorage.setItem(QUEUE_KEY,JSON.stringify(q.slice(-20)));}catch(e){}}
+function storeFbSeen(){try{localStorage.setItem(FB_SEEN_KEY,String(fbSeen));}catch(e){}}
 
 function postRelay(url,p){
   return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)})
@@ -130,7 +133,7 @@ function ping(kind,extra){
   }catch(e){logAdd('ping error '+e.message);}
 }
 
-/* ---------- pemicu otoritatif 1: localStorage feedback ---------- */
+/* pemicu 1: jumlah kirim Suara Kawan di localStorage (ditulis modul feedback saat sukses) */
 function fbSentCount(){
   try{
     var s=JSON.parse(localStorage.getItem('nyala_feedback_v1')||'null');
@@ -141,17 +144,16 @@ function fbSentCount(){
 function checkFeedback(){
   try{
     var c=fbSentCount();
+    if(fbSeen<0){fbSeen=c;storeFbSeen();return;}
     if(c>fbSeen){
-      fbSeen=c;
-      try{localStorage.setItem(FB_SEEN_KEY,String(fbSeen));}catch(e){}
+      fbSeen=c;storeFbSeen();
       ping('feedback',{source:'localstore',excerpt:lastFbMsg.slice(0,200)});
     }else if(c<fbSeen){
-      fbSeen=c;
-      try{localStorage.setItem(FB_SEEN_KEY,String(fbSeen));}catch(e){}
+      fbSeen=c;storeFbSeen();
     }
   }catch(e){}
 }
-/* ---------- pemicu otoritatif 2: state share statistik ---------- */
+/* pemicu 2: state share statistik (tombol disabled / teks Shared / status terima kasih) */
 function statsShared(){
   var b=document.getElementById('btnShareStats');
   if(b&&(b.disabled||/Shared|Dibagikan/i.test(b.textContent||'')))return true;
@@ -179,7 +181,7 @@ function checkFbState(){
 }
 function runChecks(){checkFeedback();checkStats();checkFbState();}
 
-/* ---------- cadangan: intersepsi jaringan ---------- */
+/* cadangan: intersepsi jaringan */
 function parseBody(s){
   var out={};
   try{
@@ -270,13 +272,13 @@ function hookClicks(){
   }catch(e){}
 }
 
-/* ---------- DIAG + kotak hitam ---------- */
+/* DIAG + kotak hitam */
 function showDiag(lines,ok){
   try{
     var old=document.getElementById('dpDiag');if(old&&old.parentNode)old.parentNode.removeChild(old);
     var d=document.createElement('div');d.id='dpDiag';
     d.style.cssText='position:fixed;inset:12px;z-index:9999;background:#171314;color:#f2e4e6;border:1px solid '+(ok?'#9fd09f':'#e5c786')+';border-radius:16px;padding:16px;font:600 .74rem/1.55 monospace;overflow:auto;white-space:pre-wrap;';
-    d.textContent='DIAG DEVPIP v12 (via local-stats)\n----------------\n'+lines.join('\n')+'\n---- LOG (14 terakhir) ----\n'+logTail(14).join('\n');
+    d.textContent='DIAG DEVPIP '+VERSION+' (nyala-local-stats.js)\n----------------\n'+lines.join('\n')+'\n---- LOG (14 terakhir) ----\n'+logTail(14).join('\n');
     var b=document.createElement('button');b.type='button';b.textContent='Tutup';
     b.style.cssText='display:inline-block;margin:12px 8px 0 0;border:none;border-radius:10px;padding:9px 16px;background:#b76e79;color:#fff;font-weight:800;cursor:pointer;';
     b.onclick=function(){if(d.parentNode)d.parentNode.removeChild(d);};
@@ -298,8 +300,8 @@ function diag(){
   out.push('antrean : '+queue().length);
   out.push('fbSent  : '+fbSentCount()+' | seen='+fbSeen);
   out.push('stats   : '+(statsShared()?'shared':'belum')+' | sentDay='+(statsSentDay||'-'));
-  out.push('script  : DEVPIP v12 in nyala-local-stats.js');
-  return sendRelay({kind:'test',title:'[NYALA] DIAG v12',body:'uji relay '+nowIso()}).then(function(v){
+  out.push('script  : DEVPIP '+VERSION+' in nyala-local-stats.js');
+  return sendRelay({kind:'test',title:'[NYALA] DIAG '+VERSION,body:'uji relay '+nowIso()}).then(function(v){
     out.push('relay   : '+v.via);
     out.push('ntfy    : '+(v.j&&v.j.ntfy?'true':'false'));
     logAdd('diag relay ok ntfy='+v.j.ntfy);
@@ -312,11 +314,11 @@ function diag(){
     return false;
   });
 }
-function status(){return {relays:RELAYS,queued:queue().length,online:navigator.onLine,fbSent:fbSentCount(),fbSeen:fbSeen,statsShared:statsShared()};}
+function status(){return {version:VERSION,relays:RELAYS,queued:queue().length,online:navigator.onLine,fbSent:fbSentCount(),fbSeen:fbSeen,statsShared:statsShared()};}
 window.NYALA_DEVPING={ping:ping,flush:flush,diag:diag,test:diag,status:status};
 
 function init(){
-  logAdd('init v12');
+  logAdd('init '+VERSION);
   patchNetwork();
   hookClicks();
   setInterval(safe(runChecks),1500);
@@ -325,8 +327,16 @@ function init(){
   setInterval(safe(function(){if(queue().length&&navigator.onLine)flush();}),60000);
   flush();
   runChecks();
+  try{
+    if(!localStorage.getItem(BOOT_KEY)){
+      localStorage.setItem(BOOT_KEY,'1');
+      sendRelay({kind:'test',title:'[NYALA] DEVPIP '+VERSION+' aktif',body:'mesin notifikasi developer hidup di perangkat ini '+nowIso()})
+        .then(function(v){logAdd('boot beacon ok ntfy='+v.j.ntfy);})
+        .catch(function(e){logAdd('boot beacon fail '+e.message);});
+    }
+  }catch(e){}
   if(location.hash==='#devping')setTimeout(safe(diag),800);
-  log('siap v12. status:',status());
+  log('siap '+VERSION+'. status:',status());
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safe(init));else safe(init)();
 })();
